@@ -9,7 +9,9 @@ use App\ContaReceberItem;
 use App\Domain\AccountReceivable\Entities\AccountReceivable;
 use App\Domain\AccountReceivable\Repositories\AccountReceivableRepositoryInterface;
 use App\Domain\AccountReceivable\ValueObjects\AccountReceivableId;
-use Illuminate\Support\Facades\Auth;;
+use Illuminate\Support\Facades\Auth;
+
+;
 
 class AccountReceivableRepository implements AccountReceivableRepositoryInterface
 {
@@ -27,7 +29,7 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
         $tenantId   = Auth::user()->tenant_id;
         $entity = $parameter->build();
         $entity->user_id = $userId;
-        $entity->responsavel_id = isset($entity->responsavel_id) ? $entity->responsavel_id : Auth::user()?->pessoa?->id;
+        $entity->responsavel_id = isset($entity->responsavel_id) ? $entity->responsavel_id : Auth::user()->pessoa->id;
         $entity->tenant_id = $tenantId;
         unset($entity->id);
 
@@ -140,7 +142,7 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
 
         if (isset($data['com_ordem_servico'])) {
             $registro->leftJoin('ordem_servicos as os', function ($join) {
-                $join->on('os.id', '=', 'cr.referencia_id')->on('cr.referencia', '=',  \DB::raw('"ordem_servicos"'));
+                $join->on('os.id', '=', 'cr.referencia_id')->on('cr.referencia', '=', \DB::raw('"ordem_servicos"'));
             })->join('profissionals as prof', function ($join) {
                 $join->on('prof.id', '=', 'os.profissional_id');
             })->join('pessoas as pprof', function ($join) {
@@ -153,11 +155,13 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
 
                 switch (trim($key)) {
                     case 'id':
-                        if (is_string($val)) {
+                        $val = (string) $val;
 
+                        if (is_string($val)) {
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
+
                             if ($val[strlen($val) - 1] == ',') {
                                 $val = substr($val, 0, -1);
                             }
@@ -174,13 +178,14 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
+
                             if ($val[strlen($val) - 1] == ',') {
                                 $val = substr($val, 0, -1);
                             }
 
                             $registro->where('pessoas.name', 'like', '%' . $val . '%');
                         }
-                        break; //
+                        break;
                     case 'vencido':
 
                         if (is_string($val)) {
@@ -213,6 +218,7 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                             }
                             $tpExercicio = 'dtVencimento';
                         }
+
                         if (is_string($val) && strpos($val, ',') > -1) {
                             $val = explode(',', $val);
                             $registro->where('cr.' . $tpExercicio, '>=', date($val[0]));
@@ -222,25 +228,30 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                         break;
 
                     case 'pessoa_id':
-                        if (is_string($val)) {
+                        $val = (string) $val;
 
+                        if (is_string($val)) {
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
+
                             if ($val[strlen($val) - 1] == ',') {
                                 $val = substr($val, 0, -1);
                             }
+
                             $val = explode(',', $val);
 
                             $registro->whereIn('pessoas.id', $val);
                         }
                         break;
                     case 'filial_id':
-                        if (is_string($val)) {
+                        $val = (string) $val;
 
+                        if (is_string($val)) {
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
+
                             if ($val[strlen($val) - 1] == ',') {
                                 $val = substr($val, 0, -1);
                             }
@@ -251,11 +262,14 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                         $registro->whereIn('cr.filial_id', $val);
                         break;
                     case 'referencia_id':
+                        $val = (string) $val;
+
                         if (is_string($val)) {
 
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
+
                             if ($val[strlen($val) - 1] == ',') {
                                 $val = substr($val, 0, -1);
                             }
@@ -268,13 +282,14 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
 
                     case 'referencia':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
+
                             if ($val[strlen($val) - 1] == ',') {
                                 $val = substr($val, 0, -1);
                             }
+
                             $val = explode(',', $val);
 
                             $registro->whereIn('cr.referencia', $val);
@@ -286,9 +301,11 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
+
                             if ($val[strlen($val) - 1] == ',') {
                                 $val = substr($val, 0, -1);
                             }
+
                             $val = explode(',', $val);
 
                             $registro->whereIn('cr.status', $val);
@@ -296,8 +313,8 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                         break;
                     case 'limite':
                         $val = (int) $val;
-                        if (is_integer($val) && $val > 0) {
 
+                        if (is_integer($val) && $val > 0) {
                             $registro->limit($val);
                         }
                         break;
@@ -312,6 +329,7 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                         }
 
                         $val = explode(',', $val);
+
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
@@ -387,7 +405,7 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
 
     public function sumOpenNetAmounts(AccountReceivableId $id): ?float
     {
-        return ContaReceberItem::where('conta_receber_id', (string)$id)
+        return (float) ContaReceberItem::where('conta_receber_id', (string)$id)
             ->where('status', 'aberto')
             ->where('active', 'yes')
             ->sum('vrLiquido');

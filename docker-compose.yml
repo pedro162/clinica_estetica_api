@@ -19,6 +19,7 @@ services:
       - db
     networks:
       - laravel
+      - messaging
 
   web:
     build:
@@ -102,35 +103,60 @@ services:
     depends_on:
       - db
       - redis
-      - rabbitmq
+      #- rabbitmq_image
     volumes:
       - .:/var/www/html
     networks:
       - laravel
-  rabbitmq:
-    image: rabbitmq:3-management
-    container_name: rabbitmq
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    environment:
-      RABBITMQ_DEFAULT_USER: admin
-      RABBITMQ_DEFAULT_PASS: admin
-    networks:
-      - laravel
+  #rabbitmq_image:
+  #  image: rabbitmq:3-management
+  #  container_name: rabbitmq_image
+  #  ports:
+  #    - "5672:5672"
+  #    - "15672:15672"
+  #  environment:
+  #    RABBITMQ_DEFAULT_USER: admin
+  #    RABBITMQ_DEFAULT_PASS: admin
+  #  networks:
+  #    - laravel
 
-  rabbitmq-exporter:
-    image: kbudde/rabbitmq-exporter
-    container_name: rabbitmq_exporter
-    ports:
-      - "9419:9419"
-    environment:
-      RABBIT_URL: http://admin:admin@rabbitmq:15672
+  #rabbitmq-exporter:
+  #  image: kbudde/rabbitmq-exporter
+  #  container_name: rabbitmq_exporter
+  #  ports:
+  #    - "9419:9419"
+  #  environment:
+  #    RABBIT_URL: http://admin:admin@rabbitmq:15672
+  #  depends_on:
+  #    - rabbitmq_image
+  #  networks:
+  #    - laravel
+  integration:
+    build:
+      context: .
+      dockerfile: .docker/Dockerfile.queue
+    container_name: laravel_integration
+    restart: unless-stopped
+    working_dir: /var/www
+
+    command:
+      - supervisord
+      - -c
+      - /etc/supervisor/integration-supervisord.conf
+
+    volumes:
+      - .:/var/www
+      - ./.docker/supervisor/integration-supervisord.conf:/etc/supervisor/integration-supervisord.conf:ro
+      - ./.docker/supervisor/conf.d/work-order-results.conf:/etc/supervisor/conf.d/work-order-results.conf:ro
+      - ./.docker/supervisor/conf.d/work-order-outbox.conf:/etc/supervisor/conf.d/work-order-outbox.conf:ro
+
     depends_on:
+      - db
       - rabbitmq
+
     networks:
       - laravel
-
+      - messaging
   prometheus:
     image: prom/prometheus:v2.53.0
     container_name: prometheus
@@ -179,3 +205,6 @@ volumes:
 networks:
   laravel:
     driver: bridge
+  messaging:
+    external: true
+    name: shared_messaging
