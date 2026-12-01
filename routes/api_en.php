@@ -70,14 +70,14 @@ Route::group(['middleware' => ['auth:api']], function () {
     Route::delete('/v1/work-orders/{id}', ['as' => 'work-orders.destroy', 'uses' => DeleteWorkOrderController::class]);
 
     Route::get('/v1/work-order-canceling-motives', ['as' => 'work-order-canceling-motives.index', 'uses' => GetAllCancelingMotiveController::class]);
-    Route::post('/v1/work-order-canceling-motives', ['as' => 'work-order-canceling-motives.search', 'uses' => GetAllCancelingMotiveController::class]);
+    Route::post('/v1/work-order-canceling-motives-search', ['as' => 'work-order-canceling-motives.search', 'uses' => GetAllCancelingMotiveController::class]);
     Route::get('/v1/work-order-canceling-motives/{id}', ['as' => 'work-order-canceling-motives.show', 'uses' => GetByIdCancelingMotiveController::class]);
     Route::post('/v1/work-order-canceling-motives', ['as' => 'work-order-canceling-motives.store', 'uses' => StoreCancelingMotiveController::class]);
     Route::put('/v1/work-order-canceling-motives/{id}', ['as' => 'work-order-canceling-motives.update', 'uses' => UpdateCancelingMotiveController::class]);
     Route::delete('/v1/work-order-canceling-motives/{id}', ['as' => 'work-order-canceling-motives.destroy', 'uses' => DeleteCancelingMotiveController::class]);
 
     Route::post('/v1/work-orders/{id}/conclude', ['as' => 'work-orders.conclude', 'uses' => ConcludeWorkOrderController::class]);
-    Route::post('/v1/work-orders/{id}/cancel', ['as' => 'work-orders.cancel', 'uses' => CancelWorkOrderController::class]);
+    Route::put('/v1/work-orders/{id}/cancel', ['as' => 'work-orders.cancel', 'uses' => CancelWorkOrderController::class]);
     Route::post('/v1/work-orders/{id}/finalize', ['as' => 'work-orders.finalize', 'uses' => FinalizeWorkOrderController::class]);
     Route::post('/v1/work-orders/{id}/add-item', ['as' => 'work-orders.add-item', 'uses' => AddItemWorkOrderController::class]);
     Route::delete('/v1/work-orders/items/{id}', ['as' => 'work-orders.remove-item', 'uses' => RemoveItemWorkOrderController::class]);

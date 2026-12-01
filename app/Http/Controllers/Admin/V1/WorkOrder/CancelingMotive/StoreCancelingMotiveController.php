@@ -16,27 +16,43 @@ class StoreCancelingMotiveController extends Controller
 {
     protected StoreCancelingMotiveApplicationServiceInterface $service;
 
-    public function __construct(StoreCancelingMotiveApplicationServiceInterface $service)
-    {
+    public function __construct(
+        StoreCancelingMotiveApplicationServiceInterface $service
+    ) {
         $this->service = $service;
     }
 
-    public function __invoke(StoreCancelingMotiveRequest $request): JsonResponse
-    {
+    public function __invoke(
+        StoreCancelingMotiveRequest $request
+    ): JsonResponse {
         try {
             DB::beginTransaction();
 
-            $result = $this->service->handler(CreateCancelingMotiveCommand::build($request->validated()));
+            $result = $this->service->handler(
+                CreateCancelingMotiveCommand::build($request->validated())
+            );
 
             DB::commit();
 
-            return ApiResponseClass::sendRequest(new StoreCancelingMotiveResource($result), 'Canceling motive stored successfully', JsonResponse::HTTP_CREATED);
+            return ApiResponseClass::sendRequest(
+                new StoreCancelingMotiveResource($result),
+                'Canceling motive stored successfully',
+                JsonResponse::HTTP_CREATED
+            );
         } catch (ServicoException $e) {
             DB::rollback();
-            ApiResponseClass::throw($e, $e->getMessage(), JsonResponse::HTTP_BAD_REQUEST);
+            ApiResponseClass::throw(
+                $e,
+                $e->getMessage(),
+                JsonResponse::HTTP_BAD_REQUEST
+            );
         } catch (\Exception $e) {
             DB::rollback();
-            ApiResponseClass::throw($e, $e->getMessage(), JsonResponse::HTTP_INTERNAL_SERVER_ERROR);
+            ApiResponseClass::throw(
+                $e,
+                $e->getMessage(),
+                JsonResponse::HTTP_INTERNAL_SERVER_ERROR
+            );
         }
     }
 }

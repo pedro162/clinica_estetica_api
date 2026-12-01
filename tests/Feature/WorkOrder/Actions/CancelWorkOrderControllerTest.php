@@ -37,7 +37,7 @@ class CancelWorkOrderControllerTest extends TestCase
 
         $response = $this
             ->actingAs($user, 'api')
-            ->postJson(
+            ->putJson(
                 route('work-orders.cancel', ['id' => $workOrder->id]),
                 $payload
             );

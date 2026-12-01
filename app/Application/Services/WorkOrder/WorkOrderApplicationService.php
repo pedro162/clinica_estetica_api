@@ -25,8 +25,7 @@ class WorkOrderApplicationService implements WorkOrderApplicationServiceInterfac
         protected UpdateWorkOrderHandler $updateWorkOrderHandler,
         protected DestroyWorkOrderHandler $destroyWorkOrderHandler,
         protected GetWorkOrderByIdHandler $getWorkOrderByIdHandler
-    ) {
-    }
+    ) {}
 
     public function store(CreateWorkOrderCommand $command): OrdemServico
     {
