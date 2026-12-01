@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Conta;
+use App\Exception\ContaException;
+use App\Exceptions\ContaException as ExceptionsContaException;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Conta;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use App\Exception\ContaException;
 
 class ContaController extends Controller
 {
@@ -17,131 +20,126 @@ class ContaController extends Controller
      */
     public function index(Request $request)
     {
-        try{
-            \DB::beginTransaction();
+        try {
+            DB::beginTransaction();
 
             $consulta = $request->all();
             $campos =  null;
             $parse = [
-                'conta_name'=>'contas.name'
+                'conta_name' => 'contas.name'
 
             ];
 
-            $registro = \DB::table('contas');
-            if(is_array($consulta) && count($consulta) > 0){
-                foreach($consulta as $key=>$val){
-                    
-                    switch(trim($key)){
+            $registro = DB::table('contas');
+            if (is_array($consulta) && count($consulta) > 0) {
+                foreach ($consulta as $key => $val) {
+
+                    switch (trim($key)) {
                         case 'id':
-                            if(is_string($val)){
-                                
-                                if($val[0] == ','){
+                            if (is_string($val)) {
+
+                                if ($val[0] == ',') {
                                     $val = substr($val, 1);
-                                } 
-                                if($val[strlen($val) - 1] == ','){
+                                }
+                                if ($val[strlen($val) - 1] == ',') {
                                     $val = substr($val, 0, -1);
                                 }
                                 $val = explode(',', $val);
-                                
+
                                 $registro->whereIn('contas.id', $val);
                             }
                             break;
                         case 'name':
-                            if(is_string($val)){
-                                
-                                if($val[0] == ','){
+                            if (is_string($val)) {
+
+                                if ($val[0] == ',') {
                                     $val = substr($val, 1);
-                                } 
-                                if($val[strlen($val) - 1] == ','){
+                                }
+                                if ($val[strlen($val) - 1] == ',') {
                                     $val = substr($val, 0, -1);
                                 }
-                                
-                                $registro->where('contas.name', 'like' , '%'.$val.'%');
+
+                                $registro->where('contas.name', 'like', '%' . $val . '%');
                             }
                             break;
                         case 'conta_id':
-                            if(is_string($val)){
-                                
-                                if($val[0] == ','){
+                            if (is_string($val)) {
+
+                                if ($val[0] == ',') {
                                     $val = substr($val, 1);
-                                } 
-                                if($val[strlen($val) - 1] == ','){
+                                }
+                                if ($val[strlen($val) - 1] == ',') {
                                     $val = substr($val, 0, -1);
                                 }
-                                
-                                $registro->where('contas.id', '=' , ''.$val.'');
+
+                                $registro->where('contas.id', '=', '' . $val . '');
                             }
                             break;
                         case 'limite':
-                                $val = (int) $val;
-                                if(is_integer($val) && $val > 0){
-                                        
-                                   $registro->limit($val);
-                                }
+                            $val = (int) $val;
+                            if (is_integer($val) && $val > 0) {
+
+                                $registro->limit($val);
+                            }
                             break;
                         case 'ordem':
 
-                                
-                                if($val[0] == ','){
-                                    $val = substr($val, 1);
-                                } 
-                                if($val[strlen($val) - 1] == ','){
-                                    $val = substr($val, 0, -1);
-                                }
 
-                                $val = explode(',', $val);
-                                for($i= 0; !($i == count($val)); $i++) {
-                                    $atual = explode('-', $val[$i]);
-                                    if(array_key_exists(trim($atual[0]), $parse)){
+                            if ($val[0] == ',') {
+                                $val = substr($val, 1);
+                            }
+                            if ($val[strlen($val) - 1] == ',') {
+                                $val = substr($val, 0, -1);
+                            }
 
-                                        $parsed = $parse[trim($atual[0])];
-                                        
-                                        if($parsed){
-                                           
-                                            $registro->orderBy($parsed,$atual[1]);
-                                        }
+                            $val = explode(',', $val);
+                            for ($i = 0; !($i == count($val)); $i++) {
+                                $atual = explode('-', $val[$i]);
+                                if (array_key_exists(trim($atual[0]), $parse)) {
+
+                                    $parsed = $parse[trim($atual[0])];
+
+                                    if ($parsed) {
+
+                                        $registro->orderBy($parsed, $atual[1]);
                                     }
-                                    
-                                    
                                 }
+                            }
 
-                                break;
-
-                        case'campos':
-                                if(is_array($val) && count($val) > 0){
-                                    //$campos = $this->montaCamposConsulta($registro, $val);
-                                    
-                                }
                             break;
 
+                        case 'campos':
+                            if (is_array($val) && count($val) > 0) {
+                                //$campos = $this->montaCamposConsulta($registro, $val);
+
+                            }
+                            break;
                     }
                 }
             }
-            if($campos){
+            if ($campos) {
                 $registro->select($campos);
-            }else{
+            } else {
                 $registro->select('contas.*');
-
             }
-           
+
             $registro = $registro->where('contas.active', '=', 'yes')->get();
 
-            \DB::commit();
+            DB::commit();
 
             //dd( $registro);
 
             return view('admin.conta.index', compact('registro', 'consulta'));
-
-        }catch(ContaException $e){
-            \DB::rollback();
+        } catch (ContaException $e) {
+            DB::rollback();
 
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
 
-           // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-    
-        }catch(\Exception $e){
-            \DB::rollback();
+            // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
+
+        } catch (\Exception $e) {
+            DB::rollback();
 
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
@@ -152,130 +150,124 @@ class ContaController extends Controller
 
     public function json(Request $request)
     {
-        try{
-            \DB::beginTransaction();
+        try {
+            DB::beginTransaction();
 
             $consulta = $request->all();
             $campos =  null;
             $parse = [
-                'conta_name'=>'contas.name'
+                'conta_name' => 'contas.name'
 
             ];
 
-            $registro = \DB::table('contas');
-            if(is_array($consulta) && count($consulta) > 0){
-                foreach($consulta as $key=>$val){
-                    
-                    switch(trim($key)){
+            $registro = DB::table('contas');
+            if (is_array($consulta) && count($consulta) > 0) {
+                foreach ($consulta as $key => $val) {
+
+                    switch (trim($key)) {
                         case 'id':
-                            if(is_string($val)){
-                                
-                                if($val[0] == ','){
+                            if (is_string($val)) {
+
+                                if ($val[0] == ',') {
                                     $val = substr($val, 1);
-                                } 
-                                if($val[strlen($val) - 1] == ','){
+                                }
+                                if ($val[strlen($val) - 1] == ',') {
                                     $val = substr($val, 0, -1);
                                 }
                                 $val = explode(',', $val);
-                                
+
                                 $registro->whereIn('contas.id', $val);
                             }
                             break;
                         case 'name':
-                            if(is_string($val)){
-                                
-                                if($val[0] == ','){
+                            if (is_string($val)) {
+
+                                if ($val[0] == ',') {
                                     $val = substr($val, 1);
-                                } 
-                                if($val[strlen($val) - 1] == ','){
+                                }
+                                if ($val[strlen($val) - 1] == ',') {
                                     $val = substr($val, 0, -1);
                                 }
-                                
-                                $registro->where('contas.name', 'like' , '%'.$val.'%');
+
+                                $registro->where('contas.name', 'like', '%' . $val . '%');
                             }
                             break;
                         case 'caixa_id':
-                            if(is_string($val)){
-                                
-                                if($val[0] == ','){
+                            if (is_string($val)) {
+
+                                if ($val[0] == ',') {
                                     $val = substr($val, 1);
-                                } 
-                                if($val[strlen($val) - 1] == ','){
+                                }
+                                if ($val[strlen($val) - 1] == ',') {
                                     $val = substr($val, 0, -1);
                                 }
-                                
-                                $registro->where('contas.id', '=' , ''.$val.'');
+
+                                $registro->where('contas.id', '=', '' . $val . '');
                             }
                             break;
                         case 'limite':
-                                $val = (int) $val;
-                                if(is_integer($val) && $val > 0){
-                                        
-                                   $registro->limit($val);
-                                }
+                            $val = (int) $val;
+                            if (is_integer($val) && $val > 0) {
+
+                                $registro->limit($val);
+                            }
                             break;
                         case 'ordem':
 
-                                
-                                if($val[0] == ','){
-                                    $val = substr($val, 1);
-                                } 
-                                if($val[strlen($val) - 1] == ','){
-                                    $val = substr($val, 0, -1);
-                                }
 
-                                $val = explode(',', $val);
-                                for($i= 0; !($i == count($val)); $i++) {
-                                    $atual = explode('-', $val[$i]);
-                                    if(array_key_exists(trim($atual[0]), $parse)){
+                            if ($val[0] == ',') {
+                                $val = substr($val, 1);
+                            }
+                            if ($val[strlen($val) - 1] == ',') {
+                                $val = substr($val, 0, -1);
+                            }
 
-                                        $parsed = $parse[trim($atual[0])];
-                                        
-                                        if($parsed){
-                                           
-                                            $registro->orderBy($parsed,$atual[1]);
-                                        }
+                            $val = explode(',', $val);
+                            for ($i = 0; !($i == count($val)); $i++) {
+                                $atual = explode('-', $val[$i]);
+                                if (array_key_exists(trim($atual[0]), $parse)) {
+
+                                    $parsed = $parse[trim($atual[0])];
+
+                                    if ($parsed) {
+
+                                        $registro->orderBy($parsed, $atual[1]);
                                     }
-                                    
-                                    
                                 }
+                            }
 
-                                break;
-
-                        case'campos':
-                                if(is_array($val) && count($val) > 0){
-                                    //$campos = $this->montaCamposConsulta($registro, $val);
-                                    
-                                }
                             break;
 
+                        case 'campos':
+                            if (is_array($val) && count($val) > 0) {
+                                //$campos = $this->montaCamposConsulta($registro, $val);
+
+                            }
+                            break;
                     }
                 }
             }
-            if($campos){
+            if ($campos) {
                 $registro->select($campos);
-            }else{
+            } else {
                 $registro->select('contas.*');
-
             }
-           
+
             $registro = $registro->where('contas.active', '=', 'yes')->get();
 
-            \DB::commit();
+            DB::commit();
 
             //dd( $registro);
 
-            return response()->json(['registro'=>$registro, 'class'=>'sucess'], 201);
+            return response()->json(['registro' => $registro, 'class' => 'sucess'], 201);
+        } catch (ExceptionsContaException $e) {
+            DB::rollback();
 
-        }catch(ContaException $e){
-            \DB::rollback();
+            return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 400);
+        } catch (\Exception $e) {
+            DB::rollback();
 
-            return response()->json(['mensagem'=>$th->getMessage(), 'class'=>'warning'], 400);
-    
-        }catch(\Exception $e){
-            \DB::rollback();
-
-            return response()->json(['mensagem'=>$th->getMessage(), 'class'=>'warning'], 400);
+            return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 400);
 
             //return response()->json(['errors'=>['error'=>'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
         }
@@ -292,7 +284,7 @@ class ContaController extends Controller
 
         $callBack = $dadosRequest['callBack'] ?? '';
         $idAssistente =  $idAssistente ?? $dadosRequest['idAssistente'] ?? '';
-        return view('admin.conta.create', compact('callBack','idAssistente'));
+        return view('admin.conta.create', compact('callBack', 'idAssistente'));
     }
 
     /**
@@ -303,16 +295,16 @@ class ContaController extends Controller
      */
     public function store(Request $request)
     {
-        try{
+        try {
 
             $this->validaRequest($request);
-             
-            \DB::beginTransaction();
+
+            DB::beginTransaction();
 
             $dados = $request->all();
 
             $dadosRequest = [];
-             
+
             $dadosRequest['name']                   = $dados['name'];
             $dadosRequest['type']                   = $dados['type'];
             $dadosRequest['vrMin']                  = $dados['vrMin'];
@@ -320,25 +312,23 @@ class ContaController extends Controller
             $dadosRequest['status_abertura']        = $dados['status_abertura'] ?? 'close';
             $dadosRequest['status_bloqueio']        = $dados['status_bloqueio'];
             $dadosRequest['aceita_transferencia']   = $dados['aceita_transferencia'];
-            $dadosRequest['user_id']                = \Auth::User()->id;
-            $dadosRequest['active']                 = 'yes';             
+            $dadosRequest['user_id']                = Auth::User()->id;
+            $dadosRequest['active']                 = 'yes';
             $registro = Conta::create($dadosRequest);
-            \DB::commit();
- 
-            if($registro){
-                return response()->json(['mensagem'=>$registro, 'class'=>'sucess'], 200);
-            }else{
-                throw new ContaException('Erro ao cadastrar');
+            DB::commit();
+
+            if ($registro) {
+                return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
+            } else {
+                throw new ExceptionsContaException('Erro ao cadastrar');
             }
- 
-         }catch(ContaException $e){
-             \DB::rollback();
-             return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 400);
- 
-         }catch(\Exception $e){
-             \DB::rollback();
-             return response()->json(['errors'=>['error'=>'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
-         }
+        } catch (ExceptionsContaException $e) {
+            DB::rollback();
+            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 400);
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+        }
     }
 
     /**
@@ -354,40 +344,39 @@ class ContaController extends Controller
 
     public function info(Request $request, $id, $idAssistente)
     {
-        
-        try{
+
+        try {
 
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
-            if($id <= 0){
-                throw new ContaException('Parâmetro ínválido');
+            if ($id <= 0) {
+                throw new ExceptionsContaException('Parâmetro ínválido');
             }
 
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             $registro = Conta::where('active', '=', 'yes')
-            ->where('id', '=', $id)->first();
+                ->where('id', '=', $id)->first();
 
-            if($registro == null){
-                throw new ContaException('Registro não encontrado');
+            if ($registro == null) {
+                throw new ExceptionsContaException('Registro não encontrado');
             }
 
-            \DB::commit();
+            DB::commit();
 
             //return view('admin.produto.info', compact('registro'));
             return view('admin.conta.info', compact('registro', 'idAssistente', 'callBack'));
-
-        }catch(ContaException $e){
-            \DB::rollback();
+        } catch (ExceptionsContaException $e) {
+            DB::rollback();
 
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-    
-        }catch(\Exception $e){
+
+        } catch (\Exception $e) {
 
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
@@ -405,46 +394,44 @@ class ContaController extends Controller
      */
     public function edit(Request $request, $id, $idAssistente)
     {
-        try{
-            
+        try {
+
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
             $idAssistente =  $idAssistente ?? $dadosRequest['idAssistente'] ?? '';
-            if(! isset($id)){
+            if (! isset($id)) {
                 $id = isset($dadosRequest['id']) ? $dadosRequest['id'] : 0;
             }
 
-            if($id <= 0){
-                throw new ContaException('Parâmetro ínválido');
+            if ($id <= 0) {
+                throw new ExceptionsContaException('Parâmetro ínválido');
             }
 
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             $registro = Conta::where('active', '=', 'yes')
                 ->where('id', '=', $id)->first();
 
-            if($registro == null){
-                throw new ContaException('Registro não encontrado');
-                
+            if ($registro == null) {
+                throw new ExceptionsContaException('Registro não encontrado');
             }
 
-            \DB::commit();
+            DB::commit();
 
             return view('admin.conta.edit', compact('registro', 'idAssistente', 'callBack'));
+        } catch (ExceptionsContaException $e) {
 
-         }catch(ContaException $e){
-
-            \DB::rollback();
+            DB::rollback();
 
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
-            
+
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
 
-        }catch(\Exception $e){
-            \DB::rollback();
+        } catch (\Exception $e) {
+            DB::rollback();
 
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
@@ -464,43 +451,41 @@ class ContaController extends Controller
     public function update(Request $request, $id)
     {
         try {
-           
-            
+
+
             $this->validaRequest($request);
 
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             $dados = $request->all();
 
-            $dadosRequest = [];            
-            $dadosRequest['user_update_id']         = \Auth::User()->id;
+            $dadosRequest = [];
+            $dadosRequest['user_update_id']         = Auth::User()->id;
             $dadosRequest['name']                   = $dados['name'];
             $dadosRequest['type']                   = $dados['type'];
             $dadosRequest['vrMin']                  = $dados['vrMin'];
             $dadosRequest['vrMax']                  = $dados['vrMax'];
-           // $dadosRequest['status_abertura']        = $dados['status_abertura'];
+            // $dadosRequest['status_abertura']        = $dados['status_abertura'];
             $dadosRequest['status_bloqueio']        = $dados['status_bloqueio'];
             $dadosRequest['aceita_transferencia']   = $dados['aceita_transferencia'];
-           
+
             $caixa = Conta::where('active', '=', 'yes')->where('id', '=', $id)->first();
             $caixa->update($dadosRequest);
 
-            \DB::commit();
+            DB::commit();
 
-            return response()->json(['mensagem'=>$caixa, 'class'=>'sucess'], 200);
+            return response()->json(['mensagem' => $caixa, 'class' => 'sucess'], 200);
+        } catch (ExceptionsContaException $th) {
 
+            DB::rollback();
 
-        }catch (ContaException $th) {
-
-            \DB::rollback();
-
-            return response()->json(['mensagem'=>$th->getMessage(), 'class'=>'warning'], 400);
+            return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
 
             //throw $th;
         } catch (\Exception $th) {
-            \DB::rollback();
+            DB::rollback();
 
-            return response()->json(['mensagem'=>'Algo errado aconteceu no servidor', 'class'=>'warning'], 500);
+            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -513,36 +498,35 @@ class ContaController extends Controller
      */
     public function destroy($id)
     {
-        try{
+        try {
 
-            \DB::beginTransaction();
+            DB::beginTransaction();
 
             $dadosRequest = [];
 
-            $dadosRequest['user_update_id']     = \Auth::User()->id;//trocar pelo id do usuario logado
+            $dadosRequest['user_update_id']     = Auth::User()->id; //trocar pelo id do usuario logado
             $dadosRequest['active']             = 'no';
             $bairro = Conta::where('active', '=', 'yes')->where('id', '=', $id)->first();
-            if($bairro->vrSaldo == 0){
-                 throw new ContaException('Este caixa ainda possui saldo.');
+            if ($bairro->vrSaldo == 0) {
+                throw new ExceptionsContaException('Este caixa ainda possui saldo.');
             }
             $bairro->update($dadosRequest);
             $bairro->delete();
 
-            \DB::commit();
+            DB::commit();
 
-            return response()->json(['mensagem'=>[], 'class'=>'sucess'], 200);
+            return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
+        } catch (ExceptionsContaException $th) {
 
-        }catch (ContaException $th) {
+            DB::rollback();
 
-            \DB::rollback();
-
-            return response()->json(['mensagem'=>$th->getMessage(), 'class'=>'warning'], 400);
+            return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
 
             //throw $th;
         } catch (\Exception $th) {
-            \DB::rollback();
+            DB::rollback();
 
-            return response()->json(['mensagem'=>'Algo errado aconteceu no servidor', 'class'=>'warning'], 500);
+            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -550,28 +534,27 @@ class ContaController extends Controller
     public function head(Request $request)
     {
         $dados = $request->all();
-        
-        $isReload           = isset($dados['isReload']) && $dados['isReload'] == true ? $dados['isReload']: false;
+
+        $isReload           = isset($dados['isReload']) && $dados['isReload'] == true ? $dados['isReload'] : false;
         $pesquisar          = $dados['pesquisar'] ?? null;
         $calback_selected   = $dados['calback_selected'] ?? null;
         $url_pesquisa       = $dados['url_pesquisa'] ?? null;
 
-        if($isReload){
-           
+        if ($isReload) {
+
             return view('admin.conta.head_refresh', compact('isReload', 'pesquisar', 'calback_selected', 'url_pesquisa'));
-        }else{
+        } else {
             return view('admin.conta.head', compact('isReload', 'calback_selected', 'pesquisar', 'url_pesquisa'));
         }
-        
     }
 
     protected function validaRequest(Request $request)
     {
-        $validator = Validator::make($request->all(),[
-            'name'=> 'required|max:255|min:2',
-            'type'=> 'required',
-            'vrMin'=>'required|min:0',
-            'vrMax'=>'required|min:0',
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|max:255|min:2',
+            'type' => 'required',
+            'vrMin' => 'required|min:0',
+            'vrMax' => 'required|min:0',
         ], [
             'name.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
             'name.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
@@ -580,15 +563,15 @@ class ContaController extends Controller
             'vrMin.min' => 'O "VALOR MÍNIMO" deve conter pelo meno :min caracteres.',
             'vrMax.min' => 'O "VALOR MÁXIMO" deve conter pelo meno :min caracteres.',
         ]);
-        
-        if($validator->fails()) {
+
+        if ($validator->fails()) {
             $errors = $validator->errors();
             $msg = '';
-            foreach($errors->all() as $mensagem){
-                $msg .= $mensagem.'<br/>';
+            foreach ($errors->all() as $mensagem) {
+                $msg .= $mensagem . '<br/>';
             }
-            
-            throw new ContaException($msg);
+
+            throw new ExceptionsContaException($msg);
         }
 
         return true;
