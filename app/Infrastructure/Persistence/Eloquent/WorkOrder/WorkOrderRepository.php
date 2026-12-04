@@ -30,7 +30,10 @@ class WorkOrderRepository implements WorkOrderRepositoryInterface
             'filial.pessoa'
         ])
             ->where('ordem_servicos.active', '=', 'yes')
-            ->where('ordem_servicos.id', '=', (string)$id)
+            ->where('ordem_servicos.id', '=', (string)$id)->where(
+                'ordem_servicos.tenant_id',
+                $this->getTenantId()
+            )
             ->first();
     }
 
@@ -56,7 +59,9 @@ class WorkOrderRepository implements WorkOrderRepositoryInterface
         $data['user_update_id'] = Auth::user()->id;
         unset($data['tenant_id']);
 
-        OrdemServico::findOrFail((string)$parameter->getId())->update($data);
+        OrdemServico::query()
+            ->where('tenant_id', $this->getTenantId())
+            ->findOrFail((string)$parameter->getId())->update($data);
     }
 
     public function destroy(WorkOrder $parameter): void
@@ -67,7 +72,9 @@ class WorkOrderRepository implements WorkOrderRepositoryInterface
         unset($data['tenant_id']);
 
         $data['active'] = 'no';
-        $workOrder = OrdemServico::find((string)$parameter->getId());
+        $workOrder = OrdemServico::query()
+            ->where('tenant_id', $this->getTenantId())
+            ->find((string)$parameter->getId());
 
         $workOrder->update($data);
         $workOrder->delete();
@@ -95,6 +102,11 @@ class WorkOrderRepository implements WorkOrderRepositoryInterface
             'filial',
             'filial.pessoa'
         ]);
+
+        $query->where(
+            'ordem_servicos.tenant_id',
+            $this->getTenantId()
+        );
 
         if (!empty($filter)) {
             foreach ($filter as $key => $val) {

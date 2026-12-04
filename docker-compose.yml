@@ -108,6 +108,8 @@ services:
       - .:/var/www/html
     networks:
       - laravel
+      - messaging
+      
   #rabbitmq_image:
   #  image: rabbitmq:3-management
   #  container_name: rabbitmq_image
@@ -135,8 +137,10 @@ services:
     build:
       context: .
       dockerfile: .docker/Dockerfile.queue
+
     container_name: laravel_integration
     restart: unless-stopped
+    stop_grace_period: 150s
     working_dir: /var/www
 
     command:
@@ -147,16 +151,17 @@ services:
     volumes:
       - .:/var/www
       - ./.docker/supervisor/integration-supervisord.conf:/etc/supervisor/integration-supervisord.conf:ro
-      - ./.docker/supervisor/conf.d/work-order-results.conf:/etc/supervisor/conf.d/work-order-results.conf:ro
-      - ./.docker/supervisor/conf.d/work-order-outbox.conf:/etc/supervisor/conf.d/work-order-outbox.conf:ro
+      - ./.docker/supervisor/conf.d/work-order-results.conf:/etc/supervisor/integration.d/work-order-results.conf:ro
+      - ./.docker/supervisor/conf.d/work-order-outbox.conf:/etc/supervisor/integration.d/work-order-outbox.conf:ro
 
     depends_on:
       - db
-      - rabbitmq
+      - redis
 
     networks:
       - laravel
       - messaging
+      
   prometheus:
     image: prom/prometheus:v2.53.0
     container_name: prometheus

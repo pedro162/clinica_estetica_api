@@ -19,6 +19,14 @@ use App\Domain\WorkOrderCancelingMotive\Repositories\WorkOrderCancelingMotiveRep
 use App\Infrastructure\Persistence\Eloquent\WorkOrder\CancelingMotive\CancelingMotiveRepository;
 use App\Infrastructure\Persistence\Eloquent\WorkOrder\WorkOrderRepository;
 use Illuminate\Support\ServiceProvider as IlluminateServiceProvider;
+use App\Domain\WorkOrderRequest\Repositories\WorkOrderRequestRepositoryInterface;
+use App\Domain\Integration\Repositories\IntegrationOutboxRepositoryInterface;
+use App\Domain\Integration\Repositories\IntegrationInboxRepositoryInterface;
+use App\Infrastructure\Persistence\Eloquent\WorkOrderRequest\WorkOrderRequestRepository;
+use App\Infrastructure\Persistence\Eloquent\Integration\IntegrationOutboxRepository;
+use App\Infrastructure\Persistence\Eloquent\Integration\IntegrationInboxRepository;
+use App\Application\Services\WorkOrder\Integration\RequestWorkOrderCreationService;
+use App\Application\Services\WorkOrder\Integration\RequestWorkOrderCreationServiceInterface;
 
 class WorkOrderProvider extends IlluminateServiceProvider
 {
@@ -29,14 +37,65 @@ class WorkOrderProvider extends IlluminateServiceProvider
      */
     public function register()
     {
-        $this->app->bind(WorkOrderRepositoryInterface::class, WorkOrderRepository::class);
-        $this->app->bind(WorkOrderApplicationServiceInterface::class, WorkOrderApplicationService::class);
-        $this->app->bind(WorkOrderCancelingMotiveRepositoryInterface::class, CancelingMotiveRepository::class);
-        $this->app->bind(StoreCancelingMotiveApplicationServiceInterface::class, StoreCancelingMotiveApplicationService::class);
-        $this->app->bind(GetAllCancelingMotiveApplicationServiceInterface::class, GetAllCancelingMotiveApplicationService::class);
-        $this->app->bind(GetByIdCancelingMotiveApplicationServiceInterface::class, GetByIdCancelingMotiveApplicationService::class);
-        $this->app->bind(UpdateCancelingMotiveApplicationServiceInterface::class, UpdateCancelingMotiveApplicationService::class);
-        $this->app->bind(DeleteCancelingMotiveApplicationServiceInterface::class, DeleteCancelingMotiveApplicationService::class);
+        $this->app->bind(
+            WorkOrderRepositoryInterface::class,
+            WorkOrderRepository::class
+        );
+
+        $this->app->bind(
+            WorkOrderApplicationServiceInterface::class,
+            WorkOrderApplicationService::class
+        );
+
+        $this->app->bind(
+            WorkOrderCancelingMotiveRepositoryInterface::class,
+            CancelingMotiveRepository::class
+        );
+
+        $this->app->bind(
+            StoreCancelingMotiveApplicationServiceInterface::class,
+            StoreCancelingMotiveApplicationService::class
+        );
+
+        $this->app->bind(
+            GetAllCancelingMotiveApplicationServiceInterface::class,
+            GetAllCancelingMotiveApplicationService::class
+        );
+
+        $this->app->bind(
+            GetByIdCancelingMotiveApplicationServiceInterface::class,
+            GetByIdCancelingMotiveApplicationService::class
+        );
+
+        $this->app->bind(
+            UpdateCancelingMotiveApplicationServiceInterface::class,
+            UpdateCancelingMotiveApplicationService::class
+        );
+
+        $this->app->bind(
+            DeleteCancelingMotiveApplicationServiceInterface::class,
+            DeleteCancelingMotiveApplicationService::class
+        );
+
+        $this->app->bind(
+            WorkOrderRequestRepositoryInterface::class,
+            WorkOrderRequestRepository::class
+        );
+
+        $this->app->bind(
+            IntegrationOutboxRepositoryInterface::class,
+            IntegrationOutboxRepository::class
+        );
+
+        $this->app->bind(
+            IntegrationInboxRepositoryInterface::class,
+            IntegrationInboxRepository::class
+        );
+
+        $this->app->bind(
+            RequestWorkOrderCreationServiceInterface::class,
+            RequestWorkOrderCreationService::class
+        );
     }
 
     /**

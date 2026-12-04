@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\Feature\Unit\WorkOrder;
+namespace Tests\Feature\WorkOrder;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
-class WorkOrderIdempotencyTest extends TestCase
+class ConsumeWorkOrderResultTest extends TestCase
 {
     /**
      * A basic feature test example.
