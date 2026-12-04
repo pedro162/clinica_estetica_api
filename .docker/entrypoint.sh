@@ -16,14 +16,14 @@ php artisan config:cache
 php artisan view:cache
 
 # Executar migrations
-echo "🧬 Executando migrations no banco de dados RDS..."
-php artisan migrate --force
+#echo "🧬 Executando migrations no banco de dados RDS..."
+#php artisan migrate --force
 
 # Instala o Passport (gera os client_id, secrets, etc)
-echo "🔑 Instalando Laravel Passport..."
-php artisan passport:install --force
+#echo "🔑 Instalando Laravel Passport..."
+#php artisan passport:install --force
 
-echo "✅ Tudo pronto. Iniciando o servidor..."
+#echo "✅ Tudo pronto. Iniciando o servidor..."
 
 # Executa o processo principal (php-fpm, nginx, etc)
-exec "$@"
+#exec "$@"
