@@ -1,0 +1,38 @@
+<?php
+
+return [
+    'created' => 'Pagamento programado com sucesso.',
+    'paid_off' => 'Pagamento baixado com sucesso.',
+    'not_found' => 'Pagamento não encontrado.',
+    'not_open_cannot_delete' => 'O pagamento não está em aberto e não pode ser excluído. Estorne-o antes.',
+    'status_not_payable' => 'O pagamento nº :id está ":status" e não pode ser baixado.',
+    'status_not_reversible' => 'O pagamento nº :id está ":status" e não pode ser estornado.',
+    'paid_locked_fields' => 'A data programada só pode ser alterada enquanto o pagamento estiver em aberto.',
+    'cashier_blocked' => 'O caixa informado está bloqueado e não pode registrar pagamentos.',
+    'cashier_insufficient_balance' => 'Saldo insuficiente no caixa (saldo atual: R$ :balance). Escolha outro caixa ou permita saldo negativo no cadastro do caixa.',
+    'cash_movement_error' => 'Não foi possível gerar a movimentação de caixa. Tente novamente ou entre em contato com o suporte.',
+    'movement_not_found' => 'A movimentação de caixa deste pagamento não foi encontrada; o estorno não pode ser feito.',
+    'header_not_identified' => 'O contas a pagar deste pagamento não foi identificado.',
+    'reversal_history' => 'Estorno: :history',
+    'status' => [
+        'aberto' => 'Aberto',
+        'pago' => 'Pago',
+        'estornado' => 'Estornado',
+        'devolvido' => 'Devolvido',
+    ],
+    'attributes' => [
+        'conta_pagar_id' => 'contas a pagar',
+        'vrBruto' => 'valor',
+        'vrJuros' => 'juros',
+        'vrTaxa' => 'multa',
+        'vrDesconto' => 'desconto',
+        'dtPagamento' => 'data programada',
+        'documento' => 'documento',
+        'descricao' => 'descrição',
+        'forma_pagamentos_id' => 'forma de pagamento',
+        'caixa_id' => 'caixa',
+        'ds_observacao' => 'observação',
+        'dt_exercicio' => 'período',
+        'tp_exercicio' => 'tipo de período',
+    ],
+];
