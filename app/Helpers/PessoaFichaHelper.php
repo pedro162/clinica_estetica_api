@@ -52,7 +52,9 @@ class PessoaFichaHelper extends BaseHelper
         $dadosRequest['filial_id']        = $filial->id;
         $dadosRequest['formulario_id']    = $formulario->id;
         $dadosRequest['sigiloso']         = $dados['sigiloso'] ?? 'no';
-        $dadosRequest['user_id']          = \Auth::User()->id; //trocar pelo id do usuario logado
+        $dadosRequest['name_pessoa_contato'] = isset($dados['name_pessoa_contato']) && trim((string) $dados['name_pessoa_contato']) !== ''
+            ? mb_substr(trim($dados['name_pessoa_contato']), 0, 255)
+            : null;
         $dadosRequest['active']           = 'yes';
 
         //---Se tiver uma ficha informada, tento carregar e atualizar
@@ -60,7 +62,7 @@ class PessoaFichaHelper extends BaseHelper
             // throw new \Exception('teste');
             $formPessoa = PessoaFormulario::where('active', '=', 'yes')->where('id', '=', $id)->first();
 
-            if (!$formulario) {
+            if (!$formPessoa) {
                 throw new PessoaFichaExcepton(__('person_record.not_identified'));
             }
 
@@ -78,6 +80,9 @@ class PessoaFichaHelper extends BaseHelper
                 }
             }
         } else {
+            $dadosRequest['user_id']     = \Auth::User()->id;
+            $dadosRequest['dt_abertura'] = now();
+            $dadosRequest['pess_abert_id'] = \Auth::User()->pessoa->id ?? null;
             $formPessoa = PessoaFormulario::create($dadosRequest);
         }
 
