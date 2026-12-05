@@ -10,6 +10,7 @@ class CaixaControlle extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $table = 'caixa_controlles';
     protected $primaryKey = 'id';
     protected $fillable = [

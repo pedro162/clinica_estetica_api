@@ -6,8 +6,6 @@ use App\Application\Commands\CreditCardBrand\CreateCreditCardBrandCommand;
 use App\Domain\CreditCardBrand\Entities\CreditCardBrand;
 use App\Domain\CreditCardBrand\Repositories\CreditCardBrandRepositoryInterface;
 
-;
-
 class DestroyCreditCardBrandHandler
 {
     private CreditCardBrandRepositoryInterface $repository;

@@ -14,7 +14,7 @@ class WhatsAppFactory
             case self::OFFICAIAL_WHATSAPP_API:
                 return new WhatsAppOfficialApi();
             default:
-                throw new \Exception('WhatsApp API not available.');
+                throw new \Exception(__('notification.whatsapp_unavailable'));
         }
     }
 }

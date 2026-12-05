@@ -1,7 +1,5 @@
 <?php
 
-namespace App\Impressao\CTe;
-
 /**
  * Classe para ageração do PDF da CTe, conforme regras e estruturas
  * estabelecidas pela SEFAZ.
@@ -14,6 +12,8 @@ namespace App\Impressao\CTe;
  * @link      http://github.com/nfephp-org/sped-da for the canonical source repository
  * @author    Roberto L. Machado <linux dot rlm at gmail dot com>
  */
+
+namespace App\Impressao\CTe;
 
 use App\Impressao\Common\DaCommon;
 use App\Impressao\Legacy\Dom;
@@ -2287,7 +2287,7 @@ class Dacte extends DaCommon
             $h = ($qtdDoc * 3.5) + 9;
             if (count($this->arrayNFe) % 2 != 0) {
                 $h = $h + 3.5;
-            } // Caso tenha apenas 1 registro na ultima linha
+            }
             $texto = 'DOCUMENTOS ORIGINÁRIOS - CONTINUACÃO';
             $aFont = $this->formatPadrao;
             $this->pdf->textBox($x, $y, $w, $h, $texto, $aFont, 'T', 'C', 1, '');
@@ -2737,7 +2737,7 @@ class Dacte extends DaCommon
             $h = (((count($this->arrayNFe) / 2) - 9) * 3.5) + 9;
             if (count($this->arrayNFe) % 2 != 0) {
                 $h = $h + 3.5;
-            } // Caso tenha apenas 1 registro na ultima linha
+            }
             $texto = 'DOCUMENTOS ORIGINÁRIOS - CONTINUACÃO';
             $aFont = $this->formatPadrao;
             $this->pdf->textBox($x, $y, $w, $h, $texto, $aFont, 'T', 'C', 1, '');

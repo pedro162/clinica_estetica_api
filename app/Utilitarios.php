@@ -17,7 +17,7 @@ class Utilitarios
         return json_encode($xml);
     }
 
-    public static function validaCpf(String $cpf)
+    public static function validaCpf(string $cpf)
     {
         $cpf = preg_replace('/[^0-9]/', '', $cpf);
 
@@ -44,7 +44,6 @@ class Utilitarios
         $calculoDois = (($digitoDois % 11) == 10) ? 0 : ($digitoDois % 11);
 
         if (($calculoUm != $cpf[9]) || ($calculoDois != $cpf[10])) {
-
             return false;
         }
 
@@ -61,7 +60,6 @@ class Utilitarios
         $escuta     = true;
         $supArr     = [];
         while (!($escuta  == false)) {
-
             $subArr     = [];
             foreach ($dados as $key => $val) {
                 $subArr[$key] = $val[$index];

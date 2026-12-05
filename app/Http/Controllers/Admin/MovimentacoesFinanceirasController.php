@@ -38,8 +38,6 @@ class MovimentacoesFinanceirasController extends Controller
     {
 
         try {
-
-
             set_time_limit(9000000);
 
             \DB::beginTransaction();
@@ -83,8 +81,6 @@ class MovimentacoesFinanceirasController extends Controller
     {
 
         try {
-
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
 
@@ -94,7 +90,7 @@ class MovimentacoesFinanceirasController extends Controller
             $registro       = $objOrdemHelper->info($dados, $id);
 
             if ($registro == null) {
-                throw new FinanceiroMovimentacoeException(' não encontrado');
+                throw new FinanceiroMovimentacoeException(__('messages.record_not_found'));
             }
 
             \DB::commit();
@@ -123,7 +119,6 @@ class MovimentacoesFinanceirasController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -135,11 +130,8 @@ class MovimentacoesFinanceirasController extends Controller
             if ($id <= 0) {
             }
         } catch (\Exception $e) {
-
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
-
         }
     }
 
@@ -153,7 +145,6 @@ class MovimentacoesFinanceirasController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             //$this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -164,7 +155,7 @@ class MovimentacoesFinanceirasController extends Controller
             $registro       = $objOrdemHelper->update($dados, $id);
 
             if (!$registro) {
-                throw new FinanceiroMovimentacoeException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte');
+                throw new FinanceiroMovimentacoeException(__('messages.operation_error'));
             }
 
 
@@ -192,11 +183,10 @@ class MovimentacoesFinanceirasController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             if ($id <= 0) {
-                return response()->json([['mensagem' => 'Parâmetro inválido', 'class' => 'warning'], 400]);
+                return response()->json([['mensagem' => __('messages.invalid_parameter'), 'class' => 'warning'], 400]);
             }
 
 
@@ -204,14 +194,12 @@ class MovimentacoesFinanceirasController extends Controller
             $registro       = $objOrdemHelper->destroy($id);
 
             if (!$registro) {
-                throw new FinanceiroMovimentacoeException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte');
+                throw new FinanceiroMovimentacoeException(__('messages.operation_error'));
             }
 
             \DB::commit();
 
-            return response()->json(['mensagem' => 'Registro deletado com sucesso', 'class' => 'success'], 200);
-
-
+            return response()->json(['mensagem' => __('messages.record_deleted'), 'class' => 'success'], 200);
         } catch (FinanceiroMovimentacoeException $e) {
             \DB::rollback();
             return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()], 404);
@@ -238,7 +226,6 @@ class MovimentacoesFinanceirasController extends Controller
     public function json(Request $request)
     {
         try {
-
             //$this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -254,10 +241,10 @@ class MovimentacoesFinanceirasController extends Controller
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 201);
         } catch (FinanceiroMovimentacoeException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 404);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -271,14 +258,14 @@ class MovimentacoesFinanceirasController extends Controller
             'caixa_id' => 'required|min:1',
             'vr_movimentacao' => 'required|min:1',
         ], [
-            'referencia_id.required' => 'O código de referência é obrigatório.',
-            'referencia_id.min' => 'O código de referência deve conter pelo menos :min caracteres.',
-            'referencia.required' => 'A referência é obrigatória.',
-            'referencia.min' => 'A referência deve conter pelo menos :min caracteres.',
-            'caixa_id.required' => 'O código do caixa é obrigatório.',
-            'caixa_id.min' => 'O código do caixa deve conter pelo menos :min caracteres.',
-            'vr_movimentacao.required' => 'O valor da movimentação é obrigatório.',
-            'vr_movimentacao.min' => 'O valor da movimentação deve conter pelo menos :min caracteres.',
+            'referencia_id.required' => __('financial_movement.reference_code_required'),
+            'referencia_id.min' => __('financial_movement.reference_code_min'),
+            'referencia.required' => __('financial_movement.reference_required'),
+            'referencia.min' => __('financial_movement.reference_min'),
+            'caixa_id.required' => __('financial_movement.cashier_code_required'),
+            'caixa_id.min' => __('financial_movement.cashier_code_min'),
+            'vr_movimentacao.required' => __('financial_movement.amount_required'),
+            'vr_movimentacao.min' => __('financial_movement.amount_min'),
         ]);
 
         if ($validator->fails()) {
@@ -293,5 +280,4 @@ class MovimentacoesFinanceirasController extends Controller
 
         return true;
     }
-
 }

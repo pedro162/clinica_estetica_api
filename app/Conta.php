@@ -10,6 +10,7 @@ class Conta extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $table = 'contas';
     protected $primaryKey = 'id';
     protected $fillable = [

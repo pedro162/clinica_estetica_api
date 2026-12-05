@@ -31,11 +31,9 @@ class PisCofinsController extends Controller
 
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -49,7 +47,6 @@ class PisCofinsController extends Controller
                             break;
                         case 'tipo':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -63,7 +60,6 @@ class PisCofinsController extends Controller
                             break;
                         case 'name_pis_cofins':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -71,19 +67,16 @@ class PisCofinsController extends Controller
                                     $val = substr($val, 0, -1);
                                 }
 
-                                $registro->where('pis_cofins.dsPisCofins', 'like', '%'.$val.'%');
+                                $registro->where('pis_cofins.dsPisCofins', 'like', '%' . $val . '%');
                             }
                             break;
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -95,16 +88,12 @@ class PisCofinsController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
-
-
                             }
 
                             break;
@@ -112,10 +101,8 @@ class PisCofinsController extends Controller
                         case 'campos':
                             if (is_array($val) && count($val) > 0) {
                                 //$campos = $this->montaCamposConsulta($registro, $val);
-
                             }
                             break;
-
                     }
                 }
             }
@@ -123,7 +110,6 @@ class PisCofinsController extends Controller
                 $registro->select($campos);
             } else {
                 $registro->select('pis_cofins.*');
-
             }
 
             $registro = $registro->where('pis_cofins.active', '=', 'yes')->get();
@@ -132,7 +118,6 @@ class PisCofinsController extends Controller
             \DB::commit();
 
             return view('admin.pis_cofins.index', compact('registro', 'consulta'));
-
         } catch (PisCofinsException $e) {
             \DB::rollback();
 
@@ -140,7 +125,6 @@ class PisCofinsController extends Controller
             return view('layouts._admin._error', compact('msg'));
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -222,7 +206,6 @@ class PisCofinsController extends Controller
     public function store(Request $request)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -245,16 +228,14 @@ class PisCofinsController extends Controller
             if ($registro) {
                 return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
             } else {
-                throw new PisCofinsException('Erro ao cadastrar');
+                throw new PisCofinsException(__('messages.create_error'));
             }
-
         } catch (PisCofinsException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 400);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 400);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -273,14 +254,13 @@ class PisCofinsController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ($id <= 0) {
-                throw new PisCofinsException('Parâmetro ínválido');
+                throw new PisCofinsException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -289,28 +269,24 @@ class PisCofinsController extends Controller
             ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new PisCofinsException('Registro não encontrado');
+                throw new PisCofinsException(__('messages.record_not_found'));
             }
 
             \DB::commit();
 
             //return view('admin.produto.info', compact('registro'));
             return view('admin.pis_cofins.info', compact('registro', 'idAssistente', 'callBack'));
-
         } catch (PisCofinsException $e) {
             \DB::rollback();
 
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
-
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -324,7 +300,6 @@ class PisCofinsController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -334,7 +309,7 @@ class PisCofinsController extends Controller
             }
 
             if ($id <= 0) {
-                throw new PisCofinsException('Parâmetro ínválido');
+                throw new PisCofinsException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -343,8 +318,7 @@ class PisCofinsController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new PisCofinsException('Registro não encontrado');
-
+                throw new PisCofinsException(__('messages.record_not_found'));
             }
 
             $formCofins = false;
@@ -360,9 +334,7 @@ class PisCofinsController extends Controller
             \DB::commit();
 
             return view('admin.pis_cofins.edit', compact('registro', 'idAssistente', 'callBack', 'formCofins', 'sufixo'));
-
         } catch (PisCofinsException $e) {
-
             \DB::rollback();
 
             $msg = $e->getMessage();
@@ -370,7 +342,6 @@ class PisCofinsController extends Controller
 
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -378,7 +349,6 @@ class PisCofinsController extends Controller
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -392,8 +362,6 @@ class PisCofinsController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -416,10 +384,7 @@ class PisCofinsController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => $pisCofins, 'class' => 'sucess'], 200);
-
-
         } catch (PisCofinsException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -428,7 +393,7 @@ class PisCofinsController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -442,7 +407,6 @@ class PisCofinsController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             $dadosRequest = [];
@@ -456,9 +420,7 @@ class PisCofinsController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
-
         } catch (PisCofinsException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -467,7 +429,7 @@ class PisCofinsController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -478,12 +440,10 @@ class PisCofinsController extends Controller
 
         $isReload = isset($dados['isReload']) && $dados['isReload'] == true ? $dados['isReload'] : false;
         if ($isReload) {
-
             return view('admin.pis_cofins.head_refresh', compact('isReload'));
         } else {
             return view('admin.pis_cofins.head', compact('isReload'));
         }
-
     }
 
     protected function validaRequest(Request $request)
@@ -493,18 +453,18 @@ class PisCofinsController extends Controller
             'tpCalculo' => 'required',
             'tpRegistro' => 'required',
         ], [
-            'dsPisCofins.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'tpCalculo.required' => 'O campo "TIP. CALCULO" é obrigatório.',
-            'tpRegistro.required' => 'O "Tipo de registro" é obrigatório. Ente em contato com o suporte.',
-            'dsPisCofins.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'dsPisCofins.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
+            'dsPisCofins.required' => __('messages.description_required'),
+            'tpCalculo.required' => __('pis_cofins.calculation_type_required'),
+            'tpRegistro.required' => __('pis_cofins.record_type_required'),
+            'dsPisCofins.max' => __('messages.description_max'),
+            'dsPisCofins.min' => __('messages.description_min'),
         ]);
 
         if ($validator->fails()) {
             $errors = $validator->errors();
             $msg = '';
             foreach ($errors->all() as $mensagem) {
-                $msg .= $mensagem.'<br/>';
+                $msg .= $mensagem . '<br/>';
             }
 
             throw new PisCofinsException($msg);

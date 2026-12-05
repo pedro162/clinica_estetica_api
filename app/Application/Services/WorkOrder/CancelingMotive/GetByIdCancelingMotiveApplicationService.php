@@ -20,7 +20,7 @@ class GetByIdCancelingMotiveApplicationService implements GetByIdCancelingMotive
         $cancelingMotive = $this->getByIdCancelingMotiveHandler->handler($command);
 
         if (!$cancelingMotive) {
-            abort(404, 'CancelingMotive not found');
+            abort(404, __('work_order_cancel_reason.not_found'));
         }
 
         return $cancelingMotive;

@@ -41,7 +41,7 @@ class VaidateNfe
         return $this->errors;
     }
 
-    public function Emitente(array $dados, array $apenas): array
+    public function emitente(array $dados, array $apenas): array
     {
 
         if (! (count($dados) > 0)) {
@@ -103,7 +103,6 @@ class VaidateNfe
         }
 
         return $this->errors;
-
     }
 
     public function enderecoEmitente(array $dados, array $apenas)
@@ -185,7 +184,7 @@ class VaidateNfe
     }
 
 
-    public function Destinatario(array $dados, array $apenas): array
+    public function destinatario(array $dados, array $apenas): array
     {
 
         if (! (count($dados) > 0)) {
@@ -330,7 +329,7 @@ class VaidateNfe
         return $this->errors;
     }
 
-    public function IdentificacaoDaNota(array $dados, array $apenas)
+    public function identificacaoDaNota(array $dados, array $apenas)
     {
 
         if (! (count($dados) > 0)) {
@@ -480,7 +479,7 @@ class VaidateNfe
         return $this->errors;
     }
 
-    public function Produto(array $dados, array $apenas)
+    public function produto(array $dados, array $apenas)
     {
         if (in_array('item', $apenas)) {
             if (! (strlen(trim($dados['item'])) > 0)) {
@@ -1168,7 +1167,6 @@ class VaidateNfe
         }
 
         return $this->errors;
-
     }
 
 

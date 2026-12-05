@@ -32,13 +32,10 @@ class UpdateAccountReceivableRequest extends FormRequest
             'documento' => 'sometimes',
             'dtVencimentoOriginal' => 'sometimes',
             'dtVencimento' => 'sometimes',
-            'vrBruto' => 'sometimes',
-            'vrLiquido' => 'sometimes',
-            'vrDevolvido' => 'sometimes',
-            'vrPago' => 'sometimes',
-            'vrTaxa' => 'sometimes',
-            'vrDesconto' => 'sometimes',
-            'vrJuros' => 'sometimes',
+            // vrPago, vrJuros, vrTaxa, vrDesconto, vrDevolvido e status são atualizados
+            // somente pelos fluxos de baixa/estorno.
+            'vrBruto' => 'sometimes|numeric|gt:0',
+            'vrLiquido' => 'sometimes|numeric|gt:0',
             'user_id' => 'sometimes|exists:App\User,id',
             'user_update_id' => 'nullable|sometimes|exists:App\User,id',
             'active' => 'sometimes',
@@ -48,7 +45,6 @@ class UpdateAccountReceivableRequest extends FormRequest
             'plano_pagamento_id' => 'sometimes|exists:App\PlanoPagamento,id',
             'operador_financeiro_id' => 'sometimes|exists:App\OperadorFinanceiro,id',
             'bandeira_cartao_id' => 'sometimes|exists:App\BandeiraCartao,id',
-            'status' => 'sometimes',
         ];
     }
 }

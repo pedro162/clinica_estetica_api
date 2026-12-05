@@ -23,37 +23,13 @@ class UpdateAccountReceivableItemRequest extends FormRequest
      */
     public function rules()
     {
+        // Valores e situação da parcela são controlados pelos fluxos de baixa/estorno;
+        // pela atualização só é permitido alterar os dados descritivos.
         return [
-            'filial_id' => 'sometimes|exists:App\Filial,id',
-            'referencia_id' => 'nullable|sometimes',
-            'referencia' => 'nullable|sometimes',
-            'pessoa_id' => 'sometimes|exists:App\Pessoa,id',
-            'pessoa_baixa_id' => 'nullable|sometimes|exists:App\Pessoa,id',
-            'pessoa_devolucao_id' => 'nullable|sometimes|exists:App\Pessoa,id',
-            'pessoa_estorno_id' => 'nullable|sometimes|exists:App\Pessoa,id',
-            'caixa_id' => 'nullable|sometimes|exists:App\Caixa,id',
-            'conta_receber_id' => 'sometimes|exists:App\ContaReceber,id',
-            'descricao' => 'nullable|sometimes',
-            'documento' => 'sometimes',
-            'vrBruto' => 'sometimes',
-            'vrLiquido' => 'sometimes',
-            'vrDevolvido' => 'nullable|sometimes',
-            'vrPago' => 'nullable|sometimes',
-            'vrTaxa' => 'nullable|sometimes',
-            'vrDesconto' => 'nullable|sometimes',
-            'vrJuros' => 'nullable|sometimes',
-            'user_id' => 'sometimes|exists:App\User,id',
-            'user_update_id' => 'nullable|sometimes|exists:App\User,id',
-            'active' => 'nullable|sometimes',
-            'ds_estorno' => 'nullable|sometimes',
-            'forma_pagamentos_id' => 'sometimes|exists:App\FormaPagamento,id',
-            'plano_pagamento_id' => 'sometimes|exists:App\PlanoPagamento,id',
-            'operador_financeiro_id' => 'sometimes|exists:App\OperadorFinanceiro,id',
-            'bandeira_cartao_id' => 'nullable|sometimes|exists:App\BandeiraCartao,id',
-            'status' => 'nullable|sometimes',
+            'descricao' => 'nullable|sometimes|max:255',
+            'documento' => 'nullable|sometimes|max:255',
             'dtPagamento' => 'nullable|sometimes|date|date_format:Y-m-d',
-            'dtBaixa' => 'nullable|sometimes|date|date_format:Y-m-d',
-            'tpBaixa' => 'nullable|sometimes',
+            'user_update_id' => 'nullable|sometimes|exists:App\User,id',
         ];
     }
 }

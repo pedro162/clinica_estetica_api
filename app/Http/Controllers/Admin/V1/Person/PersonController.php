@@ -61,7 +61,7 @@ class PersonController extends Controller
         $requestData = $request->validated();
 
         if ($this->personRepository->findByDocument(new PersonDocument((string) $requestData['documento']))) {
-            throw new PessoaException('Pessoa já se encontra cadastrada.');
+            throw new PessoaException(__('person.already_registered'));
         }
 
         $data = $this->service->store(CreatePersonCommand::build($requestData));
@@ -72,7 +72,7 @@ class PersonController extends Controller
         $this->syncEndereco($data, $addressData);
         $this->syncContatos($data, $dadosContato);
 
-        return ApiResponseClass::sendRequest(new PersonResource($data->refresh()), 'Person Created Successful', 201);
+        return ApiResponseClass::sendRequest(new PersonResource($data->refresh()), __('person.created'), 201);
     }
 
     /**

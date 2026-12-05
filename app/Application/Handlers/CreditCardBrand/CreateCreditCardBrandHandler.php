@@ -7,8 +7,6 @@ use App\BandeiraCartao;
 use App\Domain\CreditCardBrand\Entities\CreditCardBrand;
 use App\Domain\CreditCardBrand\Repositories\CreditCardBrandRepositoryInterface;
 
-;
-
 class CreateCreditCardBrandHandler
 {
     private CreditCardBrandRepositoryInterface $repository;

@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateEventoAgendasTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -18,7 +18,7 @@ class CreateEventoAgendasTable extends Migration
             $table->string('name');
             $table->bigInteger('user_id')->unsigned();
             $table->foreign('user_id')->references('id')->on('users')->onUpdate('cascade')->onDelete('cascade');
-            $table->enum('active',['yes', 'no'])->default('yes');
+            $table->enum('active', ['yes', 'no'])->default('yes');
             $table->softDeletes();
             $table->timestamps();
         });
@@ -33,4 +33,4 @@ class CreateEventoAgendasTable extends Migration
     {
         Schema::dropIfExists('evento_agendas');
     }
-}
+};

@@ -27,7 +27,7 @@ class StoreCityRequest extends FormRequest
             'nmCidade' => 'required|max:255|min:2',
             'cdCidade' => 'required|max:100',
             'sigla' => 'max:100|min:2',
-            'estado_id' => 'required|min:1'
+            'estado_id' => 'required|integer|exists:App\Estado,id'
         ];
     }
 }

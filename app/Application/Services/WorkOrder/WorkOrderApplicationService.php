@@ -25,7 +25,8 @@ class WorkOrderApplicationService implements WorkOrderApplicationServiceInterfac
         protected UpdateWorkOrderHandler $updateWorkOrderHandler,
         protected DestroyWorkOrderHandler $destroyWorkOrderHandler,
         protected GetWorkOrderByIdHandler $getWorkOrderByIdHandler
-    ) {}
+    ) {
+    }
 
     public function store(CreateWorkOrderCommand $command): OrdemServico
     {
@@ -45,7 +46,7 @@ class WorkOrderApplicationService implements WorkOrderApplicationServiceInterfac
         $workOrder = $this->repository->findById(new WorkOrderId((string)$id));
 
         if (!$workOrder) {
-            abort(404, 'WorkOrder not found');
+            abort(404, __('work_order.not_found'));
         }
 
         return $workOrder;

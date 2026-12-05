@@ -1,7 +1,9 @@
 <?php
 
+namespace Database\Seeds;
+
 use Illuminate\Database\Seeder;
-use \App\Tenant;
+use App\Tenant;
 
 class TenantSeeder extends Seeder
 {
@@ -13,9 +15,9 @@ class TenantSeeder extends Seeder
     public function run()
     {
         Tenant::create([
-            'name'=>'Laravel',
-            'domain'=>'larave.wip',
-            'database'=>'laravel_tenant'
+            'name' => 'Laravel',
+            'domain' => 'larave.wip',
+            'database' => 'laravel_tenant'
         ]);
     }
 }

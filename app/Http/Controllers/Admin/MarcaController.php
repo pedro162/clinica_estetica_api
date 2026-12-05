@@ -31,11 +31,9 @@ class MarcaController extends Controller
 
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'codigo_marca':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -55,7 +53,7 @@ class MarcaController extends Controller
                                 $val = substr($val, 0, -1);
                             }
 
-                            $registro->where('name', 'like', '%'.$val.'%');
+                            $registro->where('name', 'like', '%' . $val . '%');
                             break;
                     }
                 }
@@ -66,7 +64,6 @@ class MarcaController extends Controller
             return view('admin.marca.index', compact('registro', 'consulta'));
 
             \DB::commit();
-
         } catch (MarcaException $e) {
             \DB::rollback();
 
@@ -74,7 +71,6 @@ class MarcaController extends Controller
             return view('layouts._admin._error', compact('msg'));
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -83,7 +79,6 @@ class MarcaController extends Controller
 
             //return response()->json(['errors'=>['error'=>'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
         }
-
     }
 
 
@@ -112,8 +107,6 @@ class MarcaController extends Controller
     {
 
         try {
-
-
             $validator = $request->validated();
 
             $registro = null;
@@ -128,34 +121,24 @@ class MarcaController extends Controller
                 $dadosRequest['active']             = 'yes';
 
                 $registro      = $marca = Marca::create($dadosRequest);
-
-
-
-
             });
 
             if ($registro) {
-
                 //\Session::flash('mensagem', ['msg'=>'Registro salvo com sucesso', 'class'=>'alert alert-success']);
                 //return redirect()->route('marca.head');
 
                 return response()->json(['mensagem' => $registro, 'class' => 'success'], 200);
-
             } else {
-
                 //\Session::flash('mensagem', ['msg'=>'Erro ao salvar o registro', 'class'=>'alert alert-warning']);
 
                 //return redirect()->back();
-                return response()->json(['mensagem' => 'Erro ao salvar o registro', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.save_error'), 'class' => 'warning'], 400);
             }
-
         } catch (\Exception $e) {
-
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
-
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
         }
     }
 
@@ -175,7 +158,6 @@ class MarcaController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
@@ -183,13 +165,11 @@ class MarcaController extends Controller
 
 
             if ($id <= 0) {
-
-                \Session::flash('mensagem', ['msg' => 'Parâmetro ínválido', 'class' => 'alert alert-danger']);
+                \Session::flash('mensagem', ['msg' => __('messages.invalid_parameter'), 'class' => 'alert alert-danger']);
 
                 //return redirect()->route('marca.index');
 
-                return  response()->json(['mensagem' => 'Erro, parâmetro inválido', 'class' => 'warning'], 400);
-
+                return  response()->json(['mensagem' => __('messages.error_invalid_parameter'), 'class' => 'warning'], 400);
             }
 
             $registro = null;
@@ -198,28 +178,23 @@ class MarcaController extends Controller
 
                 $registro = Marca::where('active', '=', 'yes')
                 ->where('id', '=', $id)->first();
-
             });
 
             if ($registro == null) {
-
                 //\Session::flash('mensagem', ['msg'=>'Marca não encontrada', 'class'=>'alert alert-danger']);
                 //return redirect()->back();
 
-                return response()->json(['mensagem' => 'Erro, registro não encontrado', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.error_record_not_found'), 'class' => 'warning'], 400);
             }
 
 
             //return view('admin.produto.info', compact('registro'));
             return view('admin.marca.info', compact('registro', 'idAssistente', 'callBack'));
-
         } catch (\Exception $e) {
-
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
-
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
         }
     }
 
@@ -245,7 +220,7 @@ class MarcaController extends Controller
             }
 
             if ($id <= 0) {
-                throw new MarcaException('Parâmetro ínválido');
+                throw new MarcaException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -254,17 +229,13 @@ class MarcaController extends Controller
             ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new MarcaException('Registro não encontrado');
-
+                throw new MarcaException(__('messages.record_not_found'));
             }
 
             \DB::commit();
 
             return view('admin.marca.edit', compact('registro', 'idAssistente', 'callBack'));
-
-
         } catch (MarcaException $e) {
-
             \DB::rollback();
 
             $msg = $e->getMessage();
@@ -272,7 +243,6 @@ class MarcaController extends Controller
 
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -281,14 +251,11 @@ class MarcaController extends Controller
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
         }
-
     }
 
     public function update(Request $request, $id)
     {
         try {
-
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -308,10 +275,7 @@ class MarcaController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => $marca, 'class' => 'sucess'], 200);
-
-
         } catch (MarcaException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -320,7 +284,7 @@ class MarcaController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor: '.$th->getMessage(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_message', ['message' => $th->getMessage()]), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -334,45 +298,36 @@ class MarcaController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             if ($id <= 0) {
-
                 // \Session::flash('mensagem', ['msg'=>'Parâmetro ínválido', 'class'=>'alert alert-danger']);
 
                 //return redirect()->route('marca.index');
-                return response()->json(['mensagem' => 'Erro ao deletar registro', 'class' => 'warning'], 400);
-
+                return response()->json(['mensagem' => __('messages.delete_error'), 'class' => 'warning'], 400);
             }
 
             $marca = Marca::where('active', '=', 'yes')
             ->where('id', '=', $id)->first();
             if (! $marca) {
-
-                throw new MarcaException('Registro não encontrado');
-
+                throw new MarcaException(__('messages.record_not_found'));
             }
             $marca->update(['active' => 'no']);
             $marca->delete();
 
             \DB::commit();
-            return response()->json(['mensagem' => 'Registro atulizado com sucesso', 'class' => 'success']);
-
+            return response()->json(['mensagem' => __('messages.record_updated'), 'class' => 'success']);
         } catch (MarcaException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
 
             //throw $th;
         } catch (\Exception $e) {
-
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
-
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
         }
     }
 
@@ -382,12 +337,10 @@ class MarcaController extends Controller
 
         $isReload = isset($dados['isReload']) && $dados['isReload'] == true ? $dados['isReload'] : false;
         if ($isReload) {
-
             return view('admin.marca.head_refresh', compact('isReload'));
         } else {
             return view('admin.marca.head', compact('isReload'));
         }
-
     }
 
     protected function validaRequest(Request $request)
@@ -395,16 +348,16 @@ class MarcaController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|max:255|min:2',
         ], [
-            'name.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'name.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'name.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
+            'name.required' => __('messages.description_required'),
+            'name.max' => __('messages.description_max'),
+            'name.min' => __('messages.description_min'),
         ]);
 
         if ($validator->fails()) {
             $errors = $validator->errors();
             $msg = '';
             foreach ($errors->all() as $mensagem) {
-                $msg .= $mensagem.'<br/>';
+                $msg .= $mensagem . '<br/>';
             }
 
             throw new MarcaException($msg);

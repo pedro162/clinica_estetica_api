@@ -9,8 +9,6 @@ use App\Domain\AccountReceivableItem\Entities\AccountReceivableItem;
 use App\Domain\AccountReceivableItem\Repositories\AccountReceivableItemRepositoryInterface;
 use App\Domain\AccountReceivableItem\ValueObjects\AccountReceivableItemId;
 
-;
-
 class AccountReceivableItemRepository implements AccountReceivableItemRepositoryInterface
 {
     protected const ITENS_PER_PAGE = 10;
@@ -69,11 +67,9 @@ class AccountReceivableItemRepository implements AccountReceivableItemRepository
 
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -126,7 +122,6 @@ class AccountReceivableItemRepository implements AccountReceivableItemRepository
                         break;
                     case 'status':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -143,12 +138,10 @@ class AccountReceivableItemRepository implements AccountReceivableItemRepository
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -161,11 +154,9 @@ class AccountReceivableItemRepository implements AccountReceivableItemRepository
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }

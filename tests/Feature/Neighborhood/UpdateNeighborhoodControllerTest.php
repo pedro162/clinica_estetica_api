@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class UpdateNeighborhoodControllerTest extends TestCase
 {
-    public function test_can_update_neighborhood(): void
+    public function testCanUpdateNeighborhood(): void
     {
         $user = factory(User::class)->create();
         $neighborhood = factory(Neighborhood::class)->create();

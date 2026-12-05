@@ -1,7 +1,9 @@
 <?php
 
+namespace Database\Seeds;
+
 use Illuminate\Database\Seeder;
-use \App\Filial;
+use App\Filial;
 use App\SimpleTenantDatabase;
 
 class FiliaisSeeds extends Seeder

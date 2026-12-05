@@ -10,7 +10,7 @@ class StoreWorkOrderControllerTest extends TestCase
 {
     //use RefreshDatabase;
 
-    public function test_store_work_order_returns_created(): void
+    public function testStoreWorkOrderReturnsCreated(): void
     {
         $user = factory(User::class)->create();
 

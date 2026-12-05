@@ -17,71 +17,69 @@ class ContaReceberCartaoHelper
     public function gerarCarteiraCartao(int $idCobrancaReceberItem, int $idBandeira, array $dados): array
     {
         if (! ($idCobrancaReceberItem > 0)) {
-            throw new CobrancaReceberException('O parâmetro para contas a receber é inváido. Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('account_receivable_item.invalid_account_parameter'));
         }
 
         if (! ($idBandeira > 0)) {
-            throw new CobrancaReceberException('O parâmetro para contas a receber é inváido. Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('account_receivable_item.invalid_account_parameter'));
         }
 
         if (! (is_array($dados) && count($dados) > 0)) {
-            throw new CobrancaReceberException('O parâmetro para dados adicionais é inváido. Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('account_receivable_item.invalid_additional_data_parameter'));
         }
 
         $cobrancaReceberItem = ContaReceberItem::where('active', '=', 'yes')->where('id', '=', $idCobrancaReceberItem)->first();
 
         if (! $cobrancaReceberItem) {
-            throw new CobrancaReceberException('O cóntas a receber de código nº ' . $idCobrancaReceberItem . ' não foi identificado.');
+            throw new CobrancaReceberException(__('account_receivable_item.account_code_not_found', ['id' => $idCobrancaReceberItem]));
         }
 
         $cobrancaReceber = $cobrancaReceberItem->contaReceber;
         if (! $cobrancaReceber) {
-            throw new CobrancaReceberException('O cóntas a receber de código nº ' . $cobrancaReceberItem->conta_receber_id . ' não foi identificado.');
+            throw new CobrancaReceberException(__('account_receivable_item.account_code_not_found', ['id' => $cobrancaReceberItem->conta_receber_id]));
         }
 
         $objBandeira = BandeiraCartao::where('active', '=', 'yes')
             ->where('id', '=', $idBandeira)->first();
 
         if (! $objBandeira) {
-            throw new CobrancaReceberException('A bandeira de cartão de código nº ' . $idBandeira . ' não foi identificada.');
+            throw new CobrancaReceberException(__('account_receivable_item.card_brand_not_found', ['id' => $idBandeira]));
         }
 
         $objPessoa              = $cobrancaReceber->pessoa;
         $objFormaPagamento      = $cobrancaReceber->formaPagamento;
         $objPlanoPagamento      = $cobrancaReceber->planoPagamento;
         $objOperadorFinanceiro  = $cobrancaReceber->operadorFinanceiro;
-        $vrCobranca             = $cobrancaReceber->vrLiquido;
+        // A carteira de cartões corresponde ao valor da parcela (item), não ao total do cabeçalho.
+        $vrCobranca             = (float) $cobrancaReceberItem->vrLiquido;
 
         if (! $objPessoa) {
-            throw new CobrancaReceberException('A pessoa do contas a receber de código nº ' . $cobrancaReceber->id . ' não foi identificada.');
+            throw new CobrancaReceberException(__('account_receivable_item.header_person_not_found', ['id' => $cobrancaReceber->id]));
         }
 
         if (! $objFormaPagamento) {
-            throw new CobrancaReceberException('A forma de pagamento do contas a receber de código nº ' . $cobrancaReceber->id . ' não foi identificada.');
+            throw new CobrancaReceberException(__('account_receivable_item.header_payment_method_not_found', ['id' => $cobrancaReceber->id]));
         }
 
         if (! $objPlanoPagamento) {
-            throw new CobrancaReceberException('O plano de pagamento do contas a receber de código nº ' . $cobrancaReceber->id . ' não foi identificado.');
+            throw new CobrancaReceberException(__('account_receivable_item.header_payment_plan_not_found', ['id' => $cobrancaReceber->id]));
         }
 
         if (!$objOperadorFinanceiro) {
             if ($objFormaPagamento->hasOperadorFinanceiro == 'yes') {
-                throw new CobrancaReceberException('O operador financeiro do contas a receber de código nº ' . $cobrancaReceber->id . ' não foi identificado.');
+                throw new CobrancaReceberException(__('account_receivable_item.header_financial_operator_not_found', ['id' => $cobrancaReceber->id]));
             }
         }
 
         if (!$vrCobranca) {
-            throw new CobrancaReceberException('O valor da cobrança do contas a receber de código nº ' . $cobrancaReceber->id . ' é inválido.');
+            throw new CobrancaReceberException(__('account_receivable_item.invalid_item_charge_amount', ['id' => $cobrancaReceber->id]));
         }
 
-        $qtdParcela         = $objPlanoPagamento->qtdParcelas ?? 1;
-        ;
+        $qtdParcela         = max(1, (int) ($objPlanoPagamento->qtdParcelas ?? 1));
         $dataParcelas       = [];
         $qtdDiasIntervalo   = $objPlanoPagamento->qtdDiasIntervaloParcelas ?? 0;
         $qtdDiasPriParcela  = $objPlanoPagamento->qtd_dias_pri_parcela ?? 0;
-        $vrParcelaBase      = $vrCobranca / $qtdParcela;
-        $vrParcelaBase      = number_format($vrParcelaBase, 2, '.', ',');
-        $vrParcelaBase      = (float) $vrParcelaBase;
+        $vrParcelaBase      = round($vrCobranca / $qtdParcela, 2);
 
         $objDtVencimento = new \DateTime();
 
@@ -91,7 +89,7 @@ class ContaReceberCartaoHelper
 
         $vrTotalParelasGeradas = 0;
 
-        for ($i = 0; !($i == $qtdParcela); $i++) {
+        for ($i = 0; $i < $qtdParcela; $i++) {
             $dtVencimento = $objDtVencimento->format('Y-m-d H:i:s');
             $dataParcelas[] = [
                 'nr_doc' => $dados['nr_doc'] ?? $dados['documento'] ?? null,
@@ -113,7 +111,6 @@ class ContaReceberCartaoHelper
             ];
 
             if ($qtdDiasIntervalo > 0) {
-
                 $objDtVencimento->add(new \DateInterval('P' . $qtdDiasIntervalo . 'D'));
             }
 
@@ -121,22 +118,21 @@ class ContaReceberCartaoHelper
         }
 
         if (! (is_array($dataParcelas) && count($dataParcelas) > 0)) {
-            throw new CobrancaReceberException('Dados inválidos para gerar a carteira de cartões.Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('account_receivable_item.invalid_card_wallet_data'));
         }
 
-        $difParcelas    = $vrParcelaBase - $vrTotalParelasGeradas;
-        $difParcelasAbs = abs($difParcelas);
+        $difParcelas = round($vrCobranca - $vrTotalParelasGeradas, 2);
 
-        //-- Tento jogar a diferença das parcela na primeira parcela
-        if ($difParcelasAbs > 0.02 && is_array($dataParcelas) && count($dataParcelas) > 0) {
-            $dataParcelas[0]['vr_bruto']    += $difParcelas;
+        //-- Jogo a diferença de arredondamento das parcelas na primeira parcela
+        if (abs($difParcelas) > 0) {
+            $dataParcelas[0]['vr_bruto'] = round($dataParcelas[0]['vr_bruto'] + $difParcelas, 2);
         }
 
         $cartoesGerados = [];
         foreach ($dataParcelas as $key => $val) {
             $objCobReceberCartao = ContaReceberCartao::create($val);
             if (! $objCobReceberCartao) {
-                throw new CobrancaReceberException('Não foi possível gerar a carteira de cartões.Tente novamente ou entre em contato com o suporte.');
+                throw new CobrancaReceberException(__('account_receivable_item.card_wallet_error'));
             }
             $cartoesGerados[] = $objCobReceberCartao;
         }

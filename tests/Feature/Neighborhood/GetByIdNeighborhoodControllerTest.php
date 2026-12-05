@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class GetByIdNeighborhoodControllerTest extends TestCase
 {
-    public function test_can_get_neighborhood_by_id(): void
+    public function testCanGetNeighborhoodById(): void
     {
         $user = factory(User::class)->create();
         $neighborhood = factory(Neighborhood::class)->create();

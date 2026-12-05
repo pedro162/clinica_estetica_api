@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateFormItemsAddColTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -14,7 +14,7 @@ class CreateFormItemsAddColTable extends Migration
     public function up()
     {
         Schema::table('formulario_items', function (Blueprint $table) {
-            $table->enum('alerta_resposta',['yes', 'no'])->default('yes');
+            $table->enum('alerta_resposta', ['yes', 'no'])->default('yes');
             $table->string("valor_alerta")->nullable()->default(null);
         });
 
@@ -38,4 +38,4 @@ class CreateFormItemsAddColTable extends Migration
             $table->dropColumn(['valor_alerta']);
         });
     }
-}
+};

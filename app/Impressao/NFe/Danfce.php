@@ -1,7 +1,5 @@
 <?php
 
-namespace App\Impressao\NFe;
-
 /**
  * Classe para a impressão em PDF do Documento Auxiliar de NFe Consumidor
  * NOTA: Esta classe não é a indicada para quem faz uso de impressoras térmicas ESCPOS
@@ -12,6 +10,8 @@ namespace App\Impressao\NFe;
  * @license   http://www.gnu.org/licenses/lesser.html LGPL v3
  * @link      http://github.com/nfephp-org/sped-da for the canonical source repository
  */
+
+namespace App\Impressao\NFe;
 
 use App\Impressao\Common\DaCommon;
 use App\Impressao\Legacy\Dom;
@@ -31,6 +31,7 @@ class Danfce extends DaCommon
     use Traits\TraitBlocoVIII;
     use Traits\TraitBlocoIX;
     use Traits\TraitBlocoX;
+
     protected $papel;
     protected $paperwidth = 80;
     protected $descPercent = 0.38;
@@ -425,7 +426,8 @@ class Danfce extends DaCommon
                     )
                 );
                 $nProt = $this->getTagValue($infEvento, 'nProt');
-                if (($tpEvento == '110111' || $tpEvento == '110112')
+                if (
+                    ($tpEvento == '110111' || $tpEvento == '110112')
                     && ($cStat == '101'
                         || $cStat == '151'
                         || $cStat == '135'

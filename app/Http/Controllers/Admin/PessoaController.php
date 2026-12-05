@@ -40,8 +40,6 @@ class PessoaController extends Controller
     {
 
         try {
-
-
             $validator = $this->validaRequest($request);
 
             $registro = null;
@@ -63,10 +61,8 @@ class PessoaController extends Controller
             $cpf = preg_replace('/[^0-9]/', '', trim($dadosPessoa['documento']));
             $dadosPessoa['documento'] = $cpf;
             if (Pessoa::where('documento', '=', $cpf)->first()) {
-
-                throw new PessoaException('Pessoa já se encontra cadastrada.');
+                throw new PessoaException(__('person.already_registered'));
             } else {
-
                 $dadosPessoa['user_id']     = \Auth::User()->id;
                 $dadosPessoa['tipo']        = 'fisica';
                 $dadosPessoa['active']      = 'yes';
@@ -119,15 +115,13 @@ class PessoaController extends Controller
             }
 
             if (!$registro) {
-
-                throw new PessoaException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o supote.');
+                throw new PessoaException(__('messages.operation_error'));
             }
 
             \DB::commit();
 
             return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
         } catch (PessoaException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -136,7 +130,7 @@ class PessoaController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor: ' . $th->getMessage(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_message', ['message' => $th->getMessage()]), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -145,14 +139,12 @@ class PessoaController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             \DB::beginTransaction();
 
             if ($id <= 0) {
-
-                throw new PessoaException('Parâmetro inválido. Entre em contato com o supote.');
+                throw new PessoaException(__('messages.invalid_parameter_contact_support'));
             }
 
             $registro = null;
@@ -161,8 +153,7 @@ class PessoaController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-
-                throw new PessoaException('Registro não encontrado.');
+                throw new PessoaException(__('messages.record_not_found'));
             }
 
             if ($logr = $registro->logradouro->where('importancia', '=', 'principal')->first()) {
@@ -197,7 +188,7 @@ class PessoaController extends Controller
         } catch (\Exception $e) {
             \DB::rollback();
 
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -206,18 +197,17 @@ class PessoaController extends Controller
         $result = Utilitarios::validaCpf($cpf);
 
         if ($result == true) {
-            return response()->json(['mensagem' => 'Cpf ok', 'class' => 'success'], 200);
+            return response()->json(['mensagem' => __('messages.valid_cpf'), 'class' => 'success'], 200);
         }
 
-        return response()->json(['mensagem' => 'Cpf inválido', 'class' => 'warning'], 400);
+        return response()->json(['mensagem' => __('messages.invalid_cpf'), 'class' => 'warning'], 400);
     }
 
     public function adicionarPlano($id)
     {
         try {
-
             if ((!isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['params' => 'Parametro inválido']], 400);
+                return response()->json(['errors' => ['params' => __('messages.invalid_parameter')]], 400);
             }
 
             $registro           = null;
@@ -235,11 +225,11 @@ class PessoaController extends Controller
             });
 
             if (($registro == null) || ($formaPagamento == null) || ($plano == null)) {
-                return response()->json(['errors' => ['erro' => 'Erro ao carregar o registro'], 'class' => 'warning'], 400);
+                return response()->json(['errors' => ['erro' => __('messages.load_error')], 'class' => 'warning'], 400);
             }
             return view('admin.plano.painelVenda', compact('registro', 'formaPagamento', 'planoPagamento', 'operadorFinanceiro', 'plano'));
         } catch (\Exception $e) {
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor ' . $e->getMessage() . ' > ' . $e->getFile() . ' > ' . $e->getLine(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_trace', ['message' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine()]), 'class' => 'warning'], 500);
         }
     }
 
@@ -249,9 +239,9 @@ class PessoaController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|max:255|min:2',
         ], [
-            'name.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'name.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'name.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
+            'name.required' => __('messages.description_required'),
+            'name.max' => __('messages.description_max'),
+            'name.min' => __('messages.description_min'),
         ]);
 
         if ($validator->fails()) {

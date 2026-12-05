@@ -48,7 +48,6 @@ class Tenant extends Model
 
         Schema::connection('tenant')->getConnection()->reconnect();
         return $this;
-
     }
 
     public function use()

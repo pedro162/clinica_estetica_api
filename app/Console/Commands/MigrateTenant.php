@@ -75,9 +75,5 @@ class MigrateTenant extends Command
             $this->option('fresh') ? 'migrate:fresh' : 'migrate',
             $options
         );
-
-
     }
-
-
 }

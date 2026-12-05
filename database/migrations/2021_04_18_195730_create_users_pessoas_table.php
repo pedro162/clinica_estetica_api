@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateUsersPessoasTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -22,7 +22,6 @@ class CreateUsersPessoasTable extends Migration
             $table->bigInteger('user_update_id')->unsigned()->nullable()->default(null);
             $table->enum('active', ['yes', 'no'])->default('no');
             //$table->softDeletes();
-
         });
     }
 
@@ -35,4 +34,4 @@ class CreateUsersPessoasTable extends Migration
     {
         // Schema::dropIfExists('users_pessoas');
     }
-}
+};

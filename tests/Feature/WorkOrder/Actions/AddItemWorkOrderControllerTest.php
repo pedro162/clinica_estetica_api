@@ -11,10 +11,14 @@ class AddItemWorkOrderControllerTest extends TestCase
 {
     //use RefreshDatabase;
 
-    public function test_add_item_to_work_order_returns_ok(): void
+    public function testAddItemToWorkOrderReturnsOk(): void
     {
         $user = factory(User::class)->create();
-        $workOrder = factory(OrdemServico::class)->create();
+        // Itens só podem ser adicionados a uma OS aberta e não faturada.
+        $workOrder = factory(OrdemServico::class)->create([
+            'status'      => 'aberto',
+            'is_faturado' => 'no',
+        ]);
         $service = factory(Servico::class)->create();
 
         $payload = [

@@ -10,6 +10,7 @@ class EventoAgenda extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $table = 'evento_agendas';
     protected $primaryKey = 'id';
     protected $fillable = [

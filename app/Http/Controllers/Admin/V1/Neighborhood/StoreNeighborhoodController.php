@@ -28,7 +28,7 @@ class StoreNeighborhoodController extends Controller
             $data = $this->service->store(CreateNeighborhoodCommand::build($request->validated()));
             DB::commit();
 
-            return ApiResponseClass::sendRequest(new NeighborhoodResource($data), 'Neighborhood Created Successful', JsonResponse::HTTP_CREATED);
+            return ApiResponseClass::sendRequest(new NeighborhoodResource($data), __('neighborhood.created'), JsonResponse::HTTP_CREATED);
         } catch (ServicoException $e) {
             DB::rollback();
             ApiResponseClass::throw($e, $e->getMessage(), JsonResponse::HTTP_BAD_REQUEST);

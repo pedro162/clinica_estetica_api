@@ -10,6 +10,7 @@ class DiasProfExpediente extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $table = 'dias_prof_expedientes';
     protected $primaryKey = 'id';
     protected $fillable = [

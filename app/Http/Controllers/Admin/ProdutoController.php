@@ -163,10 +163,10 @@ class ProdutoController extends Controller
             return view('admin.produto.index', compact('registro', 'consulta'));
         } catch (ProdutoException $e) {
             DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 404);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 404);
         } catch (\Exception $e) {
             DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -251,10 +251,10 @@ class ProdutoController extends Controller
             if ($sentinela) {
                 return response()->json(['mensagem' => $sentinela, 'class' => 'success'], 200);
             } else {
-                return response()->json(['mensagem' => 'Erro ao cadastrar produto', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('product.create_error'), 'class' => 'warning'], 400);
             }
         } catch (\Exception $e) {
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
         }
     }
 
@@ -274,18 +274,18 @@ class ProdutoController extends Controller
             $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ((!isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['error' => 'Parâmetro inválido']], 400);
+                return response()->json(['errors' => ['error' => __('messages.invalid_parameter')]], 400);
             }
 
             if ((!isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['error' => 'Parâmetro inválido']], 400);
+                return response()->json(['errors' => ['error' => __('messages.invalid_parameter')]], 400);
             }
 
             DB::beginTransaction();
             $registro = Produto::where('active', '=', 'yes')->where('id', '=', $id)->first();
 
             if (! $registro) {
-                throw new ProdutoException('Registro não encontrado');
+                throw new ProdutoException(__('messages.record_not_found'));
             }
 
             DB::commit();
@@ -293,10 +293,10 @@ class ProdutoController extends Controller
             return view('admin.produto.container', compact('registro', 'idAssistente', 'callBack'));
         } catch (ProdutoException $e) {
             DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 404);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 404);
         } catch (\Exception $e) {
             DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -310,7 +310,7 @@ class ProdutoController extends Controller
             $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ($id <= 0) {
-                throw new ProdutoException('Parâmetro ínválido');
+                throw new ProdutoException(__('messages.invalid_parameter'));
             }
 
             DB::beginTransaction();
@@ -319,7 +319,7 @@ class ProdutoController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new ProdutoException('Produto não encontrado');
+                throw new ProdutoException(__('product.not_found'));
             }
 
             DB::commit();
@@ -355,7 +355,7 @@ class ProdutoController extends Controller
             }
 
             if ($id <= 0) {
-                Session::flash('mensagem', ['msg' => 'Parâmetro ínválido', 'class' => 'alert alert-danger']);
+                Session::flash('mensagem', ['msg' => __('messages.invalid_parameter'), 'class' => 'alert alert-danger']);
                 return redirect()->route('produto.index');
             }
 
@@ -392,12 +392,12 @@ class ProdutoController extends Controller
             });
 
             if ($registro == null) {
-                return response()->json(['mensagem' => 'Erro, registro não encontrado.', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.error_record_not_found'), 'class' => 'warning'], 400);
             }
 
             return view('admin.produto.edit', compact('registro', 'marcas', 'categorias', 'idAssistente', 'callBack'));
         } catch (\Exception $e) {
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
         }
     }
 
@@ -473,9 +473,9 @@ class ProdutoController extends Controller
                 return response()->json(['mensagem' => $registro, 'class' => 'success'], 200);
             }
 
-            return response()->json(['mensagem' => 'Erro ao atualizar registro', 'class' => 'warning'], 400);
+            return response()->json(['mensagem' => __('messages.update_error'), 'class' => 'warning'], 400);
         } catch (\Exception $e) {
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor : ' . $e->getMessage(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_message', ['message' => $e->getMessage()]), 'class' => 'warning'], 500);
         }
     }
 
@@ -489,7 +489,7 @@ class ProdutoController extends Controller
     {
         try {
             if ($id <= 0) {
-                return response()->json([['mensagem' => 'Parâmetro inválido', 'class' => 'warning'], 400]);
+                return response()->json([['mensagem' => __('messages.invalid_parameter'), 'class' => 'warning'], 400]);
             }
 
             $registro = null;
@@ -506,12 +506,12 @@ class ProdutoController extends Controller
             });
 
             if ($registro == null) {
-                return response()->json(['mensagem' => 'Erro ao exclir registro', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.delete_error'), 'class' => 'warning'], 400);
             }
 
-            return response()->json(['mensagem' => 'Registro deletado com sucesso', 'class' => 'success'], 200);
+            return response()->json(['mensagem' => __('messages.record_deleted'), 'class' => 'success'], 200);
         } catch (\Exception $e) {
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
         }
     }
 
@@ -540,12 +540,12 @@ class ProdutoController extends Controller
             });
 
             if (($produto == null) || ($registros == null)) {
-                return response()->json(['mensagem' => 'Registro não encontrado', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.record_not_found'), 'class' => 'warning'], 400);
             }
 
             return view('admin.produto.ingrediente_adicionar', compact('produto', 'registros'));
         } catch (\Exception $e) {
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
         }
     }
 
@@ -560,10 +560,10 @@ class ProdutoController extends Controller
             });
 
             if ($produto == null) {
-                return response()->json(['mensagem' => 'Registro não encontrado', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.record_not_found'), 'class' => 'warning'], 400);
             }
         } catch (\Exception $e) {
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
         }
     }
 
@@ -695,10 +695,10 @@ class ProdutoController extends Controller
             return response()->json(['data' => $registro, 'class' => 'success'], 201);
         } catch (ProdutoException $e) {
             DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 404);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 404);
         } catch (\Exception $e) {
             DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 }

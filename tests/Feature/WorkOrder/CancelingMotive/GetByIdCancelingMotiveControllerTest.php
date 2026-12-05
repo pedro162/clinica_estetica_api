@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class GetByIdCancelingMotiveControllerTest extends TestCase
 {
-    public function test_can_get_canceling_motive_by_id(): void
+    public function testCanGetCancelingMotiveById(): void
     {
         $user = factory(User::class)->create();
         $cancelingMotive = factory(CancelingMotive::class)->create();

@@ -1,7 +1,5 @@
 <?php
 
-namespace App\Impressao\Legacy;
-
 /**
  * Classe auxiliar com funções de DOM extendidas
  * @category   NFePHP
@@ -11,6 +9,8 @@ namespace App\Impressao\Legacy;
  * @author     Roberto L. Machado <linux.rlm at gmail dot com>
  * @link       http://github.com/nfephp-org/nfephp for the canonical source repository
  */
+
+namespace App\Impressao\Legacy;
 
 use DOMDocument;
 use InvalidArgumentException;

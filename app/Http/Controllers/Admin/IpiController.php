@@ -32,11 +32,9 @@ class IpiController extends Controller
 
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -50,7 +48,6 @@ class IpiController extends Controller
                             break;
                         case 'tipo':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -64,7 +61,6 @@ class IpiController extends Controller
                             break;
                         case 'name_ipi':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -72,19 +68,16 @@ class IpiController extends Controller
                                     $val = substr($val, 0, -1);
                                 }
 
-                                $registro->where('ipis.dsIpi', 'like', '%'.$val.'%');
+                                $registro->where('ipis.dsIpi', 'like', '%' . $val . '%');
                             }
                             break;
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -96,16 +89,12 @@ class IpiController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
-
-
                             }
 
                             break;
@@ -113,10 +102,8 @@ class IpiController extends Controller
                         case 'campos':
                             if (is_array($val) && count($val) > 0) {
                                 //$campos = $this->montaCamposConsulta($registro, $val);
-
                             }
                             break;
-
                     }
                 }
             }
@@ -124,7 +111,6 @@ class IpiController extends Controller
                 $registro->select($campos);
             } else {
                 $registro->select('ipis.*');
-
             }
 
             $registro = $registro->where('ipis.active', '=', 'yes')->get();
@@ -132,7 +118,6 @@ class IpiController extends Controller
             \DB::commit();
 
             return view('admin.ipi.index', compact('registro', 'consulta'));
-
         } catch (IpiException $e) {
             \DB::rollback();
 
@@ -140,7 +125,6 @@ class IpiController extends Controller
             return view('layouts._admin._error', compact('msg'));
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -176,7 +160,6 @@ class IpiController extends Controller
     public function store(Request $request)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -206,16 +189,14 @@ class IpiController extends Controller
             if ($registro) {
                 return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
             } else {
-                throw new IpiException('Erro ao cadastrar');
+                throw new IpiException(__('messages.create_error'));
             }
-
         } catch (IpiException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 400);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 400);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -234,14 +215,13 @@ class IpiController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ($id <= 0) {
-                throw new IpiException('Parâmetro ínválido');
+                throw new IpiException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -250,28 +230,24 @@ class IpiController extends Controller
             ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new IpiException('Registro não encontrado');
+                throw new IpiException(__('messages.record_not_found'));
             }
 
             \DB::commit();
 
             //return view('admin.produto.info', compact('registro'));
             return view('admin.ipi.info', compact('registro', 'idAssistente', 'callBack'));
-
         } catch (IpiException $e) {
             \DB::rollback();
 
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
-
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -285,7 +261,6 @@ class IpiController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -295,7 +270,7 @@ class IpiController extends Controller
             }
 
             if ($id <= 0) {
-                throw new IpiException('Parâmetro ínválido');
+                throw new IpiException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -304,8 +279,7 @@ class IpiController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new IpiException('Registro não encontrado');
-
+                throw new IpiException(__('messages.record_not_found'));
             }
 
             $formCofins = false;
@@ -321,9 +295,7 @@ class IpiController extends Controller
             \DB::commit();
 
             return view('admin.ipi.edit', compact('registro', 'idAssistente', 'callBack', 'formCofins', 'sufixo'));
-
         } catch (IpiException $e) {
-
             \DB::rollback();
 
             $msg = $e->getMessage();
@@ -331,7 +303,6 @@ class IpiController extends Controller
 
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -339,7 +310,6 @@ class IpiController extends Controller
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -353,8 +323,6 @@ class IpiController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -384,10 +352,7 @@ class IpiController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => $pisCofins, 'class' => 'sucess'], 200);
-
-
         } catch (IpiException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -396,7 +361,7 @@ class IpiController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -410,7 +375,6 @@ class IpiController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             $dadosRequest = [];
@@ -424,9 +388,7 @@ class IpiController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
-
         } catch (IpiException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -435,7 +397,7 @@ class IpiController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -446,12 +408,10 @@ class IpiController extends Controller
 
         $isReload = isset($dados['isReload']) && $dados['isReload'] == true ? $dados['isReload'] : false;
         if ($isReload) {
-
             return view('admin.ipi.head_refresh', compact('isReload'));
         } else {
             return view('admin.ipi.head', compact('isReload'));
         }
-
     }
 
     protected function validaRequest(Request $request)
@@ -463,13 +423,13 @@ class IpiController extends Controller
             'somaBcIcms' => 'required',
             'somaBcIcmsSt' => 'required',
         ], [
-            'dsIpi.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'dsIpi.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'dsIpi.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
-            'tpCalculo.required' => 'O campo "TIP. CALCULO IPI" é obrigatório.',
-            'cst.required' => 'O campo "CST" é obrigatório.',
-            'somaBcIcms.required' => 'O campo "SOMA IPI BC DO ICMS" é obrigatório.',
-            'somaBcIcmsSt.required' => 'O campo "SOMA IPI BC DO ICMS" é obrigatório.',
+            'dsIpi.required' => __('messages.description_required'),
+            'dsIpi.max' => __('messages.description_max'),
+            'dsIpi.min' => __('messages.description_min'),
+            'tpCalculo.required' => __('messages.ipi_calculation_type_required'),
+            'cst.required' => __('messages.cst_required'),
+            'somaBcIcms.required' => __('messages.ipi_icms_base_required'),
+            'somaBcIcmsSt.required' => __('messages.ipi_icms_base_required'),
         ]);
 
 
@@ -477,7 +437,7 @@ class IpiController extends Controller
             $errors = $validator->errors();
             $msg = '';
             foreach ($errors->all() as $mensagem) {
-                $msg .= $mensagem.'<br/>';
+                $msg .= $mensagem . '<br/>';
             }
 
             throw new IpiException($msg);

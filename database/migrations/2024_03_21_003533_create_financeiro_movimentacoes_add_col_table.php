@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateFinanceiroMovimentacoesAddColTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -14,8 +14,8 @@ class CreateFinanceiroMovimentacoesAddColTable extends Migration
     public function up()
     {
         Schema::table('financeiro_movimentacoes', function (Blueprint $table) {
-            
-            $table->enum('tp_movimentacao',['positiva', 'negativa'])->default('positiva');
+
+            $table->enum('tp_movimentacao', ['positiva', 'negativa'])->default('positiva');
             $table->bigInteger('pess_autor_id')->unsigned()->nullable()->default(null)->comment("Código da pessoa que realizou a movimentação no caixa");
             $table->foreign('pess_autor_id')->references('id')->on('pessoas')->onDelete('cascade')->onUpdate('cascade');
         });
@@ -33,4 +33,4 @@ class CreateFinanceiroMovimentacoesAddColTable extends Migration
             $table->dropColumn(['tp_movimentacao', 'pess_autor_id']);
         });
     }
-}
+};

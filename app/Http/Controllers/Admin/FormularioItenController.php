@@ -39,8 +39,6 @@ class FormularioItenController extends Controller
     {
 
         try {
-
-
             set_time_limit(9000000);
 
             \DB::beginTransaction();
@@ -72,7 +70,7 @@ class FormularioItenController extends Controller
             \DB::commit();
 
             if (!$form) {
-                throw new FormularioItenException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte.');
+                throw new FormularioItenException(__('messages.operation_error'));
             }
 
             return response()->json(['mensagem' => $form, 'class' => 'success'], 200);
@@ -103,13 +101,11 @@ class FormularioItenController extends Controller
     {
 
         try {
-
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             if ($id <= 0) {
-                throw new FormularioItenException('Parâmetro ínválido');
+                throw new FormularioItenException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -118,7 +114,7 @@ class FormularioItenController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new FormularioItenException(' não encontrado');
+                throw new FormularioItenException(__('messages.record_not_found'));
             }
             $itens = $registro->item()->where('active', '=', 'yes')->get();
             $registro->item = $itens;
@@ -149,7 +145,6 @@ class FormularioItenController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -161,11 +156,8 @@ class FormularioItenController extends Controller
             if ($id <= 0) {
             }
         } catch (\Exception $e) {
-
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
-
         }
     }
 
@@ -179,7 +171,6 @@ class FormularioItenController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -191,7 +182,7 @@ class FormularioItenController extends Controller
             $idAssistente   =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ((!isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['error' => 'Parâmetro inválido']], 400);
+                return response()->json(['errors' => ['error' => __('messages.invalid_parameter')]], 400);
             }
 
             $registro = FormularioItem::where('active', '=', 'yes')->where('id', '=', $id)->first();
@@ -211,7 +202,7 @@ class FormularioItenController extends Controller
 
 
             if (!$registro) {
-                throw new FormularioItenException('Registro não encontrado');
+                throw new FormularioItenException(__('messages.record_not_found'));
             }
 
 
@@ -238,31 +229,28 @@ class FormularioItenController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             if ($id <= 0) {
-                return response()->json([['mensagem' => 'Parâmetro inválido', 'class' => 'warning'], 400]);
+                return response()->json([['mensagem' => __('messages.invalid_parameter'), 'class' => 'warning'], 400]);
             }
 
             $registro = FormularioItem::where('active', '=', 'yes')
                 ->where('id', '=', $id)->first();
             if (!$registro) {
-                return response()->json(['mensagem' => 'Erro ao exclir registro', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.delete_error'), 'class' => 'warning'], 400);
             } else {
-
                 $registro = $registro->update(['active' => 'no']);
             }
 
             if ($registro == null) {
-
                 //\Session::flash('mensagem', ['msg'=>' não encontrado', 'class'=>'alert alert-danger']);
                 //return redirect()->back();
-                return response()->json(['mensagem' => 'Erro ao exclir registro', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.delete_error'), 'class' => 'warning'], 400);
             }
 
             \DB::commit();
-            return response()->json(['mensagem' => 'Registro deletado com sucesso', 'class' => 'success'], 200);
+            return response()->json(['mensagem' => __('messages.record_deleted'), 'class' => 'success'], 200);
         } catch (FormularioItenException $e) {
             \DB::rollback();
             return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()], 404);
@@ -289,7 +277,6 @@ class FormularioItenController extends Controller
     public function json(Request $request)
     {
         try {
-
             //$this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -314,7 +301,6 @@ class FormularioItenController extends Controller
             $campos =  null;
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             $val = explode(',', trim($val, ','));
@@ -322,14 +308,12 @@ class FormularioItenController extends Controller
                             $registro->whereIn('formit.id', $val);
                             break;
                         case 'formulario_grupo_id':
-
                             $val = explode(',', trim($val, ','));
                             $registro->whereIn('formit.formulario_grupo_id', $val);
 
                             break;
                         case 'nome_item':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -343,13 +327,10 @@ class FormularioItenController extends Controller
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -361,11 +342,9 @@ class FormularioItenController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
@@ -422,10 +401,10 @@ class FormularioItenController extends Controller
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 201);
         } catch (FormularioItenException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 404);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -438,15 +417,15 @@ class FormularioItenController extends Controller
             'type' => 'required|max:255|min:2',
             'label' => 'required|max:255|min:2',
         ], [
-            'name.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'name.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'name.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
-            'type.required' => 'O campo "TIPO" dos itens do formulário é obrigatório.',
-            'type.max' => 'O "TIPO" dos itens do formulário suporta até :max caracteres.',
-            'type.min' => 'O "TIPO" dos itens do formulário deve conter pelo menos :min caracteres.',
-            'label.required' => 'O campo "LABEL" dos itens do formulário é obrigatório.',
-            'label.max' => 'O "LABEL" dos itens do formulário suporta até :max caracteres.',
-            'label.min' => 'O "LABEL" dos itens do formulário deve conter pelo menos :min caracteres.',
+            'name.required' => __('messages.description_required'),
+            'name.max' => __('messages.description_max'),
+            'name.min' => __('messages.description_min'),
+            'type.required' => __('form.item_type_required'),
+            'type.max' => __('form.item_type_max'),
+            'type.min' => __('form.item_type_min'),
+            'label.required' => __('form.item_label_required'),
+            'label.max' => __('form.item_label_max'),
+            'label.min' => __('form.item_label_min'),
         ]);
 
         if ($validator->fails()) {

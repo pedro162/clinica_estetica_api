@@ -5,9 +5,6 @@ namespace App\Application\Handlers\PaymentPlan;
 use App\Application\Commands\PaymentPlan\CreatePaymentPlanCommand;
 use App\Domain\PaymentPlan\Repositories\PaymentPlanRepositoryInterface;
 use App\PlanoPagamento;
-
-;
-
 use App\Domain\PaymentPlan\ValueObjects\PaymentPlanId;
 
 class GetPaymentPlanByIdHandler

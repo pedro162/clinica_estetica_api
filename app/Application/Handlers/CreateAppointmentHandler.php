@@ -9,9 +9,6 @@ use App\Domain\Appointment\ValueObjects\AppointmentActive;
 use App\Domain\Appointment\ValueObjects\AppointmentBranchId;
 use App\Domain\Appointment\ValueObjects\AppointmentEndDate;
 use App\Domain\Appointment\ValueObjects\AppointmentEndHour;
-
-;
-
 use App\Domain\Appointment\ValueObjects\AppointmentId;
 use App\Domain\Appointment\ValueObjects\AppointmentPersonContactName;
 use App\Domain\Appointment\ValueObjects\AppointmentPersonContactNickname;

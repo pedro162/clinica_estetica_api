@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateFilialsTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -25,10 +25,10 @@ class CreateFilialsTable extends Migration
             $table->foreign('user_id')->references('id')->on('users')->onUpdate('cascade')->onDelete('cascade');
 
             $table->bigInteger('user_update_id')->unsigned()->nullable()->default(null);
-            
-            $table->enum('active',['yes', 'no'])->default('no');
+
+            $table->enum('active', ['yes', 'no'])->default('no');
             $table->softDeletes();
-            
+
             $table->timestamps();
         });
     }
@@ -99,4 +99,4 @@ class CreateFilialsTable extends Migration
     {
         Schema::dropIfExists('filials');
     }
-}
+};

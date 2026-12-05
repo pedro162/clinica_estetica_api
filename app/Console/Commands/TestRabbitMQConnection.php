@@ -39,7 +39,6 @@ class TestRabbitMQConnection extends Command
     public function handle()
     {
         try {
-
             $host = config('queue.connections.rabbitmq.host');
             $port = config('queue.connections.rabbitmq.port');
             $user = config('queue.connections.rabbitmq.user');

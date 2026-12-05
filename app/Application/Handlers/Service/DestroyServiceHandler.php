@@ -6,8 +6,6 @@ use App\Application\Commands\Service\CreateServiceCommand;
 use App\Domain\Service\Entities\Service;
 use App\Domain\Service\Repositories\ServiceRepositoryInterface;
 
-;
-
 class DestroyServiceHandler
 {
     private ServiceRepositoryInterface $repository;

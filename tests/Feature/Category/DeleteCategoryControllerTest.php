@@ -11,7 +11,7 @@ class DeleteCategoryControllerTest extends TestCase
 {
     //use RefreshDatabase;
 
-    public function test_delete_category_returns_no_content(): void
+    public function testDeleteCategoryReturnsNoContent(): void
     {
         $user = factory(User::class)->create();
         $category = factory(Category::class)->create();

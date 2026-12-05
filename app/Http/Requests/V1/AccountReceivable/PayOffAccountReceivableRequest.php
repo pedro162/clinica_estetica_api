@@ -26,12 +26,12 @@ class PayOffAccountReceivableRequest extends FormRequest
         return [
             'id' => 'sometimes|exists:App\ContaReceber,id',
             'caixa_id' => 'sometimes|exists:App\Caixa,id',
-            'vr_acrescimo' => 'sometimes|numeric:min:0',
-            'vr_desconto' => 'sometimes|numeric:min:0',
-            'vr_final' => 'sometimes|numeric:min:0',
-            'vr_juros' => 'sometimes|numeric:min:0',
-            'vr_multa' => 'sometimes|numeric:min:0',
-            'vr_pago' => 'sometimes|numeric:min:0',
+            'vr_acrescimo' => 'sometimes|numeric|min:0',
+            'vr_desconto' => 'sometimes|numeric|min:0',
+            'vr_final' => 'sometimes|numeric|min:0',
+            'vr_juros' => 'sometimes|numeric|min:0',
+            'vr_multa' => 'sometimes|numeric|min:0',
+            'vr_pago' => 'sometimes|numeric|min:0',
             'ds_observacao' => 'required|max:255|min:2',
             'user_id' => 'sometimes|exists:App\User,id',
             'user_update_id' => 'nullable|sometimes|exists:App\User,id'

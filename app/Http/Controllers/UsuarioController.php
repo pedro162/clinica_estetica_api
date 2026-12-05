@@ -29,14 +29,14 @@ class UsuarioController extends Controller
             return redirect()->route('produto.head');
 
             Session::flash('mensagem', [
-                'msg' => 'Usuario ou senha inválidos',
+                'msg' => __('user.invalid_credentials'),
                 'class' => 'alert alert-warning'
             ]);
 
             return redirect()->route('admin.login');
         } catch (\Exception $e) {
             return response()->json([
-                'mensagem' => 'Algo errado aconteceu no servidor',
+                'mensagem' => __('messages.server_error'),
                 'class' => 'warning'
             ], 500);
         }
@@ -55,7 +55,7 @@ class UsuarioController extends Controller
             if (Auth::attempt(['email' => $dados['email'], 'password' => $dados['password']])) {
                 $autenticado = true;
             } else {
-                throw new Exception('Não autorizado');
+                throw new Exception(__('user.unauthorized'));
             }
 
             $user = User::where('email', '=', $dados['email'])->first();
@@ -99,7 +99,7 @@ class UsuarioController extends Controller
             return view('admin.usuarios.index', compact('registos'));
         } catch (\Exception $e) {
             return response()->json([
-                'mensagem' => 'Algo errado aconteceu no servidor',
+                'mensagem' => __('messages.server_error'),
                 'class' => 'warning'
             ], 500);
         }
@@ -127,13 +127,13 @@ class UsuarioController extends Controller
                 ], 201);
             } else {
                 return response()->json([
-                    'mensagem' => 'Erro ao criar registro',
+                    'mensagem' => __('user.create_error'),
                     'class' => 'warning'
                 ], 400);
             }
         } catch (\Exception $e) {
             return response()->json([
-                'mensagem' => 'Algo errado aconteceu no servidor',
+                'mensagem' => __('messages.server_error'),
                 'class' => 'warning'
             ], 500);
         }
@@ -151,7 +151,7 @@ class UsuarioController extends Controller
             return view('admin.usuarios.editar', compact('usuario'));
         } catch (\Exception $e) {
             return response()->json([
-                'mensagem' => 'Algo errado aconteceu no servidor',
+                'mensagem' => __('messages.server_error'),
                 'class' => 'warning'
             ], 500);
         }
@@ -300,7 +300,7 @@ class UsuarioController extends Controller
     public function deletar($id)
     {
         User::find($id)->delete();
-        Session::flash('mensagem', ['msg' => 'Registro atualizado com sucesso!', 'class' => 'success']);
+        Session::flash('mensagem', ['msg' => __('messages.record_updated'), 'class' => 'success']);
         return redirect('admin.usurarios');
     }
 }

@@ -11,7 +11,7 @@ use App\Application\Handlers\AccountReceivableItem\GetAccountReceivableItemByIdH
 use App\Application\Handlers\AccountReceivableItem\GetAllAccountReceivableItemHandler;
 use App\Application\Handlers\AccountReceivableItem\UpdateAccountReceivableItemHandler;
 use App\ContaReceber;
-use App\ContaREceberItem;
+use App\ContaReceberItem;
 use App\Exceptions\CobrancaReceberException;
 use App\FormaPagamento;
 use App\Helpers\ContaReceberItemHelper;
@@ -67,7 +67,7 @@ class AccountReceivableItemApplicationService implements AccountReceivableItemAp
             (float) $propertiesData['grossValue'],
             (int) $propertiesData['paymentMethodId'],
             (int) $propertiesData['paymentPlanId'],
-            (int) $propertiesData['financialOperatorId'],
+            isset($propertiesData['financialOperatorId']) ? (int) $propertiesData['financialOperatorId'] : null,
             $propertiesData
         );
 
@@ -95,7 +95,7 @@ class AccountReceivableItemApplicationService implements AccountReceivableItemAp
 
     public function findById(
         CreateAccountReceivableItemCommand $command
-    ): ?ContaREceberItem {
+    ): ?ContaReceberItem {
 
         return $this->getAccountReceivableItemByIdHandler->handler($command);
     }
@@ -104,7 +104,7 @@ class AccountReceivableItemApplicationService implements AccountReceivableItemAp
     {
         return [
             ...$data,
-            'descricao' => $data['descricao'] ?? 'Recita financeira',
+            'descricao' => $data['descricao'] ?? __('account_receivable.default_description'),
             'documento' => $data['documento'] ?? null,
             'dtVencimentoOriginal' => $data['dtVencimentoOriginal'],
             'dtVencimento' => $data['dtVencimento'] ?? null,
@@ -153,30 +153,30 @@ class AccountReceivableItemApplicationService implements AccountReceivableItemAp
 
         if (! ($vrSaldoCobrancas >= $vrCobranca)) {
             if ($difSaldoCobAbs > 0.02) {
-                $erros[] = 'O saldo para novas cobranças é de ' . $difSaldoCobFormat . ' .';
+                $erros[] = __('account_receivable_item.new_charges_balance', ['balance' => $difSaldoCobFormat]);
             }
         }
 
         if (! $personObject) {
-            $erros[] = 'A pessoa de código nº ' . $accountReceivableObject->pessoa_id . ' não foi identificada.';
+            $erros[] = __('messages.person_code_not_found', ['id' => $accountReceivableObject->pessoa_id]);
         }
 
         if (! $paymentMethodObject) {
-            $erros[] = 'A forma de pagamento de código nº ' . $data['forma_pagamentos_id'] . ' não foi identificada.';
+            $erros[] = __('messages.payment_method_not_found', ['id' => $data['forma_pagamentos_id']]);
         }
 
         if (! $paymentPlanObject) {
-            $erros[] = 'O plano de pagamento de código nº ' . $data['plano_pagamento_id'] . ' não foi identificado.';
+            $erros[] = __('messages.payment_plan_not_found', ['id' => $data['plano_pagamento_id']]);
         }
 
         if (!$finantialOperatorObject) {
             if ($paymentMethodObject->hasOperadorFinanceiro == 'yes') {
-                $erros[] = 'O operador financeiro de código nº ' . $data['operador_financeiro_id'] . ' não foi identificado.';
+                $erros[] = __('messages.financial_operator_not_found', ['id' => $data['operador_financeiro_id']]);
             }
         }
 
         if (!$vrCobranca) {
-            $erros[] = 'O valor da cobrança informado é inválido.';
+            $erros[] = __('account_receivable.invalid_charge_amount');
         }
 
         return $erros;
@@ -200,7 +200,7 @@ class AccountReceivableItemApplicationService implements AccountReceivableItemAp
             throw new CobrancaReceberException(implode('<br/>', $erros));
         }
 
-        $qtdParcela         = $data['qtdParcelas'] ?? $paymentPlanObject->qtdParcelas ?? 1;
+        $qtdParcela         = max(1, (int) ($data['qtdParcelas'] ?? $paymentPlanObject->qtdParcelas ?? 1));
         $installMents       = [];
         $qtdDiasIntervalo   = $paymentPlanObject->qtdDiasIntervaloParcelas ?? 0;
         $qtdDiasPriParcela  = $paymentPlanObject->qtd_dias_pri_parcela ?? 0;
@@ -209,9 +209,7 @@ class AccountReceivableItemApplicationService implements AccountReceivableItemAp
             $qtdDiasIntervalo   = 0;
         }
 
-        $vrParcelaBase   = $vrCobranca / $qtdParcela;
-        $vrParcelaBase   = number_format($vrParcelaBase, 2, '.', ',');
-        $vrParcelaBase   = (float) $vrParcelaBase;
+        $vrParcelaBase   = round($vrCobranca / $qtdParcela, 2);
         $objDtVencimento = new \DateTime();
 
         if ($qtdDiasPriParcela > 0) {
@@ -240,7 +238,6 @@ class AccountReceivableItemApplicationService implements AccountReceivableItemAp
         }
 
         for ($i = 0; !($i == $qtdParcela); $i++) {
-
             if ($tpStatusCobranca == 'pago') {
                 $dtPagamento        = date('Y-m-d H:i:s');
                 $dtBaixa            = date('Y-m-d H:i:s');
@@ -257,7 +254,7 @@ class AccountReceivableItemApplicationService implements AccountReceivableItemAp
                 'documento' => $data['documento'] ?? null,
                 'dtPagamento' => $dtPagamento,
                 'dtBaixa' => $dtBaixa,
-                'descricao' => $data['descricao'] ?? "Baixa contas a receber códigonº {$accountReceivableObject->id}",
+                'descricao' => $data['descricao'] ?? __('account_receivable.payoff_history', ['id' => $accountReceivableObject->id]),
                 'ds_estorno' => null,
                 'vrBruto' => $vrParcelaBase,
                 'vrLiquido' => $vrParcelaBase,
@@ -292,17 +289,26 @@ class AccountReceivableItemApplicationService implements AccountReceivableItemAp
             $vrTotalParelasGeradas += $vrParcelaBase;
         }
 
-        $difParcelas    = $vrParcelaBase - $vrTotalParelasGeradas;
+        $difParcelas    = round($vrCobranca - $vrTotalParelasGeradas, 2);
         $difParcelasAbs = abs($difParcelas);
 
-        //-- Tento jogar a diferença das parcela na primeira parcela
-        if ($difParcelasAbs > 0.02 && is_array($installMents) && count($installMents) > 0) {
+        //-- Jogo a diferença de arredondamento das parcelas na primeira parcela
+        if ($difParcelasAbs > 0 && is_array($installMents) && count($installMents) > 0) {
             $installMents[0]['vrPago']      += 0;
             $installMents[0]['vrBruto']     += $difParcelas;
             $installMents[0]['vrLiquido']   += $difParcelas;
         }
 
         return $installMents;
+    }
+
+    public function payOff(int $id, array $data): ?ContaReceberItem
+    {
+        $this->accountReceivableItemHelper->baixar($data, $id);
+
+        return $this->getAccountReceivableItemByIdHandler->handler(
+            CreateAccountReceivableItemCommand::build(['id' => $id])
+        );
     }
 
     public function reverse(

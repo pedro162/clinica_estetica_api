@@ -1,7 +1,5 @@
 <?php
 
-namespace App\Impressao\CTe;
-
 /**
  * Classe para geração do envento do CTe em PDF
  * NOTA: Este documento não está NORMALIZADO, nem é requerido pela SEFAZ
@@ -14,6 +12,8 @@ namespace App\Impressao\CTe;
  * @link      http://github.com/nfephp-org/sped-da for the canonical source repository
  * @author    Roberto L. Machado <linux.rlm at gmail dot com>
  */
+
+namespace App\Impressao\CTe;
 
 use App\Impressao\Common\DaCommon;
 use App\Impressao\Legacy\Pdf;

@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class StoreNeighborhoodControllerTest extends TestCase
 {
-    public function test_can_store_neighborhood(): void
+    public function testCanStoreNeighborhood(): void
     {
         $user = factory(User::class)->create();
         $neighborhood = factory(Neighborhood::class)->create();

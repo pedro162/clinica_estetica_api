@@ -18,13 +18,11 @@ class GrupoController extends Controller
      */
     public function index(Request $request)
     {
-
     }
 
     public function json(Request $request)
     {
         try {
-
             \DB::beginTransaction();
 
             $consulta = $request->all();
@@ -37,12 +35,10 @@ class GrupoController extends Controller
             //dd( $registro);
 
             return response()->json(['registro' => $registro, 'class' => 'sucess'], 201);
-
         } catch (GrupoException $e) {
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -75,7 +71,6 @@ class GrupoController extends Controller
     public function store(Request $request)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -94,19 +89,15 @@ class GrupoController extends Controller
             if ($registro) {
                 return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
             } else {
-                throw new GrupoException('Erro ao cadastrar');
+                throw new GrupoException(__('messages.create_error'));
             }
-
         } catch (GrupoException $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 400);
-
+            return response()->json(['mensagem' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ], 400);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ], 500);
         }
-
-
     }
 
     /**
@@ -124,14 +115,13 @@ class GrupoController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ($id <= 0) {
-                throw new GrupoException('Parâmetro ínválido');
+                throw new GrupoException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -140,7 +130,7 @@ class GrupoController extends Controller
             ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new GrupoException('Registro não encontrado');
+                throw new GrupoException(__('messages.record_not_found'));
             }
 
             \DB::commit();
@@ -148,7 +138,6 @@ class GrupoController extends Controller
             //return view('admin.produto.info', compact('registro'));
             //return view('admin.grupo.info', compact('registro', 'idAssistente', 'callBack'));
             return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
-
         } catch (GrupoException $e) {
             \DB::rollback();
 
@@ -156,11 +145,10 @@ class GrupoController extends Controller
             //return view('layouts._admin._error', compact('msg'));
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -173,7 +161,6 @@ class GrupoController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -183,7 +170,7 @@ class GrupoController extends Controller
             }
 
             if ($id <= 0) {
-                throw new GrupoException('Parâmetro ínválido');
+                throw new GrupoException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -192,16 +179,13 @@ class GrupoController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new GrupoException('Registro não encontrado');
-
+                throw new GrupoException(__('messages.record_not_found'));
             }
 
             \DB::commit();
 
             return view('admin.grupo.edit', compact('registro', 'idAssistente', 'callBack'));
-
         } catch (GrupoException $e) {
-
             \DB::rollback();
 
             $msg = $e->getMessage();
@@ -209,7 +193,6 @@ class GrupoController extends Controller
 
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -217,7 +200,6 @@ class GrupoController extends Controller
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -231,8 +213,6 @@ class GrupoController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -246,7 +226,7 @@ class GrupoController extends Controller
 
             $grupo = Grupo::where('active', '=', 'yes')->where('id', '=', $id)->first();
             if (! $grupo) {
-                throw new GrupoException('Registro não identificado.');
+                throw new GrupoException(__('messages.record_not_identified'));
             }
 
             $grupo->update($dadosRequest);
@@ -254,10 +234,7 @@ class GrupoController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => $grupo, 'class' => 'sucess'], 200);
-
-
         } catch (GrupoException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -266,7 +243,7 @@ class GrupoController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -280,7 +257,6 @@ class GrupoController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             $dadosRequest = [];
@@ -289,7 +265,7 @@ class GrupoController extends Controller
             $dadosRequest['active']             = 'no';
             $grupo = Grupo::where('active', '=', 'yes')->where('id', '=', $id)->first();
             if (! $grupo) {
-                throw new GrupoException('Registro não identificado.');
+                throw new GrupoException(__('messages.record_not_identified'));
             }
             $grupo->update($dadosRequest);
             $grupo->delete();
@@ -297,9 +273,7 @@ class GrupoController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
-
         } catch (GrupoException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -308,7 +282,7 @@ class GrupoController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -323,12 +297,10 @@ class GrupoController extends Controller
         $url_pesquisa       = $dados['url_pesquisa'] ?? null;
 
         if ($isReload) {
-
             return view('admin.grupo.head_refresh', compact('isReload', 'pesquisar', 'calback_selected', 'url_pesquisa'));
         } else {
             return view('admin.grupo.head', compact('isReload', 'calback_selected', 'pesquisar', 'url_pesquisa'));
         }
-
     }
 
     protected function validaRequest(Request $request)
@@ -337,17 +309,17 @@ class GrupoController extends Controller
             'name' => 'required|max:255|min:2',
             'descricao' => 'max:255',
         ], [
-            'name.required' => 'O campo "NOME" é obrigatório.',
-            'name.max' => 'O "NOME" suporta até :max caracteres.',
-            'name.min' => 'O "NOME" deve conter pelo menos :min caracteres.',
-            'descricao.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
+            'name.required' => __('group.name_required'),
+            'name.max' => __('group.name_max'),
+            'name.min' => __('group.name_min'),
+            'descricao.max' => __('messages.description_max'),
         ]);
 
         if ($validator->fails()) {
             $errors = $validator->errors();
             $msg = '';
             foreach ($errors->all() as $mensagem) {
-                $msg .= $mensagem.'<br/>';
+                $msg .= $mensagem . '<br/>';
             }
 
             throw new GrupoException($msg);

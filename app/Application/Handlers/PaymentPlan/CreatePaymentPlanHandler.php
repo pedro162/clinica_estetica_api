@@ -7,8 +7,6 @@ use App\Domain\PaymentPlan\Entities\PaymentPlan;
 use App\Domain\PaymentPlan\Repositories\PaymentPlanRepositoryInterface;
 use App\PlanoPagamento;
 
-;
-
 class CreatePaymentPlanHandler
 {
     private PaymentPlanRepositoryInterface $repository;

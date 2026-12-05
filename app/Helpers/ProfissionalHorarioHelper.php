@@ -14,7 +14,7 @@ class ProfissionalHorarioHelper
 
         $profissional = Profissional::where('id', '=', $dados['profissional_id'])->where('active', '=', 'yes')->first();
         if (!$profissional) {
-            throw new ProfissionalHorarioExcepton('Profissional não identificado');
+            throw new ProfissionalHorarioExcepton(__('messages.professional_not_identified'));
         }
 
 
@@ -28,11 +28,10 @@ class ProfissionalHorarioHelper
         $form = HoraProfExpediente::create($dadosRequest);
 
         if (!$form) {
-            throw new ProfissionalHorarioExcepton('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte.');
+            throw new ProfissionalHorarioExcepton(__('messages.operation_error'));
         }
 
         return $form;
-
     }
 
 
@@ -44,7 +43,7 @@ class ProfissionalHorarioHelper
         $callBack   = $dados['callBack'] ?? '';
 
         if ($id <= 0) {
-            throw new ProfissionalHorarioExcepton('Parâmetro ínválido');
+            throw new ProfissionalHorarioExcepton(__('messages.invalid_parameter'));
         }
 
         $registro = HoraProfExpediente::where('active', '=', 'yes')
@@ -63,18 +62,18 @@ class ProfissionalHorarioHelper
         $idAssistente   =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
         if ((!isset($id)) || ($id <= 0)) {
-            throw new ProfissionalHorarioExcepton('Parâmetro inválido');
+            throw new ProfissionalHorarioExcepton(__('messages.invalid_parameter'));
         }
 
         $registro = HoraProfExpediente::where('active', '=', 'yes')->where('id', '=', $id)->first();
 
         if (!$registro) {
-            throw new ProfissionalHorarioExcepton('Registro não encontrado');
+            throw new ProfissionalHorarioExcepton(__('messages.record_not_found'));
         }
 
         $profissional = Profissional::where('id', '=', $dados['profissional_id'])->where('active', '=', 'yes')->first();
         if (!$profissional) {
-            throw new ProfissionalHorarioExcepton('Profissional não identificado');
+            throw new ProfissionalHorarioExcepton(__('messages.professional_not_identified'));
         }
 
 
@@ -87,7 +86,7 @@ class ProfissionalHorarioHelper
 
 
         if (!$registro) {
-            throw new ProfissionalHorarioExcepton('Registro não encontrado');
+            throw new ProfissionalHorarioExcepton(__('messages.record_not_found'));
         }
 
         return $registro;
@@ -99,23 +98,21 @@ class ProfissionalHorarioHelper
     {
 
         if ($id <= 0) {
-            throw new ProfissionalHorarioExcepton('Parâmetro inválido');
+            throw new ProfissionalHorarioExcepton(__('messages.invalid_parameter'));
         }
 
         $registro = HoraProfExpediente::where('active', '=', 'yes')
             ->where('id', '=', $id)->first();
         if (!$registro) {
-            throw new ProfissionalHorarioExcepton('Erro ao exclir registro');
+            throw new ProfissionalHorarioExcepton(__('messages.delete_error'));
         } else {
-
             $registro = $registro->update(['active' => 'no']);
         }
 
         if ($registro == null) {
-
             //\Session::flash('mensagem', ['msg'=>' não encontrado', 'class'=>'alert alert-danger']);
             //return redirect()->back();
-            throw new ProfissionalHorarioExcepton('Erro ao exclir registro');
+            throw new ProfissionalHorarioExcepton(__('messages.delete_error'));
         }
 
         return $registro;
@@ -155,17 +152,17 @@ class ProfissionalHorarioHelper
             $nrMes = $dtArr[1];
 
             if ($nrMes  < 9) {
-                $nrMes = '0'.$nrMes ;
+                $nrMes = '0' . $nrMes ;
             }
             $nrDia = $dtArr[2];
             if ($nrDia  < 9) {
-                $nrDia = '0'.$nrDia ;
+                $nrDia = '0' . $nrDia ;
             }
             $nrAno = trim($nrAno);
             $nrMes = trim($nrMes);
             $nrDia = trim($nrDia);
 
-            $consulta['verificar_data_agenda'] = $nrAno.'-'.$nrMes.'-'.$nrDia;
+            $consulta['verificar_data_agenda'] = $nrAno . '-' . $nrMes . '-' . $nrDia;
 
             $registro->whereRaw(
                 'SUBSTRING(hpex.hora, 1, 5) NOT IN (SELECT SUBSTRING(IFNULL(ag.hora, "00:00"), 1, 5) FROM agendas as ag WHERE ag.active="yes" AND SUBSTRING(ag.hora, 1, 5) = SUBSTRING(hpex.hora, 1, 5) AND DATE_FORMAT(ag.data, "%Y-%m-%d") = DATE_FORMAT(?, "%Y-%m-%d") AND ag.pessoa_id = pf.pessoa_id  )',
@@ -175,18 +172,15 @@ class ProfissionalHorarioHelper
 
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
                             if ($val[strlen($val) - 1] == ',') {
                                 $val = substr($val, 0, -1);
                             }
-
                         }
 
                         $val = explode(',', $val);
@@ -196,14 +190,12 @@ class ProfissionalHorarioHelper
                         break;
                     case 'nr_dia':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
                             if ($val[strlen($val) - 1] == ',') {
                                 $val = substr($val, 0, -1);
                             }
-
                         }
 
                         $val = explode(',', $val);
@@ -213,7 +205,6 @@ class ProfissionalHorarioHelper
                         break;
                     case 'nome_pessoa':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -227,7 +218,6 @@ class ProfissionalHorarioHelper
                         // no break
                     case 'name_pessoa':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -241,13 +231,10 @@ class ProfissionalHorarioHelper
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -259,11 +246,9 @@ class ProfissionalHorarioHelper
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }
@@ -299,7 +284,5 @@ class ProfissionalHorarioHelper
 
 
         return $registro;
-
     }
-
 }

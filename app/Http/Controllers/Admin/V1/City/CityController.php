@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin\V1\City;
 
 use App\Application\Commands\City\CreateCityCommand;
 use App\Application\Services\City\CityApplicationServiceInterface;
+use App\Cidade;
 use App\Classes\ApiResponseClass;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\V1\City\GetAllCityRequest;
@@ -42,7 +43,7 @@ class CityController extends Controller
     public function store(StoreCityRequest $request)
     {
         $data = $this->service->store(CreateCityCommand::build($request->validated()));
-        return ApiResponseClass::sendRequest(new CityResource($data), 'City Created Successful', 201);
+        return ApiResponseClass::sendRequest(new CityResource($data), __('city.created'), 201);
     }
 
     /**
@@ -92,6 +93,21 @@ class CityController extends Controller
      */
     public function destroy($id)
     {
-        //
+        $cidade = Cidade::where('active', '=', 'yes')->where('id', '=', $id)->first();
+
+        if (! $cidade) {
+            return response()->json(['message' => __('city.not_found'), 'errors' => [__('city.not_found')]], 404);
+        }
+
+        if ($cidade->bairro()->where('active', '=', 'yes')->exists()) {
+            return response()->json(['message' => __('city.has_neighborhoods'), 'errors' => [__('city.has_neighborhoods')]], 400);
+        }
+
+        \DB::transaction(function () use ($cidade) {
+            $cidade->update(['active' => 'no', 'user_update_id' => \Auth::User()->id]);
+            $cidade->delete();
+        });
+
+        return response()->noContent();
     }
 }

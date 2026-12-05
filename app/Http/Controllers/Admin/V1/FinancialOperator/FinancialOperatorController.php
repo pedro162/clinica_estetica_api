@@ -43,7 +43,7 @@ class FinancialOperatorController extends Controller
     public function store(StoreFinancialOperatorRequest $request)
     {
         $data = $this->service->store(CreateFinancialOperatorCommand::build($request->validated()));
-        return ApiResponseClass::sendRequest(new FinancialOperatorResource($data), 'FinancialOperator Created Successful', 201);
+        return ApiResponseClass::sendRequest(new FinancialOperatorResource($data), __('financial_operator.created'), 201);
     }
 
     /**

@@ -33,11 +33,9 @@ class ContaController extends Controller
             $registro = DB::table('contas');
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -51,7 +49,6 @@ class ContaController extends Controller
                             break;
                         case 'name':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -64,7 +61,6 @@ class ContaController extends Controller
                             break;
                         case 'conta_id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -78,13 +74,10 @@ class ContaController extends Controller
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -96,11 +89,9 @@ class ContaController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
@@ -111,7 +102,6 @@ class ContaController extends Controller
                         case 'campos':
                             if (is_array($val) && count($val) > 0) {
                                 //$campos = $this->montaCamposConsulta($registro, $val);
-
                             }
                             break;
                     }
@@ -137,7 +127,6 @@ class ContaController extends Controller
             return view('layouts._admin._error', compact('msg'));
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -163,11 +152,9 @@ class ContaController extends Controller
             $registro = DB::table('contas');
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -181,7 +168,6 @@ class ContaController extends Controller
                             break;
                         case 'name':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -194,7 +180,6 @@ class ContaController extends Controller
                             break;
                         case 'caixa_id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -208,13 +193,10 @@ class ContaController extends Controller
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -226,11 +208,9 @@ class ContaController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
@@ -241,7 +221,6 @@ class ContaController extends Controller
                         case 'campos':
                             if (is_array($val) && count($val) > 0) {
                                 //$campos = $this->montaCamposConsulta($registro, $val);
-
                             }
                             break;
                     }
@@ -296,7 +275,6 @@ class ContaController extends Controller
     public function store(Request $request)
     {
         try {
-
             $this->validaRequest($request);
 
             DB::beginTransaction();
@@ -320,14 +298,14 @@ class ContaController extends Controller
             if ($registro) {
                 return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
             } else {
-                throw new ExceptionsContaException('Erro ao cadastrar');
+                throw new ExceptionsContaException(__('messages.create_error'));
             }
         } catch (ExceptionsContaException $e) {
             DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 400);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 400);
         } catch (\Exception $e) {
             DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -346,14 +324,13 @@ class ContaController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ($id <= 0) {
-                throw new ExceptionsContaException('Parâmetro ínválido');
+                throw new ExceptionsContaException(__('messages.invalid_parameter'));
             }
 
             DB::beginTransaction();
@@ -362,7 +339,7 @@ class ContaController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new ExceptionsContaException('Registro não encontrado');
+                throw new ExceptionsContaException(__('messages.record_not_found'));
             }
 
             DB::commit();
@@ -375,14 +352,11 @@ class ContaController extends Controller
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
-
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -395,7 +369,6 @@ class ContaController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -405,7 +378,7 @@ class ContaController extends Controller
             }
 
             if ($id <= 0) {
-                throw new ExceptionsContaException('Parâmetro ínválido');
+                throw new ExceptionsContaException(__('messages.invalid_parameter'));
             }
 
             DB::beginTransaction();
@@ -414,14 +387,13 @@ class ContaController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new ExceptionsContaException('Registro não encontrado');
+                throw new ExceptionsContaException(__('messages.record_not_found'));
             }
 
             DB::commit();
 
             return view('admin.conta.edit', compact('registro', 'idAssistente', 'callBack'));
         } catch (ExceptionsContaException $e) {
-
             DB::rollback();
 
             $msg = $e->getMessage();
@@ -429,7 +401,6 @@ class ContaController extends Controller
 
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -437,7 +408,6 @@ class ContaController extends Controller
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -451,8 +421,6 @@ class ContaController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
-
             $this->validaRequest($request);
 
             DB::beginTransaction();
@@ -476,7 +444,6 @@ class ContaController extends Controller
 
             return response()->json(['mensagem' => $caixa, 'class' => 'sucess'], 200);
         } catch (ExceptionsContaException $th) {
-
             DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -485,7 +452,7 @@ class ContaController extends Controller
         } catch (\Exception $th) {
             DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -499,25 +466,23 @@ class ContaController extends Controller
     public function destroy($id)
     {
         try {
-
             DB::beginTransaction();
 
             $dadosRequest = [];
 
             $dadosRequest['user_update_id']     = Auth::User()->id; //trocar pelo id do usuario logado
             $dadosRequest['active']             = 'no';
-            $bairro = Conta::where('active', '=', 'yes')->where('id', '=', $id)->first();
-            if ($bairro->vrSaldo == 0) {
-                throw new ExceptionsContaException('Este caixa ainda possui saldo.');
+            $conta = Conta::where('active', '=', 'yes')->where('id', '=', $id)->first();
+            if (! $conta) {
+                throw new ExceptionsContaException(__('messages.record_not_found'));
             }
-            $bairro->update($dadosRequest);
-            $bairro->delete();
+            $conta->update($dadosRequest);
+            $conta->delete();
 
             DB::commit();
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
         } catch (ExceptionsContaException $th) {
-
             DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -526,7 +491,7 @@ class ContaController extends Controller
         } catch (\Exception $th) {
             DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -541,7 +506,6 @@ class ContaController extends Controller
         $url_pesquisa       = $dados['url_pesquisa'] ?? null;
 
         if ($isReload) {
-
             return view('admin.conta.head_refresh', compact('isReload', 'pesquisar', 'calback_selected', 'url_pesquisa'));
         } else {
             return view('admin.conta.head', compact('isReload', 'calback_selected', 'pesquisar', 'url_pesquisa'));
@@ -556,12 +520,12 @@ class ContaController extends Controller
             'vrMin' => 'required|min:0',
             'vrMax' => 'required|min:0',
         ], [
-            'name.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'name.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'name.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
-            'type.required' => 'O campo "TIPO" é obrigatório.',
-            'vrMin.min' => 'O "VALOR MÍNIMO" deve conter pelo meno :min caracteres.',
-            'vrMax.min' => 'O "VALOR MÁXIMO" deve conter pelo meno :min caracteres.',
+            'name.required' => __('messages.description_required'),
+            'name.max' => __('messages.description_max'),
+            'name.min' => __('messages.description_min'),
+            'type.required' => __('messages.type_required'),
+            'vrMin.min' => __('messages.min_value_min'),
+            'vrMax.min' => __('messages.max_value_min'),
         ]);
 
         if ($validator->fails()) {

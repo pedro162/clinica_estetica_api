@@ -31,9 +31,8 @@ class ContratoController extends Controller
     public function create($id)
     {
         try {
-
             if ((! isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['params' => 'Parametro inválido']], 400);
+                return response()->json(['errors' => ['params' => __('messages.invalid_parameter')]], 400);
             }
 
 
@@ -47,12 +46,12 @@ class ContratoController extends Controller
             $registro   = $registro['pessoa'];
 
             if ($registro == null) {
-                return response()->json(['errors' => ['erro' => 'Erro ao carregar o registro'], 'class' => 'warning'], 400);
+                return response()->json(['errors' => ['erro' => __('messages.load_error')], 'class' => 'warning'], 400);
             }
 
             return view('admin.contrato.create', compact('registro', 'filial'));
         } catch (\Exception $e) {
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor']], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error')]], 500);
         }
     }
 
@@ -65,9 +64,8 @@ class ContratoController extends Controller
     public function store(ContratoRequest $request, $id)
     {
         try {
-
             if ((! isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['params' => 'Parametro inválido']], 400);
+                return response()->json(['errors' => ['params' => __('messages.invalid_parameter')]], 400);
             }
 
             $errors = $request->validated();
@@ -99,13 +97,13 @@ class ContratoController extends Controller
             });
 
             if ($registro == false) {
-                return response()->json(['errors' => ['erro' => 'Erro ao carregar o registro'], 'class' => 'warning'], 400);
+                return response()->json(['errors' => ['erro' => __('messages.load_error')], 'class' => 'warning'], 400);
             }
 
 
             return response()->json(['data' => $registro], 201);
         } catch (\Exception $e) {
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor ' . $e->getMessage()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_message', ['message' => $e->getMessage()])]], 500);
         }
     }
 

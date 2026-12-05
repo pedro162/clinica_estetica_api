@@ -75,7 +75,8 @@ class OrdemServico extends Model
 
     public function rca()
     {
-        return $this->belongsTo(Rca::class, 'pessoa_rca_id', 'id');
+        // pessoa_rca_id referencia pessoas.id (pessoa do vendedor), não rcas.id.
+        return $this->belongsTo(Rca::class, 'pessoa_rca_id', 'pessoa_id');
     }
 
     public function filial()

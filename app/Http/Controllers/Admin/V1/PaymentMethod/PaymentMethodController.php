@@ -49,7 +49,7 @@ class PaymentMethodController extends Controller
 
         $this->syncFinanceOperator($entity, $requestData ?? []);
         $this->syncPaymentPlan($entity, $requestData ?? []);
-        return ApiResponseClass::sendRequest(new PaymentMethodResource($data), 'PaymentMethod Created Successful', 201);
+        return ApiResponseClass::sendRequest(new PaymentMethodResource($data), __('payment_method.created'), 201);
     }
 
     /**

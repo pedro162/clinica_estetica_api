@@ -29,7 +29,7 @@ class GetAllCancelingMotiveController extends Controller
 
             DB::commit();
 
-            return ApiResponseClass::sendRequest(new GetAllCancelingMotiveResource($result), 'Canceling motives retrieved successfully', JsonResponse::HTTP_OK);
+            return ApiResponseClass::sendRequest(new GetAllCancelingMotiveResource($result), __('work_order_cancel_reason.listed'), JsonResponse::HTTP_OK);
         } catch (ServicoException $e) {
             DB::rollback();
             ApiResponseClass::throw($e, $e->getMessage(), JsonResponse::HTTP_BAD_REQUEST);

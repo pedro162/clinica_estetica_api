@@ -23,15 +23,15 @@ class Select extends Component
      * @return void
      */
     public function __construct(
-        $label       =  '',
-        $value       =  '',
-        $name        =  '',
-        $class       =  '',
-        $onChange    =  '',
-        $onClick     =  '',
-        $type        =  '',
-        $id          =  '',
-        $options     =  [],
+        $label = '',
+        $value = '',
+        $name = '',
+        $class = '',
+        $onChange = '',
+        $onClick = '',
+        $type = '',
+        $id = '',
+        $options = [],
         $classContainer = ''
     ) {
         $this->label      = $label;

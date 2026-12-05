@@ -61,8 +61,6 @@ class NfeController extends Controller
     {
 
         try {
-
-
             $objFacade = new FacadeNfe();
             $validadorXml = new VaidateNfe();
             $nfe = new Nfe($objFacade);
@@ -85,7 +83,7 @@ class NfeController extends Controller
             $dados['pk_nItem']  = null;
 
             $apenas = ['versao', 'Id', 'pk_nItem'];
-            $errors = $validadorXml->Emitente($dados, $apenas);
+            $errors = $validadorXml->emitente($dados, $apenas);
             if (is_array($errors) && (count($errors) > 0)) {
                 //
             }
@@ -130,12 +128,12 @@ class NfeController extends Controller
             $apenas = [
                 'cUF', 'cNF', 'natOp', 'mod', 'serie', 'nNF', 'dhEmi', 'dhSaiEnt', 'tpNF', 'cMunFG', 'tpImp', 'tpEmis', 'cDV', 'tpAmb', 'finNFe', 'procEmi', 'verProc'
             ];
-            $errors = $validadorXml->IdentificacaoDaNota($dados, $apenas);
+            $errors = $validadorXml->identificacaoDaNota($dados, $apenas);
             if (is_array($errors) && (count($errors) > 0)) {
                 //
             }
 
-            $nfe->IdentificacaoDaNota($dados);
+            $nfe->identificacaoDaNota($dados);
 
 
 
@@ -169,11 +167,11 @@ class NfeController extends Controller
                 'xNome', 'CNPJ', 'CRT',
             ];
 
-            $errors = $validadorXml->Emitente($dados, $apenas);
+            $errors = $validadorXml->emitente($dados, $apenas);
             if (is_array($errors) && (count($errors) > 0)) {
                 //
             }
-            $nfe->Emitente($dados);
+            $nfe->emitente($dados);
 
 
 
@@ -216,11 +214,11 @@ class NfeController extends Controller
             $apenas = [
                 'xNome', 'IE', 'email', 'CNPJ'
             ];
-            $errors = $validadorXml->Destinatario($dados, $apenas);
+            $errors = $validadorXml->destinatario($dados, $apenas);
             if (is_array($errors) && (count($errors) > 0)) {
                 //
             }
-            $nfe->Destinatario($dados);
+            $nfe->destinatario($dados);
 
             //---------------------------------------------------------------------------------
 
@@ -322,12 +320,12 @@ class NfeController extends Controller
                 $dados['nItemPed']  = $prod->nItemPed;
                 $dados['nFCI']      = $prod->nFCI;
 
-                $errors = $validadorXml->Produto($dados, $apenas);
+                $errors = $validadorXml->produto($dados, $apenas);
                 if (is_array($errors) && (count($errors) > 0)) {
                     //
                 }
 
-                $nfe->Produto($dados);
+                $nfe->produto($dados);
 
                 //--- informações adicionais para o produto
                 $dadosInfoAdd = [];
@@ -522,7 +520,6 @@ class NfeController extends Controller
                 }
                 $nfe->imcsPartilha($dadosPartilha);
                 //dd($dados);
-
             }
 
             //---------------------NOTA: Ajustado para NT 2018.005 Node indicativo de local de retirada diferente do endereço do emitente
@@ -1604,7 +1601,7 @@ class NfeController extends Controller
         $modelo = $nfe->getModelo();
     }
 
-    public function getPdfXml(String $xml = '<h1>Hello world!</h1>')
+    public function getPdfXml(string $xml = '<h1>Hello world!</h1>')
     {
         $mpdf = new \Mpdf\Mpdf(['tempDir' => __DIR__ . '/tmp']);
         $mpdf->WriteHTML($xml);
