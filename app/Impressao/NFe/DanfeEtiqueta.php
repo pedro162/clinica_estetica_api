@@ -505,7 +505,8 @@ class DanfeEtiqueta extends DaCommon
                     )
                 );
                 $nProt = $this->getTagValue($infEvento, 'nProt');
-                if (($tpEvento == '110111' || $tpEvento == '110112')
+                if (
+                    ($tpEvento == '110111' || $tpEvento == '110112')
                     && ($cStat == '101'
                         || $cStat == '151'
                         || $cStat == '135'

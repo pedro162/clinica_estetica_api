@@ -32,27 +32,28 @@ class ContaReceberItemValidator
                 ->where('id', '=', $id)->first();
 
             if (! $registro) {
-                throw new CobrancaReceberException('Caixa não identificao. Tente novamente ou entre em contato com o suporte.');
+                throw new CobrancaReceberException(__('account_receivable_item.account_not_identified'));
             } else {
                 if (! ($registro->status == 'aberto')) {
-                    $erros[] = "O contas a receber de código encontra-se \"{$registro->status}\" e não poderá ser baixado";
+                    $erros[] = __('account_receivable.status_not_payable', ['id' => $registro->id, 'status' => $registro->status]);
                 }
 
                 $objCobrancaReceber = $registro->contaReceber;
 
                 if (! $objCobrancaReceber) {
-                    throw new CobrancaReceberException('O cabeçalho do contas a receber não foi identificado. Tente novamente ou entre em contato com o suporte.');
+                    throw new CobrancaReceberException(__('account_receivable_item.header_not_identified'));
                 }
 
-                $vrPagoToal = $objCobrancaReceber->vrPago + $registro->vrLiquido;
-                $dif = $objCobrancaReceber->vrLiquido - $vrPagoToal;
-                $difAbs = abs($dif);
-                $difAbsFormat = number_format($difAbs, 2, ',', '.');
+                // Compara somente o principal: juros/taxa não consomem saldo e o desconto quita principal.
+                $saldoPrincipal = $objCobrancaReceber->saldoPrincipal();
+                $principalItem = (float) $registro->vrLiquido
+                    - (float) $registro->vrJuros
+                    - (float) $registro->vrTaxa
+                    + (float) $registro->vrDesconto;
+                $saldoFormat = number_format(max($saldoPrincipal, 0), 2, ',', '.');
 
-                if ($vrPagoToal > $objCobrancaReceber->vrLiquido) {
-                    if ($difAbs > 0.02) {
-                        $erros[] = "O saldo disónível para baixa é de apenas {$difAbsFormat}";
-                    }
+                if (($saldoPrincipal - $principalItem) < -0.02) {
+                    $erros[] = __('account_receivable_item.available_balance', ['balance' => $saldoFormat]);
                 }
             }
         }
@@ -62,7 +63,7 @@ class ContaReceberItemValidator
                 ->where('id', '=', $caixa_id)->first();
 
             if (! $objCaixa) {
-                throw new CobrancaReceberException('Caixa não identificao. Tente novamente ou entre em contato com o suporte.');
+                throw new CobrancaReceberException(__('messages.cashier_not_identified'));
             }
         }
 
@@ -74,19 +75,19 @@ class ContaReceberItemValidator
         $errosEncontrados = [];
 
         $validator = Validator::make($dados, [
-            'ds_observacao' => 'required|max:255|min:2',
-            'caixa_id' => 'required|min:1',
-            'receber_id' => 'required|min:1',
-            'vr_pago'   => 'required',
+            'ds_observacao' => 'nullable|max:255|min:2',
+            'caixa_id' => 'required|integer|min:1',
+            'receber_id' => 'required|integer|min:1',
+            'vr_pago'   => 'nullable|numeric|min:0',
         ], [
-            'ds_observacao.required' => 'Informe uma obervação para o contas a receber.',
-            'ds_observacao.max' => 'A obervação deve ter até :max caracteres.',
-            'ds_observacao.min' => 'A obervação deve conter pelo menos :min caracteres.',
-            'caixa_id.required' => 'Informe o código da caixa titular do conta a receber.',
-            'caixa_id.min' => 'O código da caixa deve ter pelo menos  :min caracteres.',
-            'receber_id.required' => 'Informe o código do contas a areceber.',
-            'receber_id.min' => 'O código do contas a areceber deve ter pelo menos :min caracteres.',
-            'vr_pago.required' => 'Informe o valor pago do contas a receber.',
+            'ds_observacao.max' => __('account_receivable_item.note_max'),
+            'ds_observacao.min' => __('account_receivable_item.note_min'),
+            'caixa_id.required' => __('account_receivable_item.cashier_required'),
+            'caixa_id.min' => __('account_receivable_item.invalid_cashier_code'),
+            'receber_id.required' => __('account_receivable_item.account_required'),
+            'receber_id.min' => __('account_receivable_item.invalid_account_code'),
+            'vr_pago.numeric' => __('account_receivable_item.invalid_paid_amount'),
+            'vr_pago.min' => __('account_receivable_item.negative_paid_amount'),
         ]);
 
         if ($validator->fails()) {

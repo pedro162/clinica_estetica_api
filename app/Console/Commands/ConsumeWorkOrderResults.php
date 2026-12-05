@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Application\Services\WorkOrder\ProcessWorkOrderResultService;
 use App\Infrastructure\Messaging\RabbitMQ\RabbitMQConnectionFactory;
 use App\Infrastructure\Messaging\RabbitMQ\RabbitMQTopology;
+use Illuminate\Console\Command;
 use PhpAmqpLib\Message\AMQPMessage;
 use Throwable;
 

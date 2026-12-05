@@ -14,7 +14,7 @@ class ProfissionalDiaExpedienteHelper
 
         $profissional = Profissional::where('id', '=', $dados['profissional_id'])->where('active', '=', 'yes')->first();
         if (!$profissional) {
-            throw new ProfissionalHorarioExcepton('Profissional não identificado');
+            throw new ProfissionalHorarioExcepton(__('messages.professional_not_identified'));
         }
 
 
@@ -28,11 +28,10 @@ class ProfissionalDiaExpedienteHelper
         $form = DiasProfExpediente::create($dadosRequest);
 
         if (!$form) {
-            throw new ProfissionalHorarioExcepton('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte.');
+            throw new ProfissionalHorarioExcepton(__('messages.operation_error'));
         }
 
         return $form;
-
     }
 
 
@@ -44,7 +43,7 @@ class ProfissionalDiaExpedienteHelper
         $callBack   = $dados['callBack'] ?? '';
 
         if ($id <= 0) {
-            throw new ProfissionalHorarioExcepton('Parâmetro ínválido');
+            throw new ProfissionalHorarioExcepton(__('messages.invalid_parameter'));
         }
 
         $registro = DiasProfExpediente::where('active', '=', 'yes')
@@ -64,18 +63,18 @@ class ProfissionalDiaExpedienteHelper
         $idAssistente   =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
         if ((!isset($id)) || ($id <= 0)) {
-            throw new ProfissionalHorarioExcepton('Parâmetro inválido');
+            throw new ProfissionalHorarioExcepton(__('messages.invalid_parameter'));
         }
 
         $registro = DiasProfExpediente::where('active', '=', 'yes')->where('id', '=', $id)->first();
 
         if (!$registro) {
-            throw new ProfissionalHorarioExcepton('Registro não encontrado');
+            throw new ProfissionalHorarioExcepton(__('messages.record_not_found'));
         }
 
         $profissional = Profissional::where('id', '=', $dados['profissional_id'])->where('active', '=', 'yes')->first();
         if (!$profissional) {
-            throw new ProfissionalHorarioExcepton('Profissional não identificado');
+            throw new ProfissionalHorarioExcepton(__('messages.professional_not_identified'));
         }
 
 
@@ -88,7 +87,7 @@ class ProfissionalDiaExpedienteHelper
 
 
         if (!$registro) {
-            throw new ProfissionalHorarioExcepton('Registro não encontrado');
+            throw new ProfissionalHorarioExcepton(__('messages.record_not_found'));
         }
 
         return $registro;
@@ -100,23 +99,21 @@ class ProfissionalDiaExpedienteHelper
     {
 
         if ($id <= 0) {
-            throw new ProfissionalHorarioExcepton('Parâmetro inválido');
+            throw new ProfissionalHorarioExcepton(__('messages.invalid_parameter'));
         }
 
         $registro = DiasProfExpediente::where('active', '=', 'yes')
             ->where('id', '=', $id)->first();
         if (!$registro) {
-            throw new ProfissionalHorarioExcepton('Erro ao exclir registro');
+            throw new ProfissionalHorarioExcepton(__('messages.delete_error'));
         } else {
-
             $registro = $registro->update(['active' => 'no']);
         }
 
         if ($registro == null) {
-
             //\Session::flash('mensagem', ['msg'=>' não encontrado', 'class'=>'alert alert-danger']);
             //return redirect()->back();
-            throw new ProfissionalHorarioExcepton('Erro ao exclir registro');
+            throw new ProfissionalHorarioExcepton(__('messages.delete_error'));
         }
 
         return $registro;
@@ -147,11 +144,9 @@ class ProfissionalDiaExpedienteHelper
         $campos =  null;
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -165,7 +160,6 @@ class ProfissionalDiaExpedienteHelper
                         break;
                     case 'nome_pessoa':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -179,7 +173,6 @@ class ProfissionalDiaExpedienteHelper
                         // no break
                     case 'name_pessoa':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -193,13 +186,10 @@ class ProfissionalDiaExpedienteHelper
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -211,11 +201,9 @@ class ProfissionalDiaExpedienteHelper
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }
@@ -248,7 +236,5 @@ class ProfissionalDiaExpedienteHelper
 
 
         return $registro;
-
     }
-
 }

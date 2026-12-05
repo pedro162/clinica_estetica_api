@@ -16,7 +16,7 @@ class FinalizeWorkOrderControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_finalize_work_order_returns_ok(): void
+    public function testFinalizeWorkOrderReturnsOk(): void
     {
         $user = factory(User::class)->create();
         $person = factory(Pessoa::class)->create();
@@ -28,14 +28,19 @@ class FinalizeWorkOrderControllerTest extends TestCase
         // explicit payment method, plan and operator to satisfy helper dependencies
         $payment = factory(FormaPagamento::class)->create([
             'hasOperadorFinanceiro' => 'yes',
+            'tipo'                  => 'dinheiro',
         ]);
         $plan = factory(PlanoPagamento::class)->create();
         $operator = factory(OperadorFinanceiro::class)->create();
+        $payment->planoPagamento()->attach($plan->id, ['user_id' => $user->id, 'active' => 'yes']);
+        $payment->operadorFinanceiro()->attach($operator->id, ['user_id' => $user->id, 'active' => 'yes']);
 
         // create order with final value defined
         $workOrder = factory(OrdemServico::class)->create([
-            'vr_final' => 100,
-            'user_id'  => $user->id,
+            'vr_final'    => 100,
+            'user_id'     => $user->id,
+            'status'      => 'aberto',
+            'is_faturado' => 'no',
         ]);
 
         // create charge with same value as the order and explicit payment, plan and operator

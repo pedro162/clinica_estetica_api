@@ -42,7 +42,9 @@ class CityRepository implements CityRepositoryInterface
         $userId   = Auth::user()->id;
         $tenantId   = Auth::user()->tenant_id;
         $city = $parameter->build();
-        $city->user_id = $userId;
+        // user_id é o criador do registro e não deve mudar na atualização.
+        unset($city->user_id);
+        $city->user_update_id = $userId;
         unset($city->tenant_id);
 
         if (!app()->environment('testing')) {
@@ -61,7 +63,6 @@ class CityRepository implements CityRepositoryInterface
         }
 
         if (! isset($consulta['limite'])) {
-
             $consulta['limite'] =  500;
         }
 
@@ -80,11 +81,9 @@ class CityRepository implements CityRepositoryInterface
 
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -100,7 +99,6 @@ class CityRepository implements CityRepositoryInterface
                     case 'name_nome_cidade':
                     case 'name':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -113,7 +111,6 @@ class CityRepository implements CityRepositoryInterface
                         break;
                     case 'cdCidade':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -126,7 +123,6 @@ class CityRepository implements CityRepositoryInterface
                         break;
                     case 'sigla':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -140,13 +136,10 @@ class CityRepository implements CityRepositoryInterface
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -158,11 +151,9 @@ class CityRepository implements CityRepositoryInterface
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }
@@ -173,7 +164,6 @@ class CityRepository implements CityRepositoryInterface
                     case 'campos':
                         if (is_array($val) && count($val) > 0) {
                             //$campos = $this->montaCamposConsulta($registro, $val);
-
                         }
                         break;
                 }

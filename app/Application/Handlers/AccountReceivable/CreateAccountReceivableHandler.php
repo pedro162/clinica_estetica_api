@@ -7,8 +7,6 @@ use App\ContaReceber;
 use App\Domain\AccountReceivable\Entities\AccountReceivable;
 use App\Domain\AccountReceivable\Repositories\AccountReceivableRepositoryInterface;
 
-;
-
 class CreateAccountReceivableHandler
 {
     private AccountReceivableRepositoryInterface $repository;

@@ -40,8 +40,7 @@ class FinanceiroMovimentacoeHelper extends BaseHelper
 
         if (!$registro) {
             throw new FinanceiroMovimentacoeException(
-                'Não foi possível concluir a operação.'
-                    . ' Tente novamente ou entre em contato com o suporte.'
+                __('messages.operation_error')
             );
         }
 
@@ -60,7 +59,7 @@ class FinanceiroMovimentacoeHelper extends BaseHelper
 
         if (!$registro) {
             throw new FinanceiroMovimentacoeException(
-                'Registro não identificado'
+                __('messages.record_not_identified')
             );
         }
 
@@ -75,7 +74,7 @@ class FinanceiroMovimentacoeHelper extends BaseHelper
         $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
         if ($id <= 0) {
-            throw new FinanceiroMovimentacoeException('Parâmetro ínválido');
+            throw new FinanceiroMovimentacoeException(__('messages.invalid_parameter'));
         }
 
         $registro = FinanceiroMovimentacoe::where('active', '=', 'yes')
@@ -83,7 +82,7 @@ class FinanceiroMovimentacoeHelper extends BaseHelper
 
         if ($registro == null) {
             throw new FinanceiroMovimentacoeException(
-                'Registro não encontrado'
+                __('messages.record_not_found')
             );
         }
 
@@ -120,7 +119,6 @@ class FinanceiroMovimentacoeHelper extends BaseHelper
         $consulta = $data;
 
         if (! isset($consulta['ordem'])) {
-
             $consulta['ordem'] =  'id-desc';
         }
 
@@ -139,7 +137,6 @@ class FinanceiroMovimentacoeHelper extends BaseHelper
 
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
@@ -175,7 +172,6 @@ class FinanceiroMovimentacoeHelper extends BaseHelper
                         break;
                     case 'historico':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }

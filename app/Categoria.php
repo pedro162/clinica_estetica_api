@@ -10,6 +10,7 @@ class Categoria extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $fillable = [
       'user_id',
       'name',

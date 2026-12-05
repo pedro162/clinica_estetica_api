@@ -1,7 +1,5 @@
 <?php
 
-namespace App\Impressao\NFe;
-
 /**
  * Esta classe gera a representação em PDF de um evento de NFe
  * NOTA: Esse documento NÃO É NORMALIZADO, nem é requerido pela SEFAZ
@@ -14,6 +12,8 @@ namespace App\Impressao\NFe;
  * @link      http://github.com/nfephp-org/sped-da for the canonical source repository
  * @author    Roberto L. Machado <linux.rlm at gmail dot com>
  */
+
+namespace App\Impressao\NFe;
 
 use App\Impressao\Common\DaCommon;
 use App\Impressao\Legacy\Dom;

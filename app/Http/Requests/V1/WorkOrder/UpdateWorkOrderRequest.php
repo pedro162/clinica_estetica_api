@@ -80,7 +80,7 @@ class UpdateWorkOrderRequest extends FormRequest
 
             // relacionamentos
             'pessoa_id'      => 'sometimes|exists:App\\Pessoa,id',
-            'pessoa_rca_id'  => 'sometimes|exists:App\\Rca,id',
+            'pessoa_rca_id'  => 'sometimes|exists:App\\Rca,pessoa_id',
             'filial_id'      => 'sometimes|exists:App\\Filial,id',
             'pess_fat_id'    => 'sometimes|nullable|exists:App\\Pessoa,id',
             'pess_cancel_id' => 'sometimes|nullable|exists:App\\Pessoa,id',

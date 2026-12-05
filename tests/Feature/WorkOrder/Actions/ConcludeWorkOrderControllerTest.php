@@ -17,7 +17,7 @@ class ConcludeWorkOrderControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_conclude_work_order_returns_ok(): void
+    public function testConcludeWorkOrderReturnsOk(): void
     {
         $user = factory(User::class)->create();
         $person = factory(Pessoa::class)->create();
@@ -29,20 +29,31 @@ class ConcludeWorkOrderControllerTest extends TestCase
         // explicit payment method, plan and operator to satisfy helper dependencies
         $payment = factory(FormaPagamento::class)->create([
             'hasOperadorFinanceiro' => 'yes',
+            'tipo'                  => 'dinheiro',
         ]);
         $plan = factory(PlanoPagamento::class)->create();
         $operator = factory(OperadorFinanceiro::class)->create();
+        $payment->planoPagamento()->attach($plan->id, ['user_id' => $user->id, 'active' => 'yes']);
+        $payment->operadorFinanceiro()->attach($operator->id, ['user_id' => $user->id, 'active' => 'yes']);
 
         // create work order with final value defined
         $workOrder = factory(OrdemServico::class)->create([
-            'vr_final' => 100,
-            'user_id'  => $user->id,
+            'vr_final'    => 100,
+            'user_id'     => $user->id,
+            'status'      => 'aberto',
+            'is_faturado' => 'no',
         ]);
 
         // create at least one service item linked to the order so the helper can conclude correctly
         factory(ServicoItem::class)->create([
             'ordem_servico_id' => $workOrder->id,
             'active'           => 'yes',
+            'qtd'              => 1,
+            'vrItemBruto'      => 100,
+            'vrItem'           => 100,
+            'vrTotal'          => 100,
+            'vr_desconto'      => 0,
+            'vr_final'         => 100,
         ]);
 
         // create a charge with the same value as the work order and explicit payment, plan and operator

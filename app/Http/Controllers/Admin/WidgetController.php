@@ -48,10 +48,10 @@ class WidgetController extends Controller
             \DB::rollback();
 
             $msg = $e->getMessage();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 404);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -77,10 +77,10 @@ class WidgetController extends Controller
             \DB::rollback();
 
             $msg = $e->getMessage();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 404);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -108,10 +108,10 @@ class WidgetController extends Controller
             \DB::rollback();
 
             $msg = $e->getMessage();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 404);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -147,7 +147,7 @@ class WidgetController extends Controller
             \DB::rollback();
 
             $msg = $e->getMessage();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $msg]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_message', ['message' => $msg])]], 500);
         }
     }
 }

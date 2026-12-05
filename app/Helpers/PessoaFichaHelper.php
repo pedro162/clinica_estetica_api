@@ -24,22 +24,22 @@ class PessoaFichaHelper extends BaseHelper
         //------Salve the form header ----------------------------------------
         $pessoas = Pessoa::where('active', '=', 'yes')->where('id', '=', $dados['pessoa_id'])->first();
         if (!$pessoas) {
-            throw new PessoaFichaExcepton('Pessoa não identificada. Tente novamente ou entre em contato com o suporte.');
+            throw new PessoaFichaExcepton(__('messages.person_not_identified_support'));
         }
 
         $profissional = Profissional::where('id', '=', $dados['profissional_id'])->where('active', '=', 'yes')->first();
         if (!$profissional) {
-            throw new PessoaFichaExcepton('Profissional não identificado');
+            throw new PessoaFichaExcepton(__('messages.professional_not_identified'));
         }
 
         $filial = Filial::where('id', '=', $dados['filial_id'])->where('active', '=', 'yes')->first();
         if (!$filial) {
-            throw new PessoaFichaExcepton('Filial não identificada');
+            throw new PessoaFichaExcepton(__('messages.branch_not_identified'));
         }
 
         $formulario = Formulario::where('id', '=', $dados['formulario_id'])->where('active', '=', 'yes')->first();
         if (!$formulario) {
-            throw new PessoaFichaExcepton('Formuláiro não identificado');
+            throw new PessoaFichaExcepton(__('person_record.form_not_identified'));
         }
 
 
@@ -61,7 +61,7 @@ class PessoaFichaHelper extends BaseHelper
             $formPessoa = PessoaFormulario::where('active', '=', 'yes')->where('id', '=', $id)->first();
 
             if (!$formulario) {
-                throw new PessoaFichaExcepton('Ficha não identificada');
+                throw new PessoaFichaExcepton(__('person_record.not_identified'));
             }
 
             $dadosRequest['user_update_id']     = \Auth::User()->id;
@@ -118,22 +118,22 @@ class PessoaFichaHelper extends BaseHelper
     {
         $pessoas = Pessoa::where('active', '=', 'yes')->where('id', '=', $dados['pessoa_id'])->first();
         if (!$pessoas) {
-            throw new PessoaFichaExcepton('Pessoa não identificada. Tente novamente ou entre em contato com o suporte.');
+            throw new PessoaFichaExcepton(__('messages.person_not_identified_support'));
         }
 
         $profissional = Profissional::where('id', '=', $dados['profissional_id'])->where('active', '=', 'yes')->first();
         if (!$profissional) {
-            throw new PessoaFichaExcepton('Profissional não identificado');
+            throw new PessoaFichaExcepton(__('messages.professional_not_identified'));
         }
 
         $filial = Filial::where('id', '=', $dados['filial_id'])->where('active', '=', 'yes')->first();
         if (!$filial) {
-            throw new PessoaFichaExcepton('Filial não identificada');
+            throw new PessoaFichaExcepton(__('messages.branch_not_identified'));
         }
 
         $formulario = Formulario::where('id', '=', $dados['formulario_id'])->where('active', '=', 'yes')->first();
         if (!$formulario) {
-            throw new PessoaFichaExcepton('Formuláiro não identificado');
+            throw new PessoaFichaExcepton(__('person_record.form_not_identified'));
         }
 
         $dadosRequest = [];
@@ -166,7 +166,7 @@ class PessoaFichaHelper extends BaseHelper
     public function info($dados, $id)
     {
         if (!($id > 0)) {
-            throw new PessoaFichaExcepton('Parâmetro ínválido');
+            throw new PessoaFichaExcepton(__('messages.invalid_parameter'));
         }
 
         $registro = PessoaFormulario::where('active', '=', 'yes')
@@ -188,7 +188,7 @@ class PessoaFichaHelper extends BaseHelper
         }
 
         if ($registro == null) {
-            throw new PessoaFichaExcepton(' não encontrado');
+            throw new PessoaFichaExcepton(__('messages.record_not_found'));
         }
 
         return $registro;
@@ -237,10 +237,8 @@ class PessoaFichaHelper extends BaseHelper
         $campos =  null;
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
-
                         $val = trim($val, ',');
                         $val = explode(',', $val);
 
@@ -248,7 +246,6 @@ class PessoaFichaHelper extends BaseHelper
                         break;
                     case 'name_pessoa':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -260,7 +257,6 @@ class PessoaFichaHelper extends BaseHelper
                         }
                         break;
                     case 'pessoa_id':
-
                         $val = trim($val, ',');
                         $val = explode(',', $val);
 
@@ -269,7 +265,6 @@ class PessoaFichaHelper extends BaseHelper
 
                     case 'name_form':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -282,7 +277,6 @@ class PessoaFichaHelper extends BaseHelper
                         break;
                     case 'sigiloso':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -294,7 +288,6 @@ class PessoaFichaHelper extends BaseHelper
                         }
                         break;
                     case 'status':
-
                         $val = trim($val, ',');
                         $val = explode(',', $val);
 
@@ -303,13 +296,10 @@ class PessoaFichaHelper extends BaseHelper
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -321,11 +311,9 @@ class PessoaFichaHelper extends BaseHelper
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             } else {

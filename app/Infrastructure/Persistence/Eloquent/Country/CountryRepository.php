@@ -73,7 +73,6 @@ class CountryRepository implements CountryRepositoryInterface
 
         if (is_array($filter) && count($filter) > 0) {
             foreach ($filter as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                     case 'codigo_to_search':
@@ -106,7 +105,6 @@ class CountryRepository implements CountryRepositoryInterface
 
                         break;
                     case 'ordem':
-
                         $val = trim($val, ',');
                         $ordens = explode(',', $val);
 
@@ -124,7 +122,6 @@ class CountryRepository implements CountryRepositoryInterface
                     case 'campos':
                         if (is_array($val) && count($val) > 0) {
                             //$campos = $this->montaCamposConsulta($query, $val);
-
                         }
                         break;
                 }

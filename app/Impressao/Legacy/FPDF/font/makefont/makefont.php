@@ -11,10 +11,10 @@
 function readMap($enc)
 {
     //Read a map file
-    $file = dirname(__FILE__).'/'.strtolower($enc).'.map';
+    $file = dirname(__FILE__) . '/' . strtolower($enc) . '.map';
     $a = file($file);
     if (empty($a)) {
-        die('<b>Error:</b> encoding not found: '.$enc);
+        die('<b>Error:</b> encoding not found: ' . $enc);
     }
     $cc2gn = [];
     foreach ($a as $l) {
@@ -149,7 +149,7 @@ function readAFM($file, &$map)
         //Order widths according to map
         for ($i = 0; $i <= 255; $i++) {
             if (!isset($widths[$map[$i]])) {
-                echo '<b>Warning:</b> character '.$map[$i].' is missing<br>';
+                echo '<b>Warning:</b> character ' . $map[$i] . ' is missing<br>';
                 $widths[$i] = $widths['.notdef'];
             } else {
                 $widths[$i] = $widths[$map[$i]];
@@ -164,10 +164,10 @@ function makeFontDescriptor($fm, $symbolic)
 {
     //Ascent
     $asc = (isset($fm['Ascender']) ? $fm['Ascender'] : 1000);
-    $fd = "array('Ascent'=>".$asc;
+    $fd = "array('Ascent'=>" . $asc;
     //Descent
     $desc = (isset($fm['Descender']) ? $fm['Descender'] : -200);
-    $fd .= ",'Descent'=>".$desc;
+    $fd .= ",'Descent'=>" . $desc;
     //CapHeight
     if (isset($fm['CapHeight'])) {
         $ch = $fm['CapHeight'];
@@ -176,7 +176,7 @@ function makeFontDescriptor($fm, $symbolic)
     } else {
         $ch = $asc;
     }
-    $fd .= ",'CapHeight'=>".$ch;
+    $fd .= ",'CapHeight'=>" . $ch;
     //Flags
     $flags = 0;
     if (isset($fm['IsFixedPitch']) && $fm['IsFixedPitch']) {
@@ -191,17 +191,17 @@ function makeFontDescriptor($fm, $symbolic)
     if (isset($fm['ItalicAngle']) && $fm['ItalicAngle'] != 0) {
         $flags += 1 << 6;
     }
-    $fd .= ",'Flags'=>".$flags;
+    $fd .= ",'Flags'=>" . $flags;
     //FontBBox
     if (isset($fm['FontBBox'])) {
         $fbb = $fm['FontBBox'];
     } else {
         $fbb = [0,$desc - 100,1000,$asc + 100];
     }
-    $fd .= ",'FontBBox'=>'[".$fbb[0].' '.$fbb[1].' '.$fbb[2].' '.$fbb[3]."]'";
+    $fd .= ",'FontBBox'=>'[" . $fbb[0] . ' ' . $fbb[1] . ' ' . $fbb[2] . ' ' . $fbb[3] . "]'";
     //ItalicAngle
     $ia = (isset($fm['ItalicAngle']) ? $fm['ItalicAngle'] : 0);
-    $fd .= ",'ItalicAngle'=>".$ia;
+    $fd .= ",'ItalicAngle'=>" . $ia;
     //StemV
     if (isset($fm['StdVW'])) {
         $stemv = $fm['StdVW'];
@@ -210,10 +210,10 @@ function makeFontDescriptor($fm, $symbolic)
     } else {
         $stemv = 70;
     }
-    $fd .= ",'StemV'=>".$stemv;
+    $fd .= ",'StemV'=>" . $stemv;
     //MissingWidth
     if (isset($fm['MissingWidth'])) {
-        $fd .= ",'MissingWidth'=>".$fm['MissingWidth'];
+        $fd .= ",'MissingWidth'=>" . $fm['MissingWidth'];
     }
     $fd .= ')';
     return $fd;
@@ -230,11 +230,11 @@ function makeWidthArray($fm)
         } elseif (chr($i) == '\\') {
             $s .= "'\\\\'";
         } elseif ($i >= 32 && $i <= 126) {
-            $s .= "'".chr($i)."'";
+            $s .= "'" . chr($i) . "'";
         } else {
             $s .= "chr($i)";
         }
-        $s .= '=>'.$fm['Widths'][$i];
+        $s .= '=>' . $fm['Widths'][$i];
         if ($i < 255) {
             $s .= ',';
         }
@@ -255,10 +255,10 @@ function makeFontEncoding($map)
     for ($i = 32; $i <= 255; $i++) {
         if ($map[$i] != $ref[$i]) {
             if ($i != $last + 1) {
-                $s .= $i.' ';
+                $s .= $i . ' ';
             }
             $last = $i;
-            $s .= '/'.$map[$i].' ';
+            $s .= '/' . $map[$i] . ' ';
         }
     }
     return rtrim($s);
@@ -266,9 +266,9 @@ function makeFontEncoding($map)
 
 function saveToFile($file, $s, $mode)
 {
-    $f = fopen($file, 'w'.$mode);
+    $f = fopen($file, 'w' . $mode);
     if (!$f) {
-        die('Can\'t write to file '.$file);
+        die('Can\'t write to file ' . $file);
     }
     fwrite($f, $s, strlen($s));
     fclose($f);
@@ -291,7 +291,7 @@ function checkTTF($file)
     //Check if font license allows embedding
     $f = fopen($file, 'rb');
     if (!$f) {
-        die('<b>Error:</b> Can\'t open '.$file);
+        die('<b>Error:</b> Can\'t open ' . $file);
     }
     //Extract number of tables
     fseek($f, 4, SEEK_CUR);
@@ -345,7 +345,7 @@ function makeFont($fontfile, $afmfile, $enc = 'cp1252', $patch = [], $type = 'Tr
         $map = [];
     }
     if (!file_exists($afmfile)) {
-        die('<b>Error:</b> AFM file not found: '.$afmfile);
+        die('<b>Error:</b> AFM file not found: ' . $afmfile);
     }
     $fm = readAFM($afmfile, $map);
     if ($enc) {
@@ -362,42 +362,42 @@ function makeFont($fontfile, $afmfile, $enc = 'cp1252', $patch = [], $type = 'Tr
         } elseif ($ext == 'pfb') {
             $type = 'Type1';
         } else {
-            die('<b>Error:</b> unrecognized font file extension: '.$ext);
+            die('<b>Error:</b> unrecognized font file extension: ' . $ext);
         }
     } else {
         if ($type != 'TrueType' && $type != 'Type1') {
-            die('<b>Error:</b> incorrect font type: '.$type);
+            die('<b>Error:</b> incorrect font type: ' . $type);
         }
     }
     //Start generation
-    $s = '<?php'."\n";
-    $s .= '$type=\''.$type."';\n";
-    $s .= '$name=\''.$fm['FontName']."';\n";
-    $s .= '$desc='.$fd.";\n";
+    $s = '<?php' . "\n";
+    $s .= '$type=\'' . $type . "';\n";
+    $s .= '$name=\'' . $fm['FontName'] . "';\n";
+    $s .= '$desc=' . $fd . ";\n";
     if (!isset($fm['UnderlinePosition'])) {
         $fm['UnderlinePosition'] = -100;
     }
     if (!isset($fm['UnderlineThickness'])) {
         $fm['UnderlineThickness'] = 50;
     }
-    $s .= '$up='.$fm['UnderlinePosition'].";\n";
-    $s .= '$ut='.$fm['UnderlineThickness'].";\n";
+    $s .= '$up=' . $fm['UnderlinePosition'] . ";\n";
+    $s .= '$ut=' . $fm['UnderlineThickness'] . ";\n";
     $w = makeWidthArray($fm);
-    $s .= '$cw='.$w.";\n";
-    $s .= '$enc=\''.$enc."';\n";
-    $s .= '$diff=\''.$diff."';\n";
+    $s .= '$cw=' . $w . ";\n";
+    $s .= '$enc=\'' . $enc . "';\n";
+    $s .= '$diff=\'' . $diff . "';\n";
     $basename = substr(basename($afmfile), 0, -4);
     if ($fontfile) {
         //Embedded font
         if (!file_exists($fontfile)) {
-            die('<b>Error:</b> font file not found: '.$fontfile);
+            die('<b>Error:</b> font file not found: ' . $fontfile);
         }
         if ($type == 'TrueType') {
             checkTTF($fontfile);
         }
         $f = fopen($fontfile, 'rb');
         if (!$f) {
-            die('<b>Error:</b> Can\'t open '.$fontfile);
+            die('<b>Error:</b> Can\'t open ' . $fontfile);
         }
         $file = fread($f, filesize($fontfile));
         fclose($f);
@@ -415,7 +415,7 @@ function makeFont($fontfile, $afmfile, $enc = 'cp1252', $patch = [], $type = 'Tr
             $size1 = $pos + 6;
             if ($header && ord($file[$size1]) == 128) {
                 //Strip second binary header
-                $file = substr($file, 0, $size1).substr($file, $size1 + 6);
+                $file = substr($file, 0, $size1) . substr($file, $size1 + 6);
             }
             $pos = strpos($file, '00000000');
             if (!$pos) {
@@ -425,25 +425,25 @@ function makeFont($fontfile, $afmfile, $enc = 'cp1252', $patch = [], $type = 'Tr
             $file = substr($file, 0, $size1 + $size2);
         }
         if (function_exists('gzcompress')) {
-            $cmp = $basename.'.z';
+            $cmp = $basename . '.z';
             saveToFile($cmp, gzcompress($file), 'b');
-            $s .= '$file=\''.$cmp."';\n";
-            echo 'Font file compressed ('.$cmp.')<br>';
+            $s .= '$file=\'' . $cmp . "';\n";
+            echo 'Font file compressed (' . $cmp . ')<br>';
         } else {
-            $s .= '$file=\''.basename($fontfile)."';\n";
+            $s .= '$file=\'' . basename($fontfile) . "';\n";
             echo '<b>Notice:</b> font file could not be compressed (zlib extension not available)<br>';
         }
         if ($type == 'Type1') {
-            $s .= '$size1='.$size1.";\n";
-            $s .= '$size2='.$size2.";\n";
+            $s .= '$size1=' . $size1 . ";\n";
+            $s .= '$size2=' . $size2 . ";\n";
         } else {
-            $s .= '$originalsize='.filesize($fontfile).";\n";
+            $s .= '$originalsize=' . filesize($fontfile) . ";\n";
         }
     } else {
         //Not embedded font
-        $s .= '$file='."'';\n";
+        $s .= '$file=' . "'';\n";
     }
     $s .= "?>\n";
-    saveToFile($basename.'.php', $s, 't');
-    echo 'Font definition file generated ('.$basename.'.php'.')<br>';
+    saveToFile($basename . '.php', $s, 't');
+    echo 'Font definition file generated (' . $basename . '.php' . ')<br>';
 }

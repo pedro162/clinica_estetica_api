@@ -7,8 +7,6 @@ use App\Domain\FinancialOperator\Entities\FinancialOperator;
 use App\Domain\FinancialOperator\Repositories\FinancialOperatorRepositoryInterface;
 use App\OperadorFinanceiro;
 
-;
-
 class CreateFinancialOperatorHandler
 {
     private FinancialOperatorRepositoryInterface $repository;

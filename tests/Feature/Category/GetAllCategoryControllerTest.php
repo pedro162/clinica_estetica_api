@@ -10,7 +10,7 @@ class GetAllCategoryControllerTest extends TestCase
 {
     //use RefreshDatabase;
 
-    public function test_get_all_categories_returns_ok(): void
+    public function testGetAllCategoriesReturnsOk(): void
     {
         $user = factory(User::class)->create();
 

@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreatePaisTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -25,9 +25,9 @@ class CreatePaisTable extends Migration
             $table->bigInteger('estado_id')->unsigned();
             $table->foreign('estado_id')->references('id')->on('estados')->onUpdate('cascade')->onDelete('cascade');
             */
-            
-            $table->bigInteger('user_update_id')->unsigned()->nullable()->default(null);  
-            $table->enum('active',['yes', 'no'])->default('no');
+
+            $table->bigInteger('user_update_id')->unsigned()->nullable()->default(null);
+            $table->enum('active', ['yes', 'no'])->default('no');
             $table->softDeletes();
             $table->timestamps();
         });
@@ -42,4 +42,4 @@ class CreatePaisTable extends Migration
     {
         Schema::dropIfExists('pais');
     }
-}
+};

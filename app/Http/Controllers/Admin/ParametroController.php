@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Exceptions\ParametroException;
 use App\Helpers\ParametroHelper;
 use App\Http\Controllers\Controller;
+use App\Parametro;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class ParametroController extends Controller
 {
@@ -40,28 +42,49 @@ class ParametroController extends Controller
     public function store(Request $request)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
 
-            $dados = $request->all();
-            $objParameter = new ParametroHelper();
-            $registro = $objParameter->save($dados)->build();
+            $registro = Parametro::create([
+                'name' => $request->input('name'),
+                'type' => $request->input('type'),
+                'active' => 'yes',
+                'user_id' => \Auth::User()->id,
+                'tenant_id' => \Auth::User()->tenant_id,
+            ]);
+
             \DB::commit();
 
             if ($registro) {
                 return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
             } else {
-                throw new ParametroException('Erro ao cadastrar');
+                throw new ParametroException(__('messages.create_error'));
             }
         } catch (ParametroException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 400);
+            return response()->json(['errors' => ['error' => $e->getMessage()]], 400);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_message', ['message' => $e->getMessage()])]], 500);
         }
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function info(Request $request, $id)
+    {
+        $registro = Parametro::where('active', '=', 'yes')->where('id', '=', $id)->first();
+
+        if (! $registro) {
+            return response()->json(['mensagem' => __('messages.record_not_found'), 'class' => 'warning'], 404);
+        }
+
+        return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
     }
 
     /**
@@ -78,23 +101,29 @@ class ParametroController extends Controller
 
             \DB::beginTransaction();
 
-            $dados = $request->all();
+            $registro = Parametro::where('active', '=', 'yes')->where('id', '=', $id)->first();
 
-            $objParameter = new ParametroHelper();
-            $registro = $objParameter->update($dados)->build();
+            if (! $registro) {
+                throw new ParametroException(__('messages.record_not_found'));
+            }
+
+            $registro->update([
+                'name' => $request->input('name'),
+                'type' => $request->input('type'),
+                'user_update_id' => \Auth::User()->id,
+            ]);
 
             \DB::commit();
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
         } catch (ParametroException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
         }
     }
 
@@ -107,32 +136,31 @@ class ParametroController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
-            $dadosRequest = [];
+            $registro = Parametro::where('active', '=', 'yes')->where('id', '=', $id)->first();
 
-            $dadosRequest['user_update_id']     = \Auth::User()->id; //trocar pelo id do usuario logado
-            $dadosRequest['active']             = 'no';
-            $bairro = Caixa::where('active', '=', 'yes')->where('id', '=', $id)->first();
-            if ($bairro->vrSaldo == 0) {
-                throw new ParametroException('Este caixa ainda possui saldo.');
+            if (! $registro) {
+                throw new ParametroException(__('messages.record_not_found'));
             }
-            $bairro->update($dadosRequest);
-            $bairro->delete();
+
+            $registro->update([
+                'user_update_id' => \Auth::User()->id,
+                'active' => 'no',
+            ]);
+            $registro->delete();
 
             \DB::commit();
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
         } catch (ParametroException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
         }
     }
 
@@ -141,15 +169,16 @@ class ParametroController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|max:255|min:2',
             'type' => 'required',
-            'vrMin' => 'required|min:0',
-            'vrMax' => 'required|min:0',
+            'vrMin' => 'required|numeric|min:0',
+            'vrMax' => 'required|numeric|min:0|gte:vrMin',
         ], [
-            'name.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'name.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'name.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
-            'type.required' => 'O campo "TIPO" é obrigatório.',
-            'vrMin.min' => 'O "VALOR MÍNIMO" deve conter pelo meno :min caracteres.',
-            'vrMax.min' => 'O "VALOR MÁXIMO" deve conter pelo meno :min caracteres.',
+            'name.required' => __('messages.description_required'),
+            'name.max' => __('messages.description_max'),
+            'name.min' => __('messages.description_min'),
+            'type.required' => __('messages.type_required'),
+            'vrMin.min' => __('parameter.min_negative'),
+            'vrMax.min' => __('parameter.max_negative'),
+            'vrMax.gte' => __('parameter.max_less_than_min'),
         ]);
 
         if ($validator->fails()) {

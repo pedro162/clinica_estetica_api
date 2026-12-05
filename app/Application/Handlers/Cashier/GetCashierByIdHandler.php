@@ -5,9 +5,6 @@ namespace App\Application\Handlers\Cashier;
 use App\Application\Commands\Cashier\CreateCashierCommand;
 use App\Caixa;
 use App\Domain\Cashier\Repositories\CashierRepositoryInterface;
-
-;
-
 use App\Domain\Cashier\ValueObjects\CashierId;
 
 class GetCashierByIdHandler

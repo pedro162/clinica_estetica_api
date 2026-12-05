@@ -1,6 +1,7 @@
 <?php
 
-use App\OperadorFinanceiro;
+namespace Database\Seeds;
+
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -19,7 +20,7 @@ class DatabaseSeeder extends Seeder
         $this->call(FiliaisSeeds::class);
         $this->call(FormaPagamentosSeeds::class);
         $this->call(GruposSeeds::class);
-        $this->call(OperadorFinanceiro::class);
+        $this->call(OperadorFinanceirosSeeds::class);
         $this->call(PaisSeeds::class);
         $this->call(EstadoSeeds::class);
     }

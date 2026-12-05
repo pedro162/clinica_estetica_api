@@ -40,15 +40,15 @@ class ContratoRequest extends FormRequest
     public function messages()
     {
         return [
-            'filial_id.required'            => 'Filial inválida',
-            'filial_id.numeric'             => 'Código de filial inválido',
-            'filial_id.min'                 => 'Código de filial deve ser maior que zero',
-            'vrAdesao.numeric'              => 'O valor da adesão é inválido',
-            'vrAdesao.min'                  => 'O valor da adesão não pode ser negativo',
-            'vrContrato.required'           => 'Informe o valor do contrato',
-            'vrContrato.numeric'            => 'Valoro do contrato deve ser numérico',
-            'vrContrato.min'                => 'Valoro do contrato deve ser maior que zero',
-            'isLiberaCatraca.required'      => 'Informq se deve ter catraca liberada ou não',
+            'filial_id.required'            => __('contract.invalid_branch'),
+            'filial_id.numeric'             => __('contract.invalid_branch_code'),
+            'filial_id.min'                 => __('contract.branch_greater_than_zero'),
+            'vrAdesao.numeric'              => __('contract.invalid_membership_fee'),
+            'vrAdesao.min'                  => __('contract.negative_membership_fee'),
+            'vrContrato.required'           => __('contract.value_required'),
+            'vrContrato.numeric'            => __('contract.value_numeric'),
+            'vrContrato.min'                => __('contract.value_greater_than_zero'),
+            'isLiberaCatraca.required'      => __('contract.turnstile_required'),
             //'isLiberaCatraca.boolean'       =>'Valor inválido para liberação da catraca',
 
         ];

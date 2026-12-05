@@ -7,8 +7,6 @@ use App\Domain\Person\Entities\Person;
 use App\Domain\Person\Repositories\PersonRepositoryInterface;
 use App\Pessoa;
 
-;
-
 class CreatePersonHandler
 {
     private PersonRepositoryInterface $repository;

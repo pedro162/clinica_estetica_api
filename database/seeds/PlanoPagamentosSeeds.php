@@ -1,8 +1,10 @@
 <?php
 
+namespace Database\Seeds;
+
 use Illuminate\Database\Seeder;
-use \App\PlanoPagamento;
-use \App\User;
+use App\PlanoPagamento;
+use App\User;
 
 class PlanoPagamentosSeeds extends Seeder
 {
@@ -14,17 +16,17 @@ class PlanoPagamentosSeeds extends Seeder
     public function run()
     {
         PlanoPagamento::create([
-        	'name' 						=> 'à vista',
-			'descricao' 				=> 'venda a vista',
-			'diasmedios' 				=> '0',
-			'qtdParcelas' 				=> 1,
-			'desdobrarDuplicataManual' 	=> 'no',
-			'gerarDuplicataManual' 		=> 'yes',
-			'isAtiva' 					=> 'yes',
-			'isAberto' 					=> 'yes',
-			'user_id' 					=> User::first()->id,
-			//'user_update_id' 			=> 'à vista',
-			'active' 					=> 'yes'
+            'name'                      => 'à vista',
+            'descricao'                 => 'venda a vista',
+            'diasmedios'                => '0',
+            'qtdParcelas'               => 1,
+            'desdobrarDuplicataManual'  => 'no',
+            'gerarDuplicataManual'      => 'yes',
+            'isAtiva'                   => 'yes',
+            'isAberto'                  => 'yes',
+            'user_id'                   => User::first()->id,
+            //'user_update_id'          => 'à vista',
+            'active'                    => 'yes'
         ]);
     }
 }

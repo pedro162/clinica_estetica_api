@@ -90,7 +90,7 @@ class AccountReceivableApplicationService implements AccountReceivableApplicatio
     {
         return [
             'pessoa_id' => $data['pessoa_id'] ?? null,
-            'descricao' => $data['descricao'] ?? 'Recita financeira',
+            'descricao' => $data['descricao'] ?? __('account_receivable.default_description'),
             'documento' => $data['documento'] ?? null,
             'dtVencimentoOriginal' => $data['dtVencimentoOriginal'],
             'dtVencimento' => $data['dtVencimento'] ?? null,

@@ -9,7 +9,8 @@ final class RabbitMQPublisher
 {
     public function __construct(
         private readonly RabbitMQConnectionFactory $factory
-    ) {}
+    ) {
+    }
 
     public function publish(
         string $exchange,
@@ -56,7 +57,7 @@ final class RabbitMQPublisher
 
             if ($returned) {
                 throw new RuntimeException(
-                    'RabbitMQ returned an unroutable message.'
+                    __('messages.rabbitmq_unroutable')
                 );
             }
         } finally {

@@ -32,7 +32,7 @@ class FilialController extends Controller
             $objFilialHelper    = new FilialHelper();
             $registro           = $objFilialHelper->json($consulta);
             if (!$registro) {
-                throw new FilialException('Registro não identifiado');
+                throw new FilialException(__('messages.record_not_identified'));
             }
 
             \DB::commit();
@@ -68,8 +68,6 @@ class FilialController extends Controller
     {
 
         try {
-
-
             $validator = $this->validaRequest($request);
 
             $registro = null;
@@ -81,7 +79,7 @@ class FilialController extends Controller
             $registro       = $objFilialHelper->store($dados);
 
             if (!$registro) {
-                throw new FilialException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o supote.');
+                throw new FilialException(__('messages.operation_error'));
             }
 
 
@@ -89,7 +87,6 @@ class FilialController extends Controller
 
             return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
         } catch (FilialException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -98,7 +95,7 @@ class FilialController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor: ' . $th->getMessage(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_message', ['message' => $th->getMessage()]), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -118,7 +115,6 @@ class FilialController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             \DB::beginTransaction();
@@ -127,7 +123,7 @@ class FilialController extends Controller
             $registro       = $objFilialHelper->info($dados, $id);
 
             if ($registro == null) {
-                throw new FilialException('Registro não encontrado');
+                throw new FilialException(__('messages.record_not_found'));
             }
             //dd($registro);
 
@@ -144,7 +140,7 @@ class FilialController extends Controller
         } catch (\Exception $e) {
             \DB::rollback();
 
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -162,7 +158,7 @@ class FilialController extends Controller
             $dadosRequest = $request->all();
 
             if ($id <= 0) {
-                throw new FilialException('Parâmetro ínválido');
+                throw new FilialException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -171,25 +167,23 @@ class FilialController extends Controller
                 ->where('id', '=', $id)->first();
 
             if (!$registro) {
-                throw new FilialException('Registro não encontrado');
+                throw new FilialException(__('messages.record_not_found'));
             }
 
             \DB::commit();
 
             return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
         } catch (FilialException $e) {
-
             \DB::rollback();
 
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -203,7 +197,6 @@ class FilialController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -222,19 +215,18 @@ class FilialController extends Controller
             $pessoaFilial   = Filial::where('pessoa_id', '=', $dados['pessoa_id'])->where('active', '=', 'yes')->first();
 
             if (!$registro) {
-                $erros[] = 'Registro não identificado';
+                $erros[] = __('messages.record_not_identified');
             }
 
             if (!$pessoa) {
-                $erros[] = 'Pessoa não identificada';
+                $erros[] = __('messages.person_not_identified');
             }
 
             if ($registro && $pessoaFilial && $registro->id != $pessoaFilial->id) {
-                $erros[] = 'Já existe uma pessoa para esta filial';
+                $erros[] = __('branch.branch_already_has_person');
             }
 
             if ($erros) {
-
                 throw new FilialException(implode('<br/><br/>', $erros));
             }
 
@@ -248,7 +240,7 @@ class FilialController extends Controller
             $registro->update($dadosFilial);
 
             if (!$registro) {
-                throw new FilialException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o supote.');
+                throw new FilialException(__('messages.operation_error'));
             }
 
             \DB::commit();
@@ -259,7 +251,6 @@ class FilialController extends Controller
             return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 500);
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -278,13 +269,11 @@ class FilialController extends Controller
     public function destroy($id)
     {
         try {
-
             if ($id <= 0) {
-
                 // \Session::flash('mensagem', ['msg'=>'Parâmetro ínválido', 'class'=>'alert alert-danger']);
 
                 //return redirect()->route('filial.index');
-                return response()->json(['mensagem' => 'Erro ao deletar registro', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.delete_error'), 'class' => 'warning'], 400);
             }
 
             \DB::beginTransaction();
@@ -292,21 +281,20 @@ class FilialController extends Controller
             $pessoa = Filial::where('active', '=', 'yes')
                 ->where('id', '=', $id)->first();
             if (!$pessoa) {
-                throw new FilialException('Registro não encontrado');
+                throw new FilialException(__('messages.record_not_found'));
             }
 
             $pessoa->update(['active' => 'no']);
             $pessoa->delete();
 
             \DB::commit();
-            return response()->json(['mensagem' => 'Registro atulizado com sucesso', 'class' => 'success']);
+            return response()->json(['mensagem' => __('messages.record_updated'), 'class' => 'success']);
         } catch (FilialException $e) {
             \DB::rollback();
 
             return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 500);
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -322,7 +310,6 @@ class FilialController extends Controller
 
         $isReload = isset($dados['isReload']) && $dados['isReload'] == true ? $dados['isReload'] : false;
         if ($isReload) {
-
             return view('admin.filial.head_refresh', compact('isReload'));
         } else {
             return view('admin.filial.head', compact('isReload'));
@@ -335,19 +322,18 @@ class FilialController extends Controller
         $result = Utilitarios::validaCpf($cpf);
 
         if ($result == true) {
-            return response()->json(['mensagem' => 'Cpf ok', 'class' => 'success'], 200);
+            return response()->json(['mensagem' => __('messages.valid_cpf'), 'class' => 'success'], 200);
         }
 
-        return response()->json(['mensagem' => 'Cpf inválido', 'class' => 'warning'], 400);
+        return response()->json(['mensagem' => __('messages.invalid_cpf'), 'class' => 'warning'], 400);
     }
 
 
     public function adicionarPlano($id)
     {
         try {
-
             if ((!isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['params' => 'Parametro inválido']], 400);
+                return response()->json(['errors' => ['params' => __('messages.invalid_parameter')]], 400);
             }
 
             $registro           = null;
@@ -365,11 +351,11 @@ class FilialController extends Controller
             });
 
             if (($registro == null) || ($formaPagamento == null) || ($plano == null)) {
-                return response()->json(['errors' => ['erro' => 'Erro ao carregar o registro'], 'class' => 'warning'], 400);
+                return response()->json(['errors' => ['erro' => __('messages.load_error')], 'class' => 'warning'], 400);
             }
             return view('admin.plano.painelVenda', compact('registro', 'formaPagamento', 'planoPagamento', 'operadorFinanceiro', 'plano'));
         } catch (\Exception $e) {
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor ' . $e->getMessage() . ' > ' . $e->getFile() . ' > ' . $e->getLine(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_trace', ['message' => $e->getMessage(), 'file' => $e->getFile(), 'line' => $e->getLine()]), 'class' => 'warning'], 500);
         }
     }
 
@@ -379,8 +365,8 @@ class FilialController extends Controller
         $validator = Validator::make($request->all(), [
             'pessoa_id' => 'required|min:1',
         ], [
-            'pessoa_id.required' => 'O campo "Pessoa" é obrigatório.',
-            'pessoa_id.min' => 'O "Pessoa" deve ser maior ou igua a :min caracteres.',
+            'pessoa_id.required' => __('messages.person_required'),
+            'pessoa_id.min' => __('branch.person_min'),
         ]);
 
         if ($validator->fails()) {

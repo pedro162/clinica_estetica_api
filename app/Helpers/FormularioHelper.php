@@ -23,17 +23,14 @@ class FormularioHelper extends BaseHelper
 
         $ordem = $data['ordem'] ?? 'id-desc';
         if (!(isset($data['ordem']) && strlen($data['ordem']) > 0)) {
-
             $ordem = $data['ordem'] = 'id-desc';
         }
 
         if (is_array($data) && count($data) > 0) {
             foreach ($data as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -48,7 +45,6 @@ class FormularioHelper extends BaseHelper
                         break;
                     case 'name':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -56,19 +52,16 @@ class FormularioHelper extends BaseHelper
                                 $val = substr($val, 0, -1);
                             }
 
-                            $registro->where('form.name', 'like', '%'.$val.'%');
+                            $registro->where('form.name', 'like', '%' . $val . '%');
                         }
                         break;
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -80,16 +73,12 @@ class FormularioHelper extends BaseHelper
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }
-
-
                         }
 
                         break;
@@ -97,19 +86,15 @@ class FormularioHelper extends BaseHelper
                     case 'campos':
                         if (is_array($val) && count($val) > 0) {
                             $campos = $this->montaCamposConsulta($registro, $val);
-
                         }
                         break;
-
                 }
             }
         }
         if ($campos) {
             $registro->select($campos);
-
         } else {
             $registro->select('form.*');
-
         }
 
 
@@ -147,15 +132,15 @@ class FormularioHelper extends BaseHelper
         $dataGrupos = $dados['grupos'] ?? [];
 
         if (! (is_array($dataGrupos) && count($dataGrupos) > 0)) {
-            throw new FormularioException('País não identificado. Tente novamente ou entre em contato com o suporte.');
+            throw new FormularioException(__('messages.country_not_identified'));
         }
         foreach ($dataGrupos as $key => $val) {
             if (! (isset($val['name']) && strlen(trim($val['name'])) > 0)) {
-                throw new FormularioException('Aguns itens dos grupos não possuem "Nome" definido');
+                throw new FormularioException(__('form.items_without_name'));
             }
 
             if (! (isset($val['nr_ordem']) && $val['nr_ordem'] >= 0)) {
-                throw new FormularioException('Aguns itens deos grupos não possuem "Ordem" definida.');
+                throw new FormularioException(__('form.items_without_order'));
             }
         }
 
@@ -168,7 +153,6 @@ class FormularioHelper extends BaseHelper
         $form = Formulario::create($dadosRequest);
 
         foreach ($dataGrupos as $key => $val) {
-
             $dadosRequest = [];
             $dadosRequest['name']               = $val['name'];
             $dadosRequest['nr_ordem']           = $val['nr_ordem'];
@@ -179,14 +163,13 @@ class FormularioHelper extends BaseHelper
 
             $formGroup                          = FormularioGrupo::create($dadosRequest);
             if (! $formGroup) {
-                throw new FormularioException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte.');
+                throw new FormularioException(__('messages.operation_error'));
             }
-
         }
 
 
         if (! $form) {
-            throw new FormularioException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte.');
+            throw new FormularioException(__('messages.operation_error'));
         }
 
 

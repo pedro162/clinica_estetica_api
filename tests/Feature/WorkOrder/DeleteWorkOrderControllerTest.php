@@ -10,7 +10,7 @@ class DeleteWorkOrderControllerTest extends TestCase
 {
     //use RefreshDatabase;
 
-    public function test_delete_work_order_returns_no_content(): void
+    public function testDeleteWorkOrderReturnsNoContent(): void
     {
         $user = factory(User::class)->create();
         $workOrder = factory(OrdemServico::class)->create();

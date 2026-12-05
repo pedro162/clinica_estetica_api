@@ -18,7 +18,7 @@ class CreditCardBrandTest extends TestCase
      * @dataProvider entityDataProvider
      * @return void
      */
-    public function test_create_a_new_credit_card_brand_entity($data): void
+    public function testCreateANewCreditCardBrandEntity($data): void
     {
         $entity = EntitiesCreditCardBrand::buildEntity($data);
         $this->assertInstanceOf(EntitiesCreditCardBrand::class, $entity);

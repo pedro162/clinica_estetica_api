@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class UpdateCancelingMotiveControllerTest extends TestCase
 {
-    public function test_can_update_canceling_motive(): void
+    public function testCanUpdateCancelingMotive(): void
     {
         $user = factory(User::class)->create();
         $cancelingMotive = factory(CancelingMotive::class)->create();

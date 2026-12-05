@@ -10,6 +10,7 @@ class ContaReceberItem extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $primaryKey = 'id';
 
     protected $table = 'conta_receber_items';

@@ -61,7 +61,4 @@ class FormFiltroRelatorio extends Component
     {
         return $this->idAreaFiltrados;
     }
-
-
-
 }

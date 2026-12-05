@@ -1,7 +1,5 @@
 <?php
 
-namespace App\Impressao\MDFe;
-
 /**
  * Classe para geração do envento do MDFe em PDF
  * NOTA: Este documento não está NORMALIZADO, nem é requerido pela SEFAZ
@@ -14,6 +12,8 @@ namespace App\Impressao\MDFe;
  * @link      http://github.com/nfephp-org/sped-da for the canonical source repository
  * @author    Cleiton Perin <cperin20 at gmail dot com>
  */
+
+namespace App\Impressao\MDFe;
 
 use App\Impressao\Common\DaCommon;
 use App\Impressao\Legacy\Pdf;

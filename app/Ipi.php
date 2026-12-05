@@ -10,6 +10,7 @@ class Ipi extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $fillable = [
 
         'dsIpi',

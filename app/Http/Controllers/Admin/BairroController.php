@@ -38,11 +38,9 @@ class BairroController extends Controller
 
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -56,7 +54,6 @@ class BairroController extends Controller
                             break;
                         case 'name':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -69,7 +66,6 @@ class BairroController extends Controller
                             break;
                         case 'cidade_id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -83,13 +79,10 @@ class BairroController extends Controller
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -101,11 +94,9 @@ class BairroController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
@@ -116,7 +107,6 @@ class BairroController extends Controller
                         case 'campos':
                             if (is_array($val) && count($val) > 0) {
                                 //$campos = $this->montaCamposConsulta($registro, $val);
-
                             }
                             break;
                     }
@@ -143,7 +133,6 @@ class BairroController extends Controller
             return view('layouts._admin._error', compact('msg'));
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -177,7 +166,6 @@ class BairroController extends Controller
     public function store(Request $request)
     {
         try {
-
             $this->validaRequest($request);
 
             DB::beginTransaction();
@@ -186,7 +174,7 @@ class BairroController extends Controller
 
             $cidade = Cidade::where('active', '=', 'yes')->where('id', '=', $dados['cidade_id'])->first();
             if (! $cidade) {
-                throw new BairroException('Cidade não identificada. Tente novamente ou entre em contato com o suporte.');
+                throw new BairroException(__('neighborhood.city_not_identified'));
             }
 
             $dadosRequest = [];
@@ -205,14 +193,14 @@ class BairroController extends Controller
             if ($registro) {
                 return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
             } else {
-                throw new BairroException('Erro ao cadastrar');
+                throw new BairroException(__('messages.create_error'));
             }
         } catch (BairroException $e) {
             DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 400);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 400);
         } catch (\Exception $e) {
             DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -231,14 +219,13 @@ class BairroController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ($id <= 0) {
-                throw new BairroException('Parâmetro ínválido');
+                throw new BairroException(__('messages.invalid_parameter'));
             }
 
             DB::beginTransaction();
@@ -247,7 +234,7 @@ class BairroController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new BairroException('Registro não encontrado');
+                throw new BairroException(__('messages.record_not_found'));
             }
 
             DB::commit();
@@ -260,14 +247,11 @@ class BairroController extends Controller
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
-
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -280,7 +264,6 @@ class BairroController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -290,7 +273,7 @@ class BairroController extends Controller
             }
 
             if ($id <= 0) {
-                throw new BairroException('Parâmetro ínválido');
+                throw new BairroException(__('messages.invalid_parameter'));
             }
 
             DB::beginTransaction();
@@ -299,14 +282,13 @@ class BairroController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new BairroException('Registro não encontrado');
+                throw new BairroException(__('messages.record_not_found'));
             }
 
             DB::commit();
 
             return view('admin.bairro.edit', compact('registro', 'idAssistente', 'callBack'));
         } catch (BairroException $e) {
-
             DB::rollback();
 
             $msg = $e->getMessage();
@@ -314,7 +296,6 @@ class BairroController extends Controller
 
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -322,7 +303,6 @@ class BairroController extends Controller
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -336,8 +316,6 @@ class BairroController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
-
             $this->validaRequest($request);
 
             DB::beginTransaction();
@@ -347,7 +325,7 @@ class BairroController extends Controller
             $cidade = Cidade::where('active', '=', 'yes')->where('id', '=', $dados['cidade_id'])->first();
 
             if (! $cidade) {
-                throw new BairroException('Cidade não identificada. Tente novamente ou entre em contato com o suporte.');
+                throw new BairroException(__('neighborhood.city_not_identified'));
             }
             $dadosRequest = [];
 
@@ -365,7 +343,6 @@ class BairroController extends Controller
 
             return response()->json(['mensagem' => $bairro, 'class' => 'sucess'], 200);
         } catch (BairroException $th) {
-
             DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -374,7 +351,7 @@ class BairroController extends Controller
         } catch (\Exception $th) {
             DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -388,7 +365,6 @@ class BairroController extends Controller
     public function destroy($id)
     {
         try {
-
             DB::beginTransaction();
 
             $dadosRequest = [];
@@ -403,7 +379,6 @@ class BairroController extends Controller
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
         } catch (BairroException $th) {
-
             DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -412,7 +387,7 @@ class BairroController extends Controller
         } catch (\Exception $th) {
             DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -423,7 +398,6 @@ class BairroController extends Controller
 
         $isReload = isset($dados['isReload']) && $dados['isReload'] == true ? $dados['isReload'] : false;
         if ($isReload) {
-
             return view('admin.bairro.head_refresh', compact('isReload'));
         } else {
             return view('admin.bairro.head', compact('isReload'));
@@ -438,15 +412,15 @@ class BairroController extends Controller
             'cidade_id' => 'required|min:1',
             'codIbge' => 'required'
         ], [
-            'name.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'name.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'name.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
-            'cep.required' => 'O campo "CEP" é obrigatório.',
-            'cep.max' => 'O "CEP" suporta até :max caracteres.',
-            'cep.min' => 'O "CEP" deve conter pelo menos :min caracteres.',
-            'cidade_id.required' => 'O campo "CÓDIGO DA CIDADE" é obrigatório.',
-            'cidade_id.min' => 'O campo "CÓDIGO DA CIDADE" deve ser um número positivo.',
-            'codIbge.required' => 'O campo "CÓDIGO IBGE" é obrigatório.',
+            'name.required' => __('messages.description_required'),
+            'name.max' => __('messages.description_max'),
+            'name.min' => __('messages.description_min'),
+            'cep.required' => __('neighborhood.zip_required'),
+            'cep.max' => __('neighborhood.zip_max'),
+            'cep.min' => __('neighborhood.zip_min'),
+            'cidade_id.required' => __('neighborhood.city_code_required'),
+            'cidade_id.min' => __('neighborhood.city_code_positive'),
+            'codIbge.required' => __('neighborhood.ibge_code_required'),
         ]);
 
         if ($validator->fails()) {

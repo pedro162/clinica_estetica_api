@@ -13,9 +13,9 @@ class Servico extends Model
     use BelongsToTenant;
     use HasFactory;
 
-    protected $primaryKey	= 'id';
-    protected $table 		= 'servicos';
-    protected $fillable 	= [
+    protected $primaryKey   = 'id';
+    protected $table        = 'servicos';
+    protected $fillable     = [
         'name',
         'descricao',
         'vrServico',

@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin\V1\WorkOrder\Actions;
 
 use App\Application\Services\WorkOrder\WorkOrderApplicationServiceInterface;
 use App\Classes\ApiResponseClass;
+use App\Exceptions\CobrancaReceberException;
+use App\Exceptions\OrdemServicoException;
 use App\Exceptions\ServicoException;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
@@ -25,8 +27,8 @@ class RemoveItemWorkOrderController extends Controller
 
             DB::commit();
 
-            return ApiResponseClass::sendRequest($result, 'Item removed from WorkOrder successfully', JsonResponse::HTTP_OK);
-        } catch (ServicoException $e) {
+            return ApiResponseClass::sendRequest($result, __('work_order.item_removed'), JsonResponse::HTTP_OK);
+        } catch (ServicoException | OrdemServicoException | CobrancaReceberException $e) {
             DB::rollback();
             ApiResponseClass::throw($e, $e->getMessage(), JsonResponse::HTTP_BAD_REQUEST);
         } catch (\Exception $e) {

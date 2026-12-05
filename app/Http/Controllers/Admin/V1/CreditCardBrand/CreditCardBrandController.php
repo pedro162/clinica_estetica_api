@@ -48,7 +48,7 @@ class CreditCardBrandController extends Controller
         $data = $this->service->store($entity);
         $entity->id((string) $data->id);
 
-        return ApiResponseClass::sendRequest(new CreditCardBrandResource($data), 'CreditCardBrand Created Successful', 201);
+        return ApiResponseClass::sendRequest(new CreditCardBrandResource($data), __('credit_card_brand.created'), 201);
     }
 
     /**

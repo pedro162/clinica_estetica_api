@@ -16,14 +16,14 @@ class CaixaValidator
         $caixa_id       = $dados['caixa_id'] ?? 0;
 
         if (! ($id > 0)) {
-            throw new CobrancaReceberException('Parâmetro ínválido para o caixa de baixa');
+            throw new CobrancaReceberException(__('messages.invalid_cashier_parameter'));
         }
 
         $registro = Caixa::where('active', '=', 'yes')
             ->where('id', '=', $id)->first();
 
         if (! $registro) {
-            throw new CobrancaReceberException('Registro não identificao. Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('messages.record_not_identified_support'));
         }
 
         return $erros;

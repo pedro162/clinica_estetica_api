@@ -13,7 +13,7 @@ class NotificationValidator
         $validator = Validator::make($dados, [
             'message' => 'required',
         ], [
-            'message.required' => 'O campo "message" é obrigatório.',
+            'message.required' => __('notification.message_required'),
         ]);
 
         if ($validator->fails()) {

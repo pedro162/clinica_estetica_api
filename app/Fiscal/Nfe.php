@@ -25,7 +25,7 @@ class Nfe
         $this->objFacadeNfe->taginfNFe($std);
     }
 
-    public function Emitente(array $dados)
+    public function emitente(array $dados)
     {
 
         //Node com os dados do emitente
@@ -67,7 +67,7 @@ class Nfe
         $this->objFacadeNfe->tagenderEmit($std);
     }
 
-    public function Destinatario(array $dados)
+    public function destinatario(array $dados)
     {
         //Node com os dados do destinatário
         $std = new \stdClass();
@@ -110,7 +110,7 @@ class Nfe
     }
 
 
-    public function IdentificacaoDaNota(array $dados)
+    public function identificacaoDaNota(array $dados)
     {
         //Node de identificação da NFe
 
@@ -205,7 +205,7 @@ class Nfe
     /**
      * Node de dados do produto/serviço
      */
-    public function Produto(array $dados)
+    public function produto(array $dados)
     {
         //
 
@@ -477,42 +477,36 @@ class Nfe
         $this->objFacadeNfe->tagautXML($std);
     }
 
-    public function IcmsSn(array $dados)
+    public function icmsSn(array $dados)
     {
-
     }
 
 
-    public function PisConfins(array $dados)
+    public function pisConfins(array $dados)
     {
-
     }
 
-    public function Totais(array $dados)
+    public function totais(array $dados)
     {
-
     }
 
 
-    public function Transporte(array $dados)
+    public function transporte(array $dados)
     {
-
     }
 
 
 
-    public function Pagamento(array $dados)
+    public function pagamento(array $dados)
     {
-
     }
 
 
-    public function EnviarAltorizar(array $dados)
+    public function enviarAltorizar(array $dados)
     {
-
     }
 
-    public function setErrors(String $erro): bool
+    public function setErrors(string $erro): bool
     {
         if (strlen(trim($erro))) {
             return false;
@@ -566,5 +560,4 @@ class Nfe
         $pfxcontent = file_get_contents($path);
         return $pfxcontent;
     }
-
 }

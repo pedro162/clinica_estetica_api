@@ -32,11 +32,11 @@ class NotificationController extends Controller
             return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
         } catch (NotificationException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage()]], 404);
+            return response()->json(['errors' => ['error' => __('messages.server_error_message', ['message' => $e->getMessage()])]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
 
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -49,7 +49,6 @@ class NotificationController extends Controller
     public function store(Request $request)
     {
         try {
-
             \DB::beginTransaction();
             $dados = $request->all();
             $objNotificationHelper = new NotificationHelper();
@@ -76,7 +75,6 @@ class NotificationController extends Controller
     public function emailStore(Request $request)
     {
         try {
-
             \DB::beginTransaction();
             $dados = $request->all();
             $objNotificationHelper = new NotificationHelper();
@@ -103,7 +101,6 @@ class NotificationController extends Controller
     public function whatsAppStore(Request $request)
     {
         try {
-
             \DB::beginTransaction();
             $dados = $request->all();
             $objNotificationHelper = new NotificationHelper();
@@ -125,7 +122,6 @@ class NotificationController extends Controller
     {
 
         try {
-
             \DB::beginTransaction();
 
             $dados = $request->all();
@@ -140,8 +136,7 @@ class NotificationController extends Controller
 
             return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 400);
         } catch (\Exception $e) {
-
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -155,7 +150,6 @@ class NotificationController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             \DB::beginTransaction();
             $dados = $request->all();
             $objNotificationHelper = new NotificationHelper();
@@ -164,7 +158,6 @@ class NotificationController extends Controller
 
             return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
         } catch (NotificationException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -173,7 +166,7 @@ class NotificationController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor: ' . $th->getMessage(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_message', ['message' => $th->getMessage()]), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -188,7 +181,6 @@ class NotificationController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
             $objNotificationHelper = new NotificationHelper();
             $objNotificationHelper->destroy($id);
@@ -196,7 +188,6 @@ class NotificationController extends Controller
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
         } catch (NotificationException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -205,7 +196,7 @@ class NotificationController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }

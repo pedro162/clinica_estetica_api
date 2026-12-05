@@ -6,8 +6,6 @@ use App\Application\Commands\Cashier\CreateCashierCommand;
 use App\Domain\Cashier\Entities\Cashier;
 use App\Domain\Cashier\Repositories\CashierRepositoryInterface;
 
-;
-
 class UpdateCashierHandler
 {
     private CashierRepositoryInterface $repository;

@@ -12,14 +12,14 @@ class CaixaHelper extends BaseHelper
         $id = $id ?? $dados['id'] ?? null;
 
         if ($id <= 0) {
-            throw new CobrancaReceberException('Parâmetro ínválido');
+            throw new CobrancaReceberException(__('messages.invalid_parameter'));
         }
 
         $registro = Caixa::where('active', '=', 'yes')
             ->where('id', '=', $id)->first();
 
         if (! $registro) {
-            throw new CobrancaReceberException('Registro não identificao. Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('messages.record_not_identified_support'));
         }
 
         $registro->update($dados);
@@ -29,14 +29,16 @@ class CaixaHelper extends BaseHelper
     {
 
         if (! (isset($id) && $id > 0)) {
-            throw new CobrancaReceberException('Parâmetro ínválido');
+            throw new CobrancaReceberException(__('messages.invalid_parameter'));
         }
 
+        // Trava a linha do caixa até o fim da transação para que baixas/estornos
+        // simultâneos não calculem o novo saldo a partir do mesmo saldo anterior.
         $registro = Caixa::where('active', '=', 'yes')
-            ->where('id', '=', $id)->first();
+            ->where('id', '=', $id)->lockForUpdate()->first();
 
         if (! $registro) {
-            throw new CobrancaReceberException('Registro não identificao. Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('messages.record_not_identified_support'));
         }
 
         return $registro->vrSaldo;
@@ -68,11 +70,9 @@ class CaixaHelper extends BaseHelper
         $registro = \DB::table('caixas');
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -88,7 +88,6 @@ class CaixaHelper extends BaseHelper
                     case 'caixa_name':
                     case 'name_caixa':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -101,7 +100,6 @@ class CaixaHelper extends BaseHelper
                         break;
                     case 'caixa_id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -115,13 +113,10 @@ class CaixaHelper extends BaseHelper
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -133,11 +128,9 @@ class CaixaHelper extends BaseHelper
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }
@@ -148,7 +141,6 @@ class CaixaHelper extends BaseHelper
                     case 'campos':
                         if (is_array($val) && count($val) > 0) {
                             //$campos = $this->montaCamposConsulta($registro, $val);
-
                         }
                         break;
                 }

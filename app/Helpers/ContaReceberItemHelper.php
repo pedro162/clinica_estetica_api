@@ -87,53 +87,50 @@ class ContaReceberItemHelper
             new AccountReceivableId((string) $accountReceivableObject->id)
         );
 
-        $interestValue = (float)Utilitarios::removeMaskMoney($data['vrJuros'] ?? 0);
-        $feeValue = (float)Utilitarios::removeMaskMoney($data['vrTaxa'] ?? 0);
-        $discountValue = (float)Utilitarios::removeMaskMoney($data['vrDesconto'] ?? 0);
+        $interestValue = $this->moneyValue($data, ['vrJuros', 'interestValue']);
+        $feeValue = $this->moneyValue($data, ['vrTaxa', 'feeValue']);
+        $discountValue = $this->moneyValue($data, ['vrDesconto', 'discountValue']);
 
         $interestValue = $interestValue  >= 0 ? $interestValue : 0;
         $feeValue = $feeValue  >= 0 ? $feeValue : 0;
         $discountValue = $discountValue  >= 0 ? $discountValue : 0;
-        $billingBalance = $accountReceivableObject->vrLiquido
-            - (abs($accountReceivableObject->vrPago)
-                + abs($openNettAmoun));
 
-        $billingAmount = $billingAmount - ($interestValue + $feeValue);
+        // Saldo do principal: o que já foi quitado e o que já está em cobranças abertas.
+        $billingBalance = round($accountReceivableObject->saldoPrincipal() - abs((float) $openNettAmoun), 2);
 
-        $balanceDifference =  $billingBalance - $billingAmount;
-        $balanceDifferenceAbs = abs($balanceDifference);
-        $balanceDifferenceFormat = number_format($billingBalance, 2, ',', '.');
+        // O valor da cobrança é o valor final (principal + juros + taxa - desconto);
+        // para comparar com o saldo considera-se somente o principal.
+        $billingPrincipal = round($billingAmount - ($interestValue + $feeValue) + $discountValue, 2);
+
+        $balanceDifference =  $billingBalance - $billingPrincipal;
+        $balanceDifferenceFormat = number_format(max($billingBalance, 0), 2, ',', '.');
 
         if ($billingBalance <= 0) {
-            $erros[] = 'Não há mais saldo para novas cobrança.';
-        }
-
-        if (! ($billingBalance >= $billingAmount)) {
-            if ($balanceDifferenceAbs > 0.02) {
-                $erros[] = 'O saldo para novas cobranças é de ' . $balanceDifferenceFormat . ' .';
-            }
+            $erros[] = __('account_receivable_item.no_balance_for_charges');
+        } elseif ($balanceDifference < -0.02) {
+            $erros[] = __('account_receivable_item.new_charges_balance', ['balance' => $balanceDifferenceFormat]);
         }
 
         if (! $personObject) {
-            $erros[] = 'A pessoa de código nº ' . $accountReceivableObject->pessoa_id . ' não foi identificada.';
+            $erros[] = __('messages.person_code_not_found', ['id' => $accountReceivableObject->pessoa_id]);
         }
 
         if (! $paymentMethodObject) {
-            $erros[] = 'A forma de pagamento de código nº ' . $paymentMethodId . ' não foi identificada.';
+            $erros[] = __('messages.payment_method_not_found', ['id' => $paymentMethodId]);
         }
 
         if (! $planOfPaymentObject) {
-            $erros[] = 'O plano de pagamento de código nº ' . $paymentPlanId . ' não foi identificado.';
+            $erros[] = __('messages.payment_plan_not_found', ['id' => $paymentPlanId]);
         }
 
         if (!$financialOperatorObject) {
             if ($paymentMethodObject && $paymentMethodObject->hasOperadorFinanceiro == 'yes') {
-                $erros[] = 'O operador financeiro de código nº ' . $financialOperatorId . ' não foi identificado.';
+                $erros[] = __('messages.financial_operator_not_found', ['id' => $financialOperatorId]);
             }
         }
 
         if (!$billingAmount) {
-            $erros[] = 'O valor da cobrança informado é inválido.';
+            $erros[] = __('account_receivable.invalid_charge_amount');
         }
 
         return $erros;
@@ -162,9 +159,12 @@ class ContaReceberItemHelper
             ->where('operador_financeiros.id', '=', $financialOperatorId)->first()
             : null;
 
-        $interestValue = (float)Utilitarios::removeMaskMoney($data['vrJuros'] ?? 0);
-        $feeValue = (float)Utilitarios::removeMaskMoney($data['vrTaxa'] ?? 0);
-        $discountValue = (float)Utilitarios::removeMaskMoney($data['vrDesconto'] ?? 0);
+        $interestValue = $this->moneyValue($data, ['vrJuros', 'interestValue']);
+        $feeValue = $this->moneyValue($data, ['vrTaxa', 'feeValue']);
+        $discountValue = $this->moneyValue($data, ['vrDesconto', 'discountValue']);
+        $document = $data['documento'] ?? $data['document'] ?? null;
+        $document = $document !== null && trim((string) $document) !== '' ? $document : null;
+        $description = $data['descricao'] ?? $data['description'] ?? null;
 
         $erros = $this->validaGerCobrancaItem(
             $accountReceivableObject,
@@ -179,41 +179,18 @@ class ContaReceberItemHelper
             throw new CobrancaReceberException(implode('<br/>', $erros));
         }
 
-        $installmentCount = $data['qtdParcelas'] ?? $planOfPaymentObject->qtdParcelas ?? 1;
-        ;
+        $installmentCount = (int) ($data['qtdParcelas'] ?? $planOfPaymentObject->qtdParcelas ?? 1);
+        $installmentCount = max(1, $installmentCount);
         $installmentListData = [];
-        $intervalDays = $planOfPaymentObject->qtdDiasIntervaloParcelas ?? 0;
-        $daysUntilFirstInstallment = $planOfPaymentObject->qtd_dias_pri_parcela ?? 0;
-        $installmentBaseAmount = $billingAmount / $installmentCount;
-        $installmentBaseAmount = (float) $installmentBaseAmount;
 
-        $interestBaseAmount = $interestValue / $installmentCount;
-        $interestBaseAmount = (float) $interestBaseAmount;
+        // Valores arredondados em centavos; o resíduo do arredondamento vai para a primeira parcela.
+        $installmentBaseAmount = round($billingAmount / $installmentCount, 2);
+        $interestBaseAmount = round($interestValue / $installmentCount, 2);
+        $feeBaseAmount = round($feeValue / $installmentCount, 2);
+        $discountBaseAmount = round($discountValue / $installmentCount, 2);
 
-        $feeBaseAmount = $feeValue / $installmentCount;
-        $feeBaseAmount = (float) $feeBaseAmount;
-
-        $discountBaseAmount = $discountValue / $installmentCount;
-        $discountBaseAmount = (float) $discountBaseAmount;
-        $objDtVencimento = new \DateTime();
-
-        if ($daysUntilFirstInstallment > 0) {
-            $objDtVencimento->add(new \DateInterval('P' . $daysUntilFirstInstallment . 'D'));
-        }
-
-        $totalGeneratedInstallments = 0;
-        $totalGeneratedFee = 0;
-        $totalGeneratedDiscount = 0;
-        $totalGeneratedInterest = 0;
-        $paymentDate        = null;
-        $settlementDate     = null;
-        $amountPaid         = 0;
-        $amountFee          = 0;
-        $amountDiscount     = 0;
-        $amountInterest     = 0;
+        $billingStatus      = 'aberto';
         $settlementType     = 'user';
-        $billingStatus      = 'aberto'; //aberto
-        $settlementHash     = null;
         $cashRegisterId     = null;
         $isCreditCardPayment = false;
 
@@ -223,32 +200,24 @@ class ContaReceberItemHelper
         ) {
             $isCreditCardPayment = true;
 
-            if (isset($data['documento']) && strlen(trim($data['documento'])) >= 3) {
+            if ($document !== null && strlen(trim($document)) >= 3) {
                 $billingStatus = 'pago';
             }
         }
 
-        for ($i = 0; !($i == $installmentCount); $i++) {
-
-            if ($billingStatus == 'pago') {
-                $paymentDate    = date('Y-m-d H:i:s');
-                $settlementDate = date('Y-m-d H:i:s');
-                $amountPaid     = $installmentBaseAmount;
-                $settlementHash = Str::uuid();
-            }
-
+        for ($i = 0; $i < $installmentCount; $i++) {
             //--- Preparo os dados para salvar -----------------------------------
-            $installmentData = [
-                'documento' => $data['documento'] ?? null,
-                'dtPagamento' => $paymentDate,
-                'dtBaixa' => $settlementDate,
-                'descricao' => $data['descricao'] ?? "Baixa contas a receber códigonº {$accountReceivableObject->id}",
+            $installmentListData[] = [
+                'documento' => $document,
+                'dtPagamento' => null,
+                'dtBaixa' => null,
+                'descricao' => $description ?? __('account_receivable.payoff_history', ['id' => $accountReceivableObject->id]),
                 'vrBruto' => $installmentBaseAmount,
                 'vrLiquido' => $installmentBaseAmount,
-                'vrPago' => $amountPaid,
-                'vrTaxa' => $feeBaseAmount ?? null,
-                'vrDesconto' => $discountBaseAmount ?? null,
-                'vrJuros' => $interestBaseAmount ?? null,
+                'vrPago' => 0,
+                'vrTaxa' => $feeBaseAmount,
+                'vrDesconto' => $discountBaseAmount,
+                'vrJuros' => $interestBaseAmount,
                 'status' => $billingStatus,
                 'forma_pagamentos_id' => $paymentMethodObject->id,
                 'plano_pagamento_id' => $planOfPaymentObject->id,
@@ -256,43 +225,31 @@ class ContaReceberItemHelper
                 'conta_receber_id' => $accountReceivableObject->id,
                 'caixa_id' => $cashRegisterId,
                 'tpBaixa' => $settlementType,
-                'rashBaixa' => $settlementHash,
+                'rashBaixa' => null,
                 'bandeira_cartao_id' => $data['bandeira_cartao_id'] ?? null,
                 'is_cartao' => $isCreditCardPayment,
             ];
-
-            $installmentListData[] = $installmentData;
-
-            if ($intervalDays > 0) {
-                $objDtVencimento->add(new \DateInterval('P' . $intervalDays . 'D'));
-            }
-
-            $totalGeneratedInstallments += $installmentBaseAmount;
-            $totalGeneratedFee += $amountFee;
-            $totalGeneratedDiscount += $amountDiscount;
-            $totalGeneratedInterest += $amountInterest;
         }
 
-        $difParcelas    = $billingAmount - $totalGeneratedInstallments;
-        $difParcelasAbs = abs($difParcelas);
+        //-- Jogo a diferença de arredondamento das parcelas na primeira parcela
+        $difParcelas = round($billingAmount - ($installmentBaseAmount * $installmentCount), 2);
+        $difInterest = round($interestValue - ($interestBaseAmount * $installmentCount), 2);
+        $difFeeValue = round($feeValue - ($feeBaseAmount * $installmentCount), 2);
+        $difDiscountValue = round($discountValue - ($discountBaseAmount * $installmentCount), 2);
 
-        $difInterest    = $totalGeneratedInterest <= 0 ? 0 : $interestValue - $totalGeneratedInterest;
-        $difInterestAbs = abs($difInterest);
+        $installmentListData[0]['vrBruto']    = round($installmentListData[0]['vrBruto'] + $difParcelas, 2);
+        $installmentListData[0]['vrLiquido']  = round($installmentListData[0]['vrLiquido'] + $difParcelas, 2);
+        $installmentListData[0]['vrJuros']    = round($installmentListData[0]['vrJuros'] + $difInterest, 2);
+        $installmentListData[0]['vrTaxa']     = round($installmentListData[0]['vrTaxa'] + $difFeeValue, 2);
+        $installmentListData[0]['vrDesconto'] = round($installmentListData[0]['vrDesconto'] + $difDiscountValue, 2);
 
-        $difFeeValue    = $totalGeneratedFee <= 0 ? 0 : $feeValue - $totalGeneratedFee;
-        $difFeeValueAbs = abs($difFeeValue);
-
-        $difDiscountValue    = $totalGeneratedDiscount <= 0 ? 0 : $discountValue - $totalGeneratedDiscount;
-        $difDiscountValueAbs = abs($difDiscountValue);
-
-        //-- Tento jogar a diferença das parcela na primeira parcela
-        if ($difParcelasAbs > 0.02 && is_array($installmentListData) && count($installmentListData) > 0) {
-            $installmentListData[0]['vrPago']      += 0;
-            $installmentListData[0]['vrBruto']     += $difParcelas;
-            $installmentListData[0]['vrLiquido']   += $difParcelas;
-            $installmentListData[0]['vrTaxa']      += $difFeeValueAbs;
-            $installmentListData[0]['vrDesconto']  += $difDiscountValueAbs;
-            $installmentListData[0]['vrJuros']   += $difInterestAbs;
+        if ($billingStatus == 'pago') {
+            foreach ($installmentListData as $key => $installmentData) {
+                $installmentListData[$key]['dtPagamento'] = date('Y-m-d H:i:s');
+                $installmentListData[$key]['dtBaixa'] = date('Y-m-d H:i:s');
+                $installmentListData[$key]['vrPago'] = $installmentData['vrLiquido'];
+                $installmentListData[$key]['rashBaixa'] = (string) Str::uuid();
+            }
         }
 
         $datacobReceberObjArr = [
@@ -304,15 +261,13 @@ class ContaReceberItemHelper
         $totalValuePayed = 0;
 
         if (is_array($installmentListData) && count($installmentListData) > 0) {
-
             foreach ($installmentListData as $key => $val) {
                 $accountReceivableItem = $this->createAccountReceivableItemHandler->handler(
                     CreateAccountReceivableItemCommand::build($val)
                 );
 
                 if (! $accountReceivableItem) {
-                    throw new CobrancaReceberException('Não foi possível gerar os contas a receber.'
-                        . ' Tente novamente ou entre em contato com o suporte.');
+                    throw new CobrancaReceberException(__('account_receivable.generate_error'));
                 }
 
                 if ($billingStatus == 'pago') {
@@ -327,13 +282,12 @@ class ContaReceberItemHelper
                         $idBandeira,
                         [
                             'status' => 'aberto',
-                            'nr_doc' => $installmentData['nr_doc'] ?? $installmentData['documento']
+                            'nr_doc' => $val['nr_doc'] ?? $val['documento']
                         ]
                     );
 
                     if (! $dataCartoes) {
-                        throw new CobrancaReceberException('Não foi possível gerar a carteira de cartões.'
-                            . ' Tente novamente ou entre em contato com o suporte.');
+                        throw new CobrancaReceberException(__('account_receivable_item.card_wallet_error'));
                     }
 
                     $datacobReceberObjArr['data_cob_receber_cartoes'][] = $dataCartoes;
@@ -342,8 +296,7 @@ class ContaReceberItemHelper
                 $datacobReceberObjArr['data_cob_receber_item'][] = $accountReceivableItem;
             }
         } else {
-            throw new CobrancaReceberException('Não foi possível identificar quantas parcelas deveriam ser geradas.'
-                . ' Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('account_receivable.installments_not_identified'));
         }
 
         return $datacobReceberObjArr;
@@ -357,11 +310,11 @@ class ContaReceberItemHelper
         $cashierRegisterId  = $data['caixa_id'] ?? 0;
 
         if ($id <= 0) {
-            throw new CobrancaReceberException('Parâmetro ínválido');
+            throw new CobrancaReceberException(__('messages.invalid_parameter'));
         }
 
         if (! ($cashierRegisterId > 0)) {
-            throw new CobrancaReceberException('Parâmetro ínválido para o caixa de baixa: ');
+            throw new CobrancaReceberException(__('messages.invalid_cashier_parameter'));
         }
 
         $cashierRegisterValidator  = new CaixaValidator();
@@ -375,7 +328,7 @@ class ContaReceberItemHelper
         $errosEncontrados               = $objContaReceberItemValidator->validarBaixar($id, $data);
 
         if (is_array($errosEncontrados) && count($errosEncontrados) > 0) {
-            $erros = array_merge($erros, $erros);
+            $erros = array_merge($erros, $errosEncontrados);
         }
 
         if (is_array($erros) && count($erros) > 0) {
@@ -385,19 +338,23 @@ class ContaReceberItemHelper
         $cashierRegister = $this->cashierRepository->findById(new CashierId((string) $cashierRegisterId));
 
         if (! $cashierRegister) {
-            throw new CobrancaReceberException('Caixa não identificao. Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('messages.cashier_not_identified'));
+        }
+
+        if (($cashierRegister->status_bloqueio ?? 'liberado') == 'bloqueado') {
+            throw new CobrancaReceberException(__('account_receivable_item.cashier_blocked'));
         }
 
         $registro = $this->getAccountReceivableItemByIdHandler->handler(CreateAccountReceivableItemCommand::build(['id' => $id]));
 
         if (! $registro) {
-            throw new CobrancaReceberException('Contas a receber não identificado. Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('account_receivable_item.account_not_identified'));
         }
 
         $objCobrancaReceber = $registro->contaReceber;
 
         if (! $objCobrancaReceber) {
-            throw new CobrancaReceberException('O cabeçalho do contas a receber não foi identificado. Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('account_receivable_item.header_not_identified'));
         }
 
         //--------------------- Gerar movimentação de caixa ----------------------------------------
@@ -414,8 +371,10 @@ class ContaReceberItemHelper
         $dataRequest['referencia_id']      = $registro->conta_receber_id;
         $dataRequest['sub_referencia']     = 'conta_receber_items';
         $dataRequest['sub_referencia_id']  = $registro->id;
-        $dataRequest['historico']          = 'Baixa parcial contas a receber código nº '
-            . $registro->conta_receber_id . ' - Cliente: ' . $objCobrancaReceber->pessoa->name;
+        $dataRequest['historico']          = __('account_receivable.partial_payoff_history', [
+            'id' => $registro->conta_receber_id,
+            'customer' => $objCobrancaReceber->pessoa->name,
+        ]);
         $dataRequest['caixa_id']           = $cashierRegister->id;
         $dataRequest['vr_movimentacao']    = $registro->vrLiquido;
         $dataRequest['conciliado']         = 'no';
@@ -428,7 +387,7 @@ class ContaReceberItemHelper
         $registroMovimentacao = $objMovimentacaoHelper->store($dataRequest);
 
         if (! $registroMovimentacao) {
-            throw new CobrancaReceberException('Não foi possível gerar movimentação de caixa. Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('account_receivable_item.cash_movement_error'));
         }
 
         $objCaixaHelper->atualizar(
@@ -442,7 +401,11 @@ class ContaReceberItemHelper
         $dataRequest['vrPago']         = $registro->vrLiquido;
         $dataRequest['user_update_id'] = Auth::user()->id;
         $dataRequest['id'] = $registro->id;
-        $dataRequest['rashBaixa'] = $settlementHash;
+        $dataRequest['rashBaixa'] = (string) $settlementHash;
+        $dataRequest['dtPagamento'] = date('Y-m-d H:i:s');
+        $dataRequest['dtBaixa'] = date('Y-m-d H:i:s');
+        $dataRequest['caixa_id'] = $cashierRegister->id;
+        $dataRequest['pessoa_baixa_id'] = Auth::user()->pessoa->id ?? null;
 
         $registro->status = 'pago';
         $registro->user_update_id = Auth::user()->id;
@@ -463,7 +426,17 @@ class ContaReceberItemHelper
             'id' => $objCobrancaReceber->id
         ];
 
-        if ($dataRequest['vrPago'] >= $objCobrancaReceber->vrLiquido) {
+        // O cabeçalho é quitado quando o principal (sem juros/taxa, com desconto) cobre o valor líquido.
+        $headerPreview = (new ContaReceber())->forceFill([
+            'vrLiquido' => $objCobrancaReceber->vrLiquido,
+            'vrDevolvido' => $objCobrancaReceber->vrDevolvido,
+            'vrPago' => $dataRequest['vrPago'],
+            'vrTaxa' => $dataRequest['vrTaxa'],
+            'vrDesconto' => $dataRequest['vrDesconto'],
+            'vrJuros' => $dataRequest['vrJuros'],
+        ]);
+
+        if ($headerPreview->saldoPrincipal() <= 0.02) {
             $dataRequest['status'] = 'pago';
         }
 
@@ -471,11 +444,21 @@ class ContaReceberItemHelper
             CreateAccountReceivableCommand::build($dataRequest)
         );
 
-        if (! $objCobrancaReceber) {
-            throw new CobrancaReceberException('Não foi possível atualizar o valor pago do contas a receber. Tente novamente ou entre em contato com o suporte.');
+        return $registro;
+    }
+
+    /**
+     * Lê um valor monetário aceitando as chaves em português (legado) ou em inglês (commands).
+     */
+    protected function moneyValue(array $data, array $keys): float
+    {
+        foreach ($keys as $key) {
+            if (isset($data[$key]) && $data[$key] !== '') {
+                return (float) Utilitarios::removeMaskMoney($data[$key]);
+            }
         }
 
-        return $registro;
+        return 0.0;
     }
 
     public function estornarCobrancaItem(
@@ -487,9 +470,23 @@ class ContaReceberItemHelper
         $registro = $this->getAccountReceivableItemByIdHandler
             ->handler($command);
 
+        if (! $registro) {
+            throw new CobrancaReceberException(__('account_receivable_item.account_not_identified'));
+        }
+
+        if ($registro->status != 'pago') {
+            throw new CobrancaReceberException(
+                __('account_receivable_item.status_not_reversible', ['id' => $registro->id, 'status' => $registro->status])
+            );
+        }
+
         $objMovimentacaoHelper = app(FinanceiroMovimentacoeHelper::class);
         $caixa = app(CashierApplicationServiceInterface::class)
             ->findById(CreateCashierCommand::build(['id' => $caixaId]));
+
+        if (! $caixa) {
+            throw new CobrancaReceberException(__('messages.cashier_not_identified'));
+        }
 
         $objMovimentacaoHelper->estornarMovimentacaoContaReceber(
             $registro,
@@ -500,6 +497,8 @@ class ContaReceberItemHelper
         $dataRequest['status']         = 'aberto';
         $dataRequest['vrPago']         = 0;
         $dataRequest['id'] = $registro->id;
+        $dataRequest['pessoa_estorno_id'] = Auth::user()->pessoa->id ?? null;
+        $dataRequest['ds_estorno'] = $command->getDataProperties()['description'] ?? null;
 
         $this->updateAccountReceivableItemHandler->handler(
             CreateAccountReceivableItemCommand::build($dataRequest)
@@ -515,7 +514,16 @@ class ContaReceberItemHelper
             'id' => $objCobrancaReceber->id
         ];
 
-        if ($dataRequest['vrPago'] < $objCobrancaReceber->vrLiquido) {
+        $headerPreview = (new ContaReceber())->forceFill([
+            'vrLiquido' => $objCobrancaReceber->vrLiquido,
+            'vrDevolvido' => $objCobrancaReceber->vrDevolvido,
+            'vrPago' => $dataRequest['vrPago'],
+            'vrTaxa' => $dataRequest['vrTaxa'],
+            'vrDesconto' => $dataRequest['vrDesconto'],
+            'vrJuros' => $dataRequest['vrJuros'],
+        ]);
+
+        if ($headerPreview->saldoPrincipal() > 0.02) {
             $dataRequest['status'] = 'aberto';
         }
 

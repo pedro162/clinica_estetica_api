@@ -34,9 +34,9 @@ $factory->define(ContaReceber::class, function (Faker $faker) {
         'responsavel_id' => Pessoa::first() ? Pessoa::first()->id : factory(Pessoa::class)->create()->id,
         'importacao_dados' => 'no',
         'filial_id' => Filial::first() ? Filial::first()->id : factory(Filial::class)->create()->id,
-        'forma_pagamento_id' => FormaPagamento::first() ? Filial::first()->id : factory(FormaPagamento::class)->create()->id,
-        'plano_pagamento_id' => PlanoPagamento::first() ? Filial::first()->id : factory(PlanoPagamento::class)->create()->id,
-        'operador_financeiro_id' => OperadorFinanceiro::first() ? Filial::first()->id : factory(OperadorFinanceiro::class)->create()->id,
+        'forma_pagamento_id' => FormaPagamento::first() ? FormaPagamento::first()->id : factory(FormaPagamento::class)->create()->id,
+        'plano_pagamento_id' => PlanoPagamento::first() ? PlanoPagamento::first()->id : factory(PlanoPagamento::class)->create()->id,
+        'operador_financeiro_id' => OperadorFinanceiro::first() ? OperadorFinanceiro::first()->id : factory(OperadorFinanceiro::class)->create()->id,
         'status' => 'aberto',
         'tenant_id' => SimpleTenantDatabase::first() ? SimpleTenantDatabase::first()->id : factory(SimpleTenantDatabase::class)->create()->id,
     ];

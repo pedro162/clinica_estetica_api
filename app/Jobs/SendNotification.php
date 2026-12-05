@@ -17,6 +17,7 @@ class SendNotification implements ShouldQueue
     use InteractsWithQueue;
     use Queueable;
     use SerializesModels;
+
     protected $notification_id;
     /**
      * Create a new job instance.

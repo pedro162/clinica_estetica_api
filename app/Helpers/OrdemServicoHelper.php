@@ -114,7 +114,7 @@ class OrdemServicoHelper extends BaseHelper
                 'referencia'     => $ordemServico->getTable(),
                 'referencia_id'  => $ordemServico->id,
                 'documento'      => $obranca->nr_doc,
-                'descricao'      => 'Conta a receber ordem de serviço nº ' . $ordemServico->id,
+                'descricao'      => __('work_order.account_receivable_description', ['id' => $ordemServico->id]),
                 'responsavel_id' => Auth::user()?->pessoa?->id,
             ];
 
@@ -129,6 +129,28 @@ class OrdemServicoHelper extends BaseHelper
         }
 
         return $ordemServico;
+    }
+
+    /**
+     * Garante que a OS ainda pode ser alterada/faturada/cancelada:
+     * não pode estar faturada nem fora da situação "aberto".
+     */
+    protected function validarOrdemServicoModificavel(OrdemServico $ordemServico): void
+    {
+        if (trim((string) $ordemServico->is_faturado) === 'yes') {
+            throw new OrdemServicoException(
+                __('work_order.work_order_already_invoiced', ['id' => $ordemServico->id])
+            );
+        }
+
+        if (! in_array($ordemServico->status, ['aberto'])) {
+            throw new OrdemServicoException(
+                __('work_order.work_order_status_not_modifiable', [
+                    'id'     => $ordemServico->id,
+                    'status' => $ordemServico->status,
+                ])
+            );
+        }
     }
 
     public function marcarComoFaturada(OrdemServico $ordemServico)
@@ -270,8 +292,11 @@ class OrdemServicoHelper extends BaseHelper
             throw new OrdemServicoException(__('work_order.work_order_not_found'));
         }
 
-        $servicosArr = $registro->servico()->where('active', '=', 'yes')->get();
-        if (! $servicosArr) {
+        // Evita faturar novamente uma OS já faturada ou encerrada.
+        $this->validarOrdemServicoModificavel($registro);
+
+        $servicosArr = $registro->item()->where('active', '=', 'yes')->get();
+        if (! $servicosArr || $servicosArr->isEmpty()) {
             throw new OrdemServicoException(__('work_order.services_not_found'));
         }
         $vrTotSevicos       = 0;
@@ -279,17 +304,19 @@ class OrdemServicoHelper extends BaseHelper
         $vrTotServicoFinal  = 0;
 
         foreach ($servicosArr as $item) {
-
             $vrTotSevicos       += $item->vrTotal;
             $vrTotDesconto      += $item->vr_desconto;
             $vrTotServicoFinal  += $item->vr_final;
         }
 
+        // vr_desconto do item é unitário: o desconto total da OS é o bruto menos o final.
+        $vrTotDesconto = max(0, $vrTotSevicos - $vrTotServicoFinal);
+
         $dadosRequest = [];
         $dadosRequest['vrTotal']          = $vrTotSevicos;
         $dadosRequest['vr_final']         = $vrTotServicoFinal;
         $dadosRequest['vr_desconto']      = $vrTotDesconto;
-        $dadosRequest['pct_desconto']     = ($vrTotDesconto / $vrTotSevicos) * 100;
+        $dadosRequest['pct_desconto']     = $vrTotSevicos > 0 ? ($vrTotDesconto / $vrTotSevicos) * 100 : 0;
         $dadosRequest['status']           = 'aberto';
         $dadosRequest['pct_acrescimo']    = 0;
         $dadosRequest['vr_acrescimo']     = 0;
@@ -328,7 +355,10 @@ class OrdemServicoHelper extends BaseHelper
             throw new OrdemServicoException(__('work_order.work_order_not_found'));
         }
 
-        $idMotivoCancel = $dados['motivo_cancel_id'] ?? 0;
+        // OS faturada possui contas a receber vinculadas e não pode ser cancelada por aqui.
+        $this->validarOrdemServicoModificavel($registro);
+
+        $idMotivoCancel = (int) ($dados['motivo_cancel_id'] ?? 0);
 
         $this->cancelarOrdemServico($registro, $idMotivoCancel);
 
@@ -390,7 +420,10 @@ class OrdemServicoHelper extends BaseHelper
             throw new OrdemServicoException(__('work_order.record_not_found'));
         }
 
-        if ($isOrcamento == 'yes' || trim($isOrcamento) == 'sim' || $isOrcamento === true) {
+        // Evita faturar novamente uma OS já faturada ou encerrada.
+        $this->validarOrdemServicoModificavel($registro);
+
+        if ($isOrcamento === true || in_array(trim((string) $isOrcamento), ['yes', 'sim'])) {
             $this->marcarComoOrcamento($registro);
         } else {
             $this->gerarFinanceiro($registro);
@@ -425,6 +458,12 @@ class OrdemServicoHelper extends BaseHelper
             throw new OrdemServicoException(__('work_order.record_not_found'));
         }
 
+        $this->validarOrdemServicoModificavel($registro);
+
+        if (! ($qtd > 0)) {
+            throw new OrdemServicoException(__('work_order.invalid_parameter'));
+        }
+
         $servico = Servico::where('active', '=', 'yes')
             ->where('id', '=', $idServico)
             ->first();
@@ -442,7 +481,10 @@ class OrdemServicoHelper extends BaseHelper
         $servicoItem = null;
 
         if (isset($dados['os_item_id']) && $dados['os_item_id'] > 0) {
-            $servicoItem = ServicoItem::where('id', '=', $dados['os_item_id'])->first();
+            $servicoItem = ServicoItem::where('id', '=', $dados['os_item_id'])
+                ->where('ordem_servico_id', '=', $registro->id)
+                ->where('active', '=', 'yes')
+                ->first();
 
             if (! $servicoItem) {
                 throw new OrdemServicoException(__('work_order.record_not_found_to_update'));
@@ -459,7 +501,14 @@ class OrdemServicoHelper extends BaseHelper
             $pct_desconto = 0;
         }
 
-        $vrDesconto     = $vrItemBruto * ($pct_desconto / 100);
+        // Sem valor bruto informado, o valor do item é o próprio bruto.
+        if (! ($vrItemBruto > 0) || $vrItem > $vrItemBruto) {
+            $vrItemBruto = $vrItem;
+        }
+
+        // Desconto unitário coerente com o valor final do item.
+        $vrDesconto     = round(max(0, $vrItemBruto - $vrItem), 2);
+        $pct_desconto   = $vrItemBruto > 0 ? ($vrDesconto / $vrItemBruto) * 100 : 0;
         $dadosRequest   = [];
 
         $dadosRequest['qtd']                = $qtd;
@@ -546,11 +595,8 @@ class OrdemServicoHelper extends BaseHelper
             throw new OrdemServicoException(__('work_order.work_order_not_found'));
         }
 
+        // Uma OS sem itens (ex.: após remover o último) fica com os totais zerados.
         $servicosArr = $registro->item()->where('active', '=', 'yes')->get();
-
-        if (! $servicosArr || $servicosArr->isEmpty()) {
-            throw new OrdemServicoException(__('work_order.services_not_found'));
-        }
 
         $vrTotSevicos      = 0;
         $vrTotDesconto     = 0;
@@ -561,6 +607,9 @@ class OrdemServicoHelper extends BaseHelper
             $vrTotDesconto     += $item->vr_desconto;
             $vrTotServicoFinal += $item->vr_final;
         }
+
+        // vr_desconto do item é unitário: o desconto total da OS é o bruto menos o final.
+        $vrTotDesconto = max(0, $vrTotSevicos - $vrTotServicoFinal);
 
         $dadosRequest                     = [];
         $dadosRequest['vrTotal']          = $vrTotSevicos;
@@ -635,11 +684,9 @@ class OrdemServicoHelper extends BaseHelper
         $campos =  null;
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -653,7 +700,6 @@ class OrdemServicoHelper extends BaseHelper
                         break;
                     case 'status': //'aberto','cancelado','aguardando','concluido'
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -667,7 +713,6 @@ class OrdemServicoHelper extends BaseHelper
                         break;
                     case 'nome_pessoa':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -681,7 +726,6 @@ class OrdemServicoHelper extends BaseHelper
                         // no break
                     case 'name_pessoa':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -695,13 +739,10 @@ class OrdemServicoHelper extends BaseHelper
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -713,11 +754,9 @@ class OrdemServicoHelper extends BaseHelper
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }

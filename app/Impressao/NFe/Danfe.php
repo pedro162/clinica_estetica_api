@@ -639,7 +639,7 @@ class Danfe extends DaCommon
                 //$i--; // decrementa para readicionar o item que não coube nessa pagina na outra.
             }
             $i++;
-        } //fim da soma das areas de itens usadas
+        }
         $qtdeItens = $i; //controle da quantidade de itens no DANFE
         //montagem da primeira página
         $pag = 1;
@@ -1348,7 +1348,7 @@ class Danfe extends DaCommon
         }
 
         return $oldY;
-    } //fim header
+    }
 
     /**
      * destinatarioDANFE
@@ -1564,7 +1564,7 @@ class Danfe extends DaCommon
         $this->pdf->textBox($x, $y, $w, $h, $texto, $aFont, 'B', 'C', 0, '');
 
         return ($y + $h);
-    } //fim da função destinatarioDANFE
+    }
 
     /**
      * localEntregaDANFE
@@ -1717,7 +1717,7 @@ class Danfe extends DaCommon
         $this->pdf->textBox($x, $y, $w, $h, $texto, $aFont, 'B', 'C', 0, '');
 
         return ($y + $h);
-    } //fim da função localEntregaDANFE
+    }
 
     /**
      * localretiradaDANFE
@@ -1870,7 +1870,7 @@ class Danfe extends DaCommon
         $this->pdf->textBox($x, $y, $w, $h, $texto, $aFont, 'B', 'C', 0, '');
 
         return ($y + $h);
-    } //fim da função localRetiradaDANFE
+    }
 
     /**
      * getTextoFatura
@@ -2189,7 +2189,7 @@ class Danfe extends DaCommon
 
             return ($y - 2);
         }
-    } //fim da função pagamento
+    }
 
     /**
      * impostoHelper
@@ -2301,7 +2301,7 @@ class Danfe extends DaCommon
         $x = $this->impostoHelper($x, $y, $w, $h, 'V. TOTAL DA NOTA', 'vNF');
 
         return ($y + $h);
-    } //fim imposto
+    }
 
     /**
      * transporte
@@ -2626,7 +2626,7 @@ class Danfe extends DaCommon
         $this->pdf->textBox($x, $y, $w, $h, $texto, $aFont, 'B', 'R', 0, '');
 
         return ($y + $h);
-    } //fim transporte
+    }
 
 
     protected function descricaoProdutoHelper($origem, $campo, $formato)

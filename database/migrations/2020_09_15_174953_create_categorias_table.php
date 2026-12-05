@@ -4,11 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateCategoriasTable extends Migration
+return new class extends Migration
 {
-
-
-
     /**
      * Run the migrations.
      *
@@ -23,10 +20,9 @@ class CreateCategoriasTable extends Migration
             $table->string('name');
             $table->enum('active', ['yes', 'no'])->default('yes');
             $table->softDeletes();
-            
+
             $table->timestamps();
         });
-
     }
 
     /**
@@ -38,8 +34,7 @@ class CreateCategoriasTable extends Migration
     {
         Schema::dropIfExists('categorias');
     }
-}
+};
 
 
 //----------------
-

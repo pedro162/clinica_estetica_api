@@ -11,8 +11,6 @@ use App\Domain\AccountReceivable\Repositories\AccountReceivableRepositoryInterfa
 use App\Domain\AccountReceivable\ValueObjects\AccountReceivableId;
 use Illuminate\Support\Facades\Auth;
 
-;
-
 class AccountReceivableRepository implements AccountReceivableRepositoryInterface
 {
     protected const ITENS_PER_PAGE = 10;
@@ -43,7 +41,9 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
         $userId   = Auth::user()->id;
         $tenantId   = Auth::user()->tenant_id;
         $entity = $parameter->build();
-        $entity->user_id = $userId;
+        // user_id é o criador do registro e não deve mudar na atualização.
+        unset($entity->user_id);
+        $entity->user_update_id = $userId;
         $entity->tenant_id = $tenantId;
 
         $data = $entity->toArray();
@@ -143,16 +143,15 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
         if (isset($data['com_ordem_servico'])) {
             $registro->leftJoin('ordem_servicos as os', function ($join) {
                 $join->on('os.id', '=', 'cr.referencia_id')->on('cr.referencia', '=', \DB::raw('"ordem_servicos"'));
-            })->join('profissionals as prof', function ($join) {
+            })->leftJoin('profissionals as prof', function ($join) {
                 $join->on('prof.id', '=', 'os.profissional_id');
-            })->join('pessoas as pprof', function ($join) {
+            })->leftJoin('pessoas as pprof', function ($join) {
                 $join->on('pprof.id', '=', 'prof.pessoa_id');
             });
         }
 
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         $val = (string) $val;
@@ -174,7 +173,6 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                     case 'pessoa_name':
                     case 'name_pessoa':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -187,7 +185,6 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                         }
                         break;
                     case 'vencido':
-
                         if (is_string($val)) {
                             $registro->whereIn('cr.status', ['aberto']);
 
@@ -216,7 +213,6 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                                     $tpExercicio = 'dtVencimento';
                                     break;
                             }
-                            $tpExercicio = 'dtVencimento';
                         }
 
                         if (is_string($val) && strpos($val, ',') > -1) {
@@ -265,7 +261,6 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                         $val = (string) $val;
 
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -297,7 +292,6 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                         break;
                     case 'status':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -319,8 +313,6 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -333,11 +325,9 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }
@@ -348,7 +338,6 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
                     case 'campos':
                         if (is_array($val) && count($val) > 0) {
                             //$campos = $this->montaCamposConsulta($registro, $val);
-
                         }
                         break;
                     case 'grop_by':
@@ -372,7 +361,7 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
         if ($campos) {
             $registro->select($campos);
         } else {
-            $registro->select('cr.*', \DB::raw('(IFNULL(cr.vrLiquido, 0) - (IFNULL(cr.vrPago, 0) + IFNULL(cr.vrDevolvido, 0) - IFNULL(cr.vrTaxa, 0)  - IFNULL(cr.vrJuros, 0)))  vrAberto'), \DB::raw($sqlDsReferencia), 'fp.cdCobrancaTipo', 'fp.name as name_cob_tp', 'pessoas.name', 'pesfl.name as name_filial');
+            $registro->select('cr.*', \DB::raw('(IFNULL(cr.vrLiquido, 0) - (IFNULL(cr.vrPago, 0) + IFNULL(cr.vrDevolvido, 0) - IFNULL(cr.vrTaxa, 0)  - IFNULL(cr.vrJuros, 0) + IFNULL(cr.vrDesconto, 0)))  vrAberto'), \DB::raw($sqlDsReferencia), 'fp.cdCobrancaTipo', 'fp.name as name_cob_tp', 'pessoas.name', 'pesfl.name as name_filial');
         }
 
         $ordemArr   = explode('-', $ordem);
@@ -408,6 +397,6 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
         return (float) ContaReceberItem::where('conta_receber_id', (string)$id)
             ->where('status', 'aberto')
             ->where('active', 'yes')
-            ->sum('vrLiquido');
+            ->sum(\DB::raw('IFNULL(vrLiquido, 0) - IFNULL(vrJuros, 0) - IFNULL(vrTaxa, 0) + IFNULL(vrDesconto, 0)'));
     }
 }

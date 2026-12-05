@@ -17,8 +17,9 @@ class ApiResponseClass
      * @param integer $code
      * @throws HttpResponseException
      */
-    public static function throw(\Exception $e, $message = 'Something went wrong! Proccess not completed', $code = 500): never
+    public static function throw(\Exception $e, $message = null, $code = 500): never
     {
+        $message ??= __('messages.operation_error');
         Log::info($e);
 
         throw new HttpResponseException(response()->json([

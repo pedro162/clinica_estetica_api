@@ -7,8 +7,6 @@ use App\Domain\PersonAddress\Entities\PersonAddress;
 use App\Domain\PersonAddress\Repositories\PersonAddressRepositoryInterface;
 use App\Logradouro;
 
-;
-
 class CreatePersonAddressHandler
 {
     private PersonAddressRepositoryInterface $repository;

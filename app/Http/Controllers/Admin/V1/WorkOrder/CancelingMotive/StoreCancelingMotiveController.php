@@ -36,7 +36,7 @@ class StoreCancelingMotiveController extends Controller
 
             return ApiResponseClass::sendRequest(
                 new StoreCancelingMotiveResource($result),
-                'Canceling motive stored successfully',
+                __('work_order_cancel_reason.stored'),
                 JsonResponse::HTTP_CREATED
             );
         } catch (ServicoException $e) {

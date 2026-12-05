@@ -7,8 +7,6 @@ use App\Caixa;
 use App\Domain\Cashier\Entities\Cashier;
 use App\Domain\Cashier\Repositories\CashierRepositoryInterface;
 
-;
-
 class CreateCashierHandler
 {
     private CashierRepositoryInterface $repository;

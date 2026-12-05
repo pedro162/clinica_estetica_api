@@ -10,7 +10,7 @@ class GetByIdWorkOrderControllerTest extends TestCase
 {
     //use RefreshDatabase;
 
-    public function test_get_work_order_by_id_returns_ok(): void
+    public function testGetWorkOrderByIdReturnsOk(): void
     {
         $user = factory(User::class)->create();
         $workOrder = factory(OrdemServico::class)->create();

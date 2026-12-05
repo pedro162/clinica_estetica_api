@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateIngredientesTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -18,7 +18,7 @@ class CreateIngredientesTable extends Migration
             $table->string('descricao');
             $table->enum('active', ['yes', 'no'])->default('yes');
             $table->softDeletes();
-            
+
             $table->timestamps();
         });
     }
@@ -32,4 +32,4 @@ class CreateIngredientesTable extends Migration
     {
         Schema::dropIfExists('ingredientes');
     }
-}
+};

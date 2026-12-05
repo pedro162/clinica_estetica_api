@@ -16,20 +16,19 @@ class PessoaHelper extends BaseHelper
         $id = $id ?? $dados['id'];
 
         if ($id <= 0) {
-            throw new PessoaException('Parâmetro inválido. Entre em contato com o supote.');
+            throw new PessoaException(__('messages.invalid_parameter_contact_support'));
         }
 
         $registro = $this->personRepository->findById(new PersonId((string) $id));
 
         if ($registro == null) {
-            throw new PessoaException('Registro não encontrado.');
+            throw new PessoaException(__('messages.record_not_found'));
         }
 
         $logr = $registro->logradouro()->where('importancia', '=', 'principal')->first();
         $registro->logradouro = $logr;
 
         if ($registro->logradouro) {
-
             if ($registro->logradouro->estado_logradouro) {
                 $registro->logradouro->estado_logradouro->pais;
             }

@@ -1,5 +1,7 @@
 <?php
 
+namespace Database\Seeds;
+
 use App\Template;
 use App\TemplateVariable;
 use App\User;
