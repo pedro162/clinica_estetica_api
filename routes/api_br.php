@@ -550,6 +550,7 @@ Route::group(['middleware' => ['auth:api']], function () {
     Route::post('/atendimento/info/{id}', ['as' => 'atendimento.info', 'uses' => 'Admin\AtendimentoController@info']);
     Route::get('/atendimento/destroy/{id}', ['as' => 'atendimento/destroy', 'uses' => 'Admin\AtendimentoController@destroy']);
     Route::put('/atendimento/cancelar/{id}', ['as' => 'atendimento.cancelar', 'uses' => 'Admin\AtendimentoController@cancelar']);
+    Route::put('/atendimento/finalizar/{id}', ['as' => 'atendimento.finalizar', 'uses' => 'Admin\AtendimentoController@finalizar']);
 
     Route::get('/formulario/json', ['as' => 'formulario.json', 'uses' => 'Admin\FormularioController@json']);
     Route::post('/formulario/json', ['as' => 'formulario.json', 'uses' => 'Admin\FormularioController@json']);
@@ -706,7 +707,24 @@ Route::group(['middleware' => ['auth:api']], function () {
     Route::get('/parametro/info/{id}', ['as' => 'parametro.info', 'uses' => 'Admin\ParametroController@info']);
     Route::post('/parametro/info/{id}', ['as' => 'parametro.info', 'uses' => 'Admin\ParametroController@info']);
     Route::get('/parametro/destroy/{id}', ['as' => 'parametro.destroy', 'uses' => 'Admin\ParametroController@destroy']);
+
+    // Atestados e declarações
+    Route::get('/atestado/json', ['as' => 'atestado.json', 'uses' => 'Admin\AtestadoController@json']);
+    Route::post('/atestado/json', ['as' => 'atestado.json', 'uses' => 'Admin\AtestadoController@json']);
+    Route::post('/atestado/store', ['as' => 'atestado.store', 'uses' => 'Admin\AtestadoController@store']);
+    Route::get('/atestado/info/{id}', ['as' => 'atestado.info', 'uses' => 'Admin\AtestadoController@info']);
+    Route::post('/atestado/info/{id}', ['as' => 'atestado.info', 'uses' => 'Admin\AtestadoController@info']);
+    Route::put('/atestado/update/{id}', ['as' => 'atestado.update', 'uses' => 'Admin\AtestadoController@update']);
+    Route::put('/atestado/cancelar/{id}', ['as' => 'atestado.cancelar', 'uses' => 'Admin\AtestadoController@cancelar']);
+
+    // Documentos compartilhados por link / e-mail / WhatsApp (recibos, fichas, atestados)
+    Route::post('/documentos/compartilhar', ['as' => 'documentos.compartilhar', 'uses' => 'Admin\DocumentoEmitidoController@compartilhar']);
 });
+
+// Documento compartilhado: acesso público pelo link (token aleatório com validade), sem login.
+Route::get('/documentos/publico/{token}', ['as' => 'documentos.publico', 'uses' => 'Admin\DocumentoEmitidoController@publico'])
+    ->where('token', '[A-Za-z0-9]{64}')
+    ->middleware('throttle:60,1');
 
 // Health check para load testing e monitoramento
 Route::get('/health', function () {

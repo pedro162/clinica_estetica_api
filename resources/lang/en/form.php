@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'groups_required' => 'Please provide at least one form group.',
     'items_without_order' => 'Some group items do not have an "Order" defined.',
     'items_without_name' => 'Some group items do not have a "Name" defined.',
     'fields_required' => 'Please enter the form fields.',

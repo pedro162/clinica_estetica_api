@@ -73,4 +73,25 @@ class CashierTest extends TestCase
             'id' => $city->id
         ]);
     }
+
+    public function testCreateKeepsTheBankType()
+    {
+        $cashier = factory(Caixa::class)->make(['type' => 'banco']);
+
+        $response = $this->postJson(route('caixa.store'), $cashier->toArray())
+            ->assertJsonPath('data.type', 'banco');
+
+        $this->assertDatabaseHas($cashier->getTable(), ['id' => $response->json('data.id'), 'type' => 'banco']);
+    }
+
+    public function testUpdateChangesTheType()
+    {
+        $cashier = factory(Caixa::class)->create(['type' => 'convencional']);
+        $cashier->type = 'banco';
+
+        $this->putJson(route('caixa.update', ['id' => $cashier->id]), $cashier->toArray())
+            ->assertStatus(JsonResponse::HTTP_NO_CONTENT);
+
+        $this->assertDatabaseHas($cashier->getTable(), ['id' => $cashier->id, 'type' => 'banco']);
+    }
 }

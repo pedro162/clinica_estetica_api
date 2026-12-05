@@ -38,11 +38,11 @@ class GrupoController extends Controller
         } catch (GrupoException $e) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
+            return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 400);
         } catch (\Exception $e) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
+            return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 400);
 
             //return response()->json(['errors'=>['error'=>'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
         }
@@ -144,7 +144,7 @@ class GrupoController extends Controller
             //$msg = $e->getMessage();
             //return view('layouts._admin._error', compact('msg'));
 
-            return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
+            return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 400);
         } catch (\Exception $e) {
             \DB::rollback();
 

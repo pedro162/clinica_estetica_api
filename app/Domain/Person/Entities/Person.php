@@ -184,7 +184,7 @@ class Person extends BaseEntity
             ['keys' => ['nascimento_fundacao', 'birthOrFoundation'], 'callback' => fn ($value) => $entity->birthOrFoundation(new PersonBirthOrFoundation((string)$value))],
             ['keys' => ['email'], 'callback' => fn ($value) => $entity->email(new PersonEmail((string)$value))],
             ['keys' => ['sex', 'sexo'], 'callback' => fn ($value) => $entity->sex(new PersonSex((string)$value))],
-            ['keys' => ['type'], 'callback' => fn ($value) => $entity->type(new PersonType((string)$value))],
+            ['keys' => ['type', 'tipo'], 'callback' => fn ($value) => $entity->type(new PersonType((string)$value))],
             ['keys' => ['active'], 'callback' => fn ($value) => $entity->active((string)$value)],
             ['keys' => ['userId', 'user_id'], 'callback' => fn ($value) => $entity->userId(new BaseEntityUserId((string)$value))],
             ['keys' => ['userUpdateId', 'user_update_id'], 'callback' => fn ($value) => $entity->userUpdateId(new BaseEntityUserId((string)$value))],
