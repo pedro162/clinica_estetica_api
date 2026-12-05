@@ -1,0 +1,58 @@
+# Version control
+.git
+.github
+.gitignore
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+
+auth.json
+**/auth.json
+.npmrc
+**/.npmrc
+
+# Dependencies
+vendor
+node_modules
+
+# Development
+tests
+coverage
+.phpunit.result.cache
+.phpunit.cache
+.php-cs-fixer.cache
+
+# IDE
+.idea
+.vscode
+nbproject
+
+# Laravel
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+bootstrap/cache/*.php
+
+# Compiled assets
+public/build
+public/hot
+
+# Backups and temporary files
+backup
+backups
+*.sql
+*.sql.gz
+*.log
+*.tmp
+
+# OS
+.DS_Store
+Thumbs.db

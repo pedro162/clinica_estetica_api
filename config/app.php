@@ -202,6 +202,8 @@ return [
         App\Providers\Neighborhood\NeighborhoodProvider::class,
         App\Providers\Category\CategoryProvider::class,
         App\Providers\WorkOrder\WorkOrderProvider::class,
+        //App\Providers\WorkOrderIntegrationServiceProvider::class,
+        //App\Providers\WorkOrderIntegrationServiceProvider::class,
     ],
 
     /*

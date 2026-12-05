@@ -17,7 +17,15 @@ RUN apt-get update && apt-get install -y \
     libsodium-dev \
     supervisor \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install gd zip pdo_mysql bcmath soap sockets sodium \
+    && docker-php-ext-install \
+    gd \
+    zip \
+    pdo_mysql \
+    bcmath \
+    soap \
+    sockets \
+    sodium \
+    pcntl \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*  # Limpa o cache
 
@@ -55,6 +63,8 @@ RUN chown -R laravel:laravel /var/run/php /var/log
 
 RUN touch /var/log/supervisord.log && \
     chown laravel:laravel /var/log/supervisord.log
+
+RUN mkdir -p /etc/supervisor/integration.d
 
 # Trocar para o usuário não-root
 USER laravel

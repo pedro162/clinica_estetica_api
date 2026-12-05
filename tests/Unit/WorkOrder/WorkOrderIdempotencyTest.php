@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Unit\WorkOrder;
+namespace Tests\WorkOrder;
 
 use Tests\TestCase;
 
