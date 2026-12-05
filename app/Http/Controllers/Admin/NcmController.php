@@ -38,11 +38,9 @@ class NcmController extends Controller
 
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -56,7 +54,6 @@ class NcmController extends Controller
                             break;
                         case 'ncm':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -70,7 +67,6 @@ class NcmController extends Controller
                             break;
                         case 'nome_ncm':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -78,19 +74,16 @@ class NcmController extends Controller
                                     $val = substr($val, 0, -1);
                                 }
 
-                                $registro->where('ncms.nmNcm', 'like', '%'.$val.'%');
+                                $registro->where('ncms.nmNcm', 'like', '%' . $val . '%');
                             }
                             break;
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -102,16 +95,12 @@ class NcmController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
-
-
                             }
 
                             break;
@@ -119,10 +108,8 @@ class NcmController extends Controller
                         case 'campos':
                             if (is_array($val) && count($val) > 0) {
                                 //$campos = $this->montaCamposConsulta($registro, $val);
-
                             }
                             break;
-
                     }
                 }
             }
@@ -130,7 +117,6 @@ class NcmController extends Controller
                 $registro->select($campos);
             } else {
                 $registro->select('ncms.*');
-
             }
 
             $registro = $registro->where('ncms.active', '=', 'yes')->get();
@@ -139,7 +125,6 @@ class NcmController extends Controller
             \DB::commit();
 
             return view('admin.ncm.index', compact('registro', 'consulta'));
-
         } catch (NcmException $e) {
             \DB::rollback();
 
@@ -147,7 +132,6 @@ class NcmController extends Controller
             return view('layouts._admin._error', compact('msg'));
 
             //return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -181,7 +165,6 @@ class NcmController extends Controller
     public function store(Request $request)
     {
         try {
-
             \DB::beginTransaction();
             $dados = $request->all();
 
@@ -206,16 +189,14 @@ class NcmController extends Controller
             if ($registro) {
                 return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
             } else {
-                throw new NcmException('Erro ao cadastrar NCM');
+                throw new NcmException(__('ncm.create_error'));
             }
-
         } catch (NcmException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 400);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 400);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -223,7 +204,6 @@ class NcmController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
@@ -231,9 +211,7 @@ class NcmController extends Controller
 
 
             if ($id <= 0) {
-
-                throw new NcmException('Parâmetro ínválido');
-
+                throw new NcmException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -242,30 +220,24 @@ class NcmController extends Controller
             ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-
-                throw new NcmException('Ncm não encontrado');
+                throw new NcmException(__('ncm.not_found'));
             }
 
             \DB::commit();
 
             //return view('admin.produto.info', compact('registro'));
             return view('admin.ncm.info', compact('registro', 'idAssistente', 'callBack'));
-
         } catch (NcmException $e) {
-
             \DB::rollback();
 
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 400);
-
         } catch (\Exception $e) {
-
-            $msg = 'Ocorreum um erro no servidor: '.$e->getMessage();
+            $msg = __('messages.server_error_message', ['message' => $e->getMessage()]);
             return view('layouts._admin._error', compact('msg'));
             // \Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -278,7 +250,6 @@ class NcmController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -288,7 +259,7 @@ class NcmController extends Controller
             }
 
             if ($id <= 0) {
-                throw new NcmException('Parâmetro ínválido');
+                throw new NcmException(__('messages.invalid_parameter'));
             }
 
             $registro = null;
@@ -301,28 +272,24 @@ class NcmController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new NcmException('Registro não encontrado');
-
+                throw new NcmException(__('messages.record_not_found'));
             }
 
             \DB::commit();
 
             return view('admin.ncm.edit', compact('registro', 'marcas', 'categorias', 'idAssistente', 'callBack'));
-
         } catch (\NcmException $e) {
             \DB::rollback();
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
 
             return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 400);
-
         } catch (\Exception $e) {
             \DB::rollback();
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
-
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
         }
     }
 
@@ -362,10 +329,7 @@ class NcmController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => $ncm, 'class' => 'sucess'], 200);
-
-
         } catch (NcmException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -374,7 +338,7 @@ class NcmController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -388,7 +352,6 @@ class NcmController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             $dadosRequest = [];
@@ -402,9 +365,7 @@ class NcmController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
-
         } catch (NcmException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -413,7 +374,7 @@ class NcmController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -424,12 +385,10 @@ class NcmController extends Controller
 
         $isReload = isset($dados['isReload']) && $dados['isReload'] == true ? $dados['isReload'] : false;
         if ($isReload) {
-
             return view('admin.ncm.head_refresh', compact('isReload'));
         } else {
             return view('admin.ncm.head', compact('isReload'));
         }
-
     }
 
     /**
@@ -441,7 +400,6 @@ class NcmController extends Controller
     public function tributar(Request $request, $id, $idAssistente)
     {
         try {
-
             $dados = $request->all();
 
             $id = $id ?? $dados['id'];
@@ -462,14 +420,12 @@ class NcmController extends Controller
             \DB::commit();
 
             return view('admin.ncm.tributar', compact('registro', 'idAssistente', 'callBack'));
-
         } catch (NcmException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 400);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 400);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 }

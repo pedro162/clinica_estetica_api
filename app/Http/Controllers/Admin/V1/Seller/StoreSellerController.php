@@ -36,7 +36,7 @@ class StoreSellerController extends Controller
             DB::beginTransaction();
             $data = $this->service->store(CreateSellerCommand::build($request->validated()));
             DB::commit();
-            return ApiResponseClass::sendRequest(new SellerResource($data->refresh()), 'Seller Created Successful', JsonResponse::HTTP_CREATED);
+            return ApiResponseClass::sendRequest(new SellerResource($data->refresh()), __('seller.created'), JsonResponse::HTTP_CREATED);
         } catch (ServicoException $e) {
             DB::rollback();
 

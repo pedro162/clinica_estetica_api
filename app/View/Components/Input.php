@@ -21,14 +21,14 @@ class Input extends Component
      * @return void
      */
     public function __construct(
-        $label       =  '',
-        $value       =  '',
-        $name        =  '',
-        $class       =  '',
-        $onChange    =  '',
-        $onClick     =  '',
-        $type        =  '',
-        $id          =  '',
+        $label = '',
+        $value = '',
+        $name = '',
+        $class = '',
+        $onChange = '',
+        $onClick = '',
+        $type = '',
+        $id = '',
         $classContainer = ''
     ) {
 
@@ -41,8 +41,6 @@ class Input extends Component
         $this->type       =   $type;
         $this->id         =   $id;
         $this->classContainer = $classContainer;
-
-
     }
 
     /**
@@ -100,5 +98,4 @@ class Input extends Component
     {
         return $this->classContainer;
     }
-
 }

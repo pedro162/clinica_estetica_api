@@ -11,7 +11,7 @@ class StoreCategoryControllerTest extends TestCase
 {
     //use RefreshDatabase;
 
-    public function test_store_category_returns_created(): void
+    public function testStoreCategoryReturnsCreated(): void
     {
         $user = factory(User::class)->create();
         $category = factory(Category::class)->create();

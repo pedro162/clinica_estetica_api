@@ -1,7 +1,9 @@
 <?php
 
+namespace Database\Seeds;
+
 use Illuminate\Database\Seeder;
-use \App\SimpleTenantDatabase;
+use App\SimpleTenantDatabase;
 use Illuminate\Support\Facades\Log;
 
 class SimpleTenantDatabaseSeeder extends Seeder

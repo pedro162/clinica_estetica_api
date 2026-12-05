@@ -16,8 +16,7 @@ class FilialHelper extends BaseHelper
         $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
         if ($id <= 0) {
-
-            throw new FilialException('Parâmetro inválido. Entre em contato com o supote.');
+            throw new FilialException(__('messages.invalid_parameter_contact_support'));
         }
 
         $registro = null;
@@ -26,8 +25,7 @@ class FilialHelper extends BaseHelper
             ->where('id', '=', $id)->first();
 
         if ($registro == null) {
-
-            throw new FilialException('Registro não encontrado.');
+            throw new FilialException(__('messages.record_not_found'));
         }
 
         $registro->logradouro = $registro->logradouro ? $registro->logradouro->where('importancia', '=', 'principal')->first()->estado_logradouro->pais : null;
@@ -36,7 +34,7 @@ class FilialHelper extends BaseHelper
         $registro->pessoa;
 
         if ($registro == null) {
-            throw new PaisException('Registro não encontrado');
+            throw new PaisException(__('messages.record_not_found'));
         }
 
         return $registro;
@@ -52,11 +50,11 @@ class FilialHelper extends BaseHelper
         $pessoa = Pessoa::where('active', '=', 'yes')->where('id', '=', $dados['pessoa_id'])->first();
 
         if (!$pessoa) {
-            throw new FilialException('Pessoa não identificada');
+            throw new FilialException(__('messages.person_not_identified'));
         }
 
         if (Filial::where('pessoa_id', '=', $pessoa->id)->first()) {
-            throw new FilialException('Já existe uma filial para a pessoa informada.');
+            throw new FilialException(__('branch.person_already_has_branch'));
         }
 
         $dadosFilial                        = [];
@@ -69,7 +67,7 @@ class FilialHelper extends BaseHelper
         $registro             = Filial::create($dadosFilial);
 
         if (!$registro) {
-            throw new PaisException('Erro ao cadastrar');
+            throw new PaisException(__('messages.create_error'));
         }
 
         return $registro;
@@ -88,7 +86,6 @@ class FilialHelper extends BaseHelper
 
         $ordem = $consulta['ordem'] ?? 'id-desc';
         if (!(isset($consulta['ordem']) && strlen($consulta['ordem']) > 0)) {
-
             $ordem = $consulta['ordem'] = 'id-desc';
         }
 
@@ -99,13 +96,11 @@ class FilialHelper extends BaseHelper
 
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                     case 'filial_id':
                     case 'codigo_to_search':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -119,7 +114,6 @@ class FilialHelper extends BaseHelper
                         break;
                     case 'pessoa_id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -133,7 +127,6 @@ class FilialHelper extends BaseHelper
                         break;
 
                     case 'pessoa_name':
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -166,8 +159,6 @@ class FilialHelper extends BaseHelper
                         $registro->where('name', 'like', '%' . $val . '%');
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -179,11 +170,9 @@ class FilialHelper extends BaseHelper
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }

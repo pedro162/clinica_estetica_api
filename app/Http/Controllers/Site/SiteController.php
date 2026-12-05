@@ -21,15 +21,12 @@ class SiteController extends Controller
         $registros = \DB::table('produtos')->join('categoria_produto', function ($join) {
 
             $join->on('produtos.id', '=', 'categoria_produto.produto_id');
-
         })->join('categorias', function ($join) {
 
             $join->on('categorias.id', '=', 'categoria_produto.categoria_id');
-
         })->join('marcas', function ($join) {
 
             $join->on('marcas.id', '=', 'produtos.marca_id');
-
         })->select('produtos.*', 'categorias.name as categoria', 'marcas.name as marca')
             ->where('categoria_produto.active', '=', 'yes')
             ->where('categoria_produto.tipo', '=', 'principal')->get();
@@ -104,5 +101,4 @@ class SiteController extends Controller
     {
         //
     }
-
 }

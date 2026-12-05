@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 
-class AddTenantIdToAllTables extends Migration
+return new class extends Migration
 {
     public function up()
     {
@@ -21,13 +21,15 @@ class AddTenantIdToAllTables extends Migration
             $tableName = $table->{'Tables_in_' . $databaseName};
 
             // Ignore tabelas que não precisam da coluna tenant_id
-            if (in_array($tableName, [
-                'migrations', 
-                'password_resets', 
-                'failed_jobs', 
-                'personal_access_tokens', 
+            if (
+                in_array($tableName, [
+                'migrations',
+                'password_resets',
+                'failed_jobs',
+                'personal_access_tokens',
                 'simple_tenant_databases'
-            ])) {
+                ])
+            ) {
                 continue;
             }
 
@@ -54,13 +56,15 @@ class AddTenantIdToAllTables extends Migration
         foreach ($tables as $table) {
             $tableName = $table->{'Tables_in_' . $databaseName};
 
-            if (in_array($tableName, [
-                'migrations', 
-                'password_resets', 
-                'failed_jobs', 
-                'personal_access_tokens', 
+            if (
+                in_array($tableName, [
+                'migrations',
+                'password_resets',
+                'failed_jobs',
+                'personal_access_tokens',
                 'simple_tenant_databases'
-            ])) {
+                ])
+            ) {
                 continue;
             }
 
@@ -72,4 +76,4 @@ class AddTenantIdToAllTables extends Migration
             });
         }
     }
-}
+};

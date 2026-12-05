@@ -15,7 +15,7 @@ class CreateCreditCardBrandCommandTest extends TestCase
      * @dataProvider entityDataProvider
      * @return void
      */
-    public function test_create_a_new_credit_card_brand_command($data): void
+    public function testCreateANewCreditCardBrandCommand($data): void
     {
         $entity = CreateCreditCardBrandCommand::build($data);
         $this->assertInstanceOf(CreateCreditCardBrandCommand::class, $entity);
@@ -31,7 +31,7 @@ class CreateCreditCardBrandCommandTest extends TestCase
      * @dataProvider entityDataProvider
      * @return void
      */
-    public function test_create_a_new_credit_card_brand_teste_command($data): void
+    public function testCreateANewCreditCardBrandTesteCommand($data): void
     {
         $entity = CreateCreditCardBrandCommand::build($data);
         $this->assertInstanceOf(CreateCreditCardBrandCommand::class, $entity);
@@ -48,7 +48,7 @@ class CreateCreditCardBrandCommandTest extends TestCase
      * @dataProvider entityModelPropertiesDataProvider
      * @return void
      */
-    public function test_create_a_new_credit_card_brand_command_with_model_properties($data): void
+    public function testCreateANewCreditCardBrandCommandWithModelProperties($data): void
     {
         $entity = CreateCreditCardBrandCommand::build($data);
         $this->assertInstanceOf(CreateCreditCardBrandCommand::class, $entity);

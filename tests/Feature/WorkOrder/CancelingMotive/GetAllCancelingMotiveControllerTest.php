@@ -9,7 +9,7 @@ use Tests\TestCase;
 
 class GetAllCancelingMotiveControllerTest extends TestCase
 {
-    public function test_can_get_all_canceling_motives(): void
+    public function testCanGetAllCancelingMotives(): void
     {
         $user = factory(User::class)->create();
         factory(CancelingMotive::class)->create();

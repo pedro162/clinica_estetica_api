@@ -15,7 +15,8 @@ $factory->define(OrdemServico::class, function (Faker $faker) {
         'observacao'     => $faker->sentence,
         'dsArquivo'      => null,
         'pessoa_id'      => Pessoa::first() ? Pessoa::first()->id : factory(Pessoa::class)->create()->id,
-        'pessoa_rca_id'  => Rca::first() ? Rca::first()->id : factory(Rca::class)->create()->id,
+        // pessoa_rca_id referencia pessoas.id (pessoa do vendedor).
+        'pessoa_rca_id'  => Rca::first() ? Rca::first()->pessoa_id : \Database\Factories\RcaFactory::new()->create()->pessoa_id,
         'filial_id'      => Filial::first() ? Filial::first()->id : factory(Filial::class)->create()->id,
         'user_id'        => User::first() ? User::first()->id : factory(User::class)->create()->id,
         'user_update_id' => User::first() ? User::first()->id : factory(User::class)->create()->id,

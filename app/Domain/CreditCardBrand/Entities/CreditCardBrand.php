@@ -5,9 +5,6 @@ namespace App\Domain\CreditCardBrand\Entities;
 use App\Domain\BaseEntity\Entities\BaseEntity;
 use App\Domain\BaseEntity\ValueObjects\BaseEntityTenantId;
 use App\Domain\BaseEntity\ValueObjects\BaseEntityUserId;
-
-;
-
 use App\BandeiraCartao;
 use App\Domain\CreditCardBrand\ValueObjects\CreditCardBrandId;
 use App\Domain\CreditCardBrand\ValueObjects\CreditCardBrandIsStandard;

@@ -22,6 +22,8 @@ interface AccountReceivableItemApplicationServiceInterface
 
     public function getAll(array $data = []): ?Collection;
 
+    public function payOff(int $id, array $data): ?ContaReceberItem;
+
     public function reverse(
         CreateAccountReceivableItemCommand $command
     ): ?ContaReceberItem;

@@ -81,7 +81,7 @@ class PagBank
         $response_array = json_decode($response, true);
 
         if ($err) {
-            throw new Exception('cURL Error #:' . $err);
+            throw new Exception(__('messages.curl_error', ['error' => $err]));
         }
 
         if (in_array($httpCode, [200])) {
@@ -90,11 +90,11 @@ class PagBank
         }
 
         if ($httpCode >= 400) {
-            throw new Exception('cURL Error #:' . $err);
+            throw new Exception(__('messages.curl_error', ['error' => $err]));
         }
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new Exception('JSON Decode Error: ' . json_last_error_msg());
+            throw new Exception(__('messages.json_decode_error', ['error' => json_last_error_msg()]));
         }
         return ['response' => $response, 'response_array' => $response_array, 'http_response_code' => $httpCode, 'public_key' => $public_key, 'created_at' => $created_at];
     }
@@ -133,7 +133,7 @@ class PagBank
         $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
         if ($err) {
-            throw new Exception('cURL Error #:' . $err);
+            throw new Exception(__('messages.curl_error', ['error' => $err]));
         }
 
         $response_array = json_decode($response, true);
@@ -144,11 +144,11 @@ class PagBank
         }
 
         if ($httpCode >= 400) {
-            throw new Exception('cURL Error #:' . $err);
+            throw new Exception(__('messages.curl_error', ['error' => $err]));
         }
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new Exception('JSON Decode Error: ' . json_last_error_msg());
+            throw new Exception(__('messages.json_decode_error', ['error' => json_last_error_msg()]));
         }
         //PaymentApiException
         return ['response' => $response, 'response_array' => $response_array, 'http_response_code' => $httpCode, 'public_key' => $public_key, 'created_at' => $created_at];
@@ -189,7 +189,7 @@ class PagBank
         $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
         if ($err) {
-            throw new Exception('cURL Error #:' . $err);
+            throw new Exception(__('messages.curl_error', ['error' => $err]));
         }
 
         $response_array = json_decode($response, true);
@@ -200,11 +200,11 @@ class PagBank
         }
 
         if ($httpCode >= 400) {
-            throw new Exception('cURL Error #:' . $err);
+            throw new Exception(__('messages.curl_error', ['error' => $err]));
         }
 
         if (json_last_error() !== JSON_ERROR_NONE) {
-            throw new Exception('JSON Decode Error: ' . json_last_error_msg());
+            throw new Exception(__('messages.json_decode_error', ['error' => json_last_error_msg()]));
         }
         //PaymentApiException
         return ['response' => $response, 'response_array' => $response_array, 'http_response_code' => $httpCode, 'public_key' => $public_key, 'created_at' => $created_at];

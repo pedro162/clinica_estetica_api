@@ -40,14 +40,12 @@ class ProdutoRequest extends FormRequest
     public function messages()
     {
         return [
-            'name.required' => 'Informe o nome do produto',
-            'description.required' => 'Informe uma descrição para o produto',
-            'marca_id.required' => 'Informe uma marca para o produto',
-            'imagem.required' => 'Carregue uma imagem para o produto',
-            'categoria_id.required' => 'Informe uma categoria para o produto'
+            'name.required' => __('product.name_required'),
+            'description.required' => __('product.description_required'),
+            'marca_id.required' => __('product.brand_required'),
+            'imagem.required' => __('product.image_required'),
+            'categoria_id.required' => __('product.category_required')
 
         ];
     }
-
-
 }

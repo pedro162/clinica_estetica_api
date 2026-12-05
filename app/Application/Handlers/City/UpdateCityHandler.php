@@ -6,9 +6,6 @@ use App\Application\Commands\City\CreateCityCommand;
 use App\Domain\City\Entities\City;
 use App\Domain\City\Repositories\CityRepositoryInterface;
 
-;
-
-
 class UpdateCityHandler
 {
     private CityRepositoryInterface $repository;

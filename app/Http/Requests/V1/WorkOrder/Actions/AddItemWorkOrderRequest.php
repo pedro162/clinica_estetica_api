@@ -14,10 +14,12 @@ class AddItemWorkOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'servico_id' => 'required|min:1',
-            'qtd' => 'required|min:1',
-            'vrItem' => 'required|min:0.01',
-            'pct_desconto' => 'max:100',
+            'servico_id' => 'required|integer|exists:App\Servico,id',
+            'qtd' => 'required|numeric|gt:0',
+            'vrItem' => 'required|numeric|min:0.01',
+            'pct_desconto' => 'nullable|numeric|min:0|max:100',
+            'vrItemBruto' => 'nullable|numeric|min:0',
+            'os_item_id' => 'nullable|integer|min:1',
         ];
     }
 }

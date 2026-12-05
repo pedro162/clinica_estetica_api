@@ -48,7 +48,7 @@ class PersonAddressController extends Controller
     public function store(StorePersonAddressRequest $request)
     {
         $data = $this->service->store(CreatePersonAddressCommand::build($request->validated()));
-        return ApiResponseClass::sendRequest(new PersonAddressResource($data), 'PersonAddress Created Successful', 201);
+        return ApiResponseClass::sendRequest(new PersonAddressResource($data), __('person_address.created'), 201);
     }
 
     /**

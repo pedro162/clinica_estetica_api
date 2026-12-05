@@ -10,6 +10,7 @@ class ParametroUser extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $primaryKey    = 'id';
     protected $table         = 'parametro_users';
     protected $fillable     = [

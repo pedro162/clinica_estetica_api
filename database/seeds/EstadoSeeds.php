@@ -1,5 +1,7 @@
 <?php
 
+namespace Database\Seeds;
+
 use Illuminate\Database\Seeder;
 use App\Estado;
 use App\User;
@@ -24,7 +26,7 @@ class EstadoSeeds extends Seeder
                 'user_id'           =>  User::first()->id,
                 'user_update_id'    =>  null,
                 'active'            =>  'yes',
-        
+
             ]
         );
     }

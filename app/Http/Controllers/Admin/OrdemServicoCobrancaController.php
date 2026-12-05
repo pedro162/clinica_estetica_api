@@ -21,7 +21,6 @@ class OrdemServicoCobrancaController extends Controller
      */
     public function index(Request $request)
     {
-
     }
 
     /**
@@ -31,7 +30,6 @@ class OrdemServicoCobrancaController extends Controller
      */
     public function create(Request $request, $idAssistente)
     {
-
     }
 
     /**
@@ -56,29 +54,29 @@ class OrdemServicoCobrancaController extends Controller
 
             $ordemServico = OrdemServico::where('active', '=', 'yes')->where('id', '=', $dados['ordem_servico_id'])->first();
             if (! $ordemServico) {
-                throw new OrdemServicoCobrancaException('Ordem de serviço não identificada. Tente novamente ou entre em contato com o suporte.');
+                throw new OrdemServicoCobrancaException(__('work_order.work_order_not_found'));
             }
 
             $filial = Filial::where('id', '=', $ordemServico->filial->id)->where('active', '=', 'yes')->first();
             if (! $filial) {
-                throw new OrdemServicoCobrancaException('Filial não identificada');
+                throw new OrdemServicoCobrancaException(__('messages.branch_not_identified'));
             }
 
             $formaPagamento = FormaPagamento::where('active', '=', 'yes')->where('id', '=', $dados['forma_pagamento_id'])->first();
             if (! $formaPagamento) {
-                throw new OrdemServicoCobrancaException('Forma de pagamento não identificada');
+                throw new OrdemServicoCobrancaException(__('work_order_charge.payment_method_not_identified'));
             }
 
             $operadorFinanceiro = $formaPagamento->operadorFinanceiro()->where('operador_financeiros.active', '=', 'yes')->where('operador_financeiros.id', '=', $dados['operador_financeiro_id'])->first();
 
             $planoPagamento = $formaPagamento->planoPagamento()->where('plano_pagamentos.active', '=', 'yes')->where('plano_pagamentos.id', '=', $dados['plano_pagamento_id'])->first();
             if (! $planoPagamento) {
-                throw new OrdemServicoCobrancaException('Plano de pagamento não identificada');
+                throw new OrdemServicoCobrancaException(__('work_order_charge.payment_plan_not_identified'));
             }
 
             if ($formaPagamento->hasOperadorFinanceiro == 'yes') {
                 if (! $operadorFinanceiro) {
-                    throw new OrdemServicoCobrancaException('Operador financeiro não identificado');
+                    throw new OrdemServicoCobrancaException(__('work_order_charge.financial_operator_not_identified'));
                 }
             }
 
@@ -94,7 +92,7 @@ class OrdemServicoCobrancaController extends Controller
             $vrSaldoCobrancas = $vrOrdemServico - $totalCobrancasAdicionadas;
 
             if ($vrSaldoCobrancas <= 0) {
-                throw new OrdemServicoCobrancaException('Não há mais saldo para novas cobraças');
+                throw new OrdemServicoCobrancaException(__('work_order_charge.no_balance'));
             }
 
             /*
@@ -133,7 +131,7 @@ class OrdemServicoCobrancaController extends Controller
             if ($vrProximoSaldo < 0) {
                 $difCob = abs($vrProximoSaldo);
                 if ($difCob > 0.02) {
-                    throw new OrdemServicoCobrancaException('Você tentou adicionar uma cobrança de '.number_format($dadosRequest['vr_final'], 2, ',', '.').', mas o saldo para novas cobranças é de '.number_format($vrSaldoCobrancas, 2, ',', '.'));
+                    throw new OrdemServicoCobrancaException(__('work_order_charge.charge_exceeds_balance', ['amount' => number_format($dadosRequest['vr_final'], 2, ',', '.'), 'balance' => number_format($vrSaldoCobrancas, 2, ',', '.')]));
                 }
             }
 
@@ -142,20 +140,17 @@ class OrdemServicoCobrancaController extends Controller
             \DB::commit();
 
             if (! $form) {
-                throw new OrdemServicoCobrancaException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte.');
+                throw new OrdemServicoCobrancaException(__('messages.operation_error'));
             }
 
             return response()->json(['mensagem' => $form, 'class' => 'success'], 200);
-
         } catch (OrdemServicoCobrancaException $e) {
             \DB::rollback();
             return response()->json(['mensagem' => $e->getMessage()], 404);
             //return response()->json(['mensagem'=>$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
         } catch (\Error $e) {
             \DB::rollback();
             return response()->json(['mensagem' => $e->getMessage()], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
             return response()->json(['mensagem' => $e->getMessage()], 500);
@@ -171,7 +166,6 @@ class OrdemServicoCobrancaController extends Controller
      */
     public function show(Request $request, $id, $idAssistente)
     {
-
     }
 
 
@@ -179,13 +173,11 @@ class OrdemServicoCobrancaController extends Controller
     {
 
         try {
-
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             if ($id <= 0) {
-                throw new OrdemServicoCobrancaException('Parâmetro ínválido');
+                throw new OrdemServicoCobrancaException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -208,24 +200,21 @@ class OrdemServicoCobrancaController extends Controller
 
 
             if ($registro == null) {
-                throw new OrdemServicoCobrancaException(' não encontrado');
+                throw new OrdemServicoCobrancaException(__('messages.record_not_found'));
             }
 
             \DB::commit();
 
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 200);
-
         } catch (OrdemServicoCobrancaException $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Error $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 500);
         }
     }
 
@@ -240,7 +229,6 @@ class OrdemServicoCobrancaController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -250,19 +238,10 @@ class OrdemServicoCobrancaController extends Controller
             }
 
             if ($id <= 0) {
-
-
-
             }
-
-
-
         } catch (\Exception $e) {
-
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
-
         }
     }
 
@@ -276,7 +255,6 @@ class OrdemServicoCobrancaController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -288,7 +266,7 @@ class OrdemServicoCobrancaController extends Controller
             $idAssistente   =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ((!isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['error' => 'Parâmetro inválido']], 400);
+                return response()->json(['errors' => ['error' => __('messages.invalid_parameter')]], 400);
             }
 
             $registro = OrdemServicoCobranca::where('active', '=', 'yes')->where('id', '=', $id)->first();
@@ -300,26 +278,22 @@ class OrdemServicoCobrancaController extends Controller
 
 
             if (! $registro) {
-                throw new OrdemServicoCobrancaException('Registro não encontrado');
+                throw new OrdemServicoCobrancaException(__('messages.record_not_found'));
             }
 
 
             \DB::commit();
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 200);
-
         } catch (OrdemServicoCobrancaException $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Error $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 500);
         }
-
     }
 
 
@@ -332,50 +306,42 @@ class OrdemServicoCobrancaController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             if ($id <= 0) {
-                return response()->json([['mensagem' => 'Parâmetro inválido', 'class' => 'warning'], 400]);
-
+                return response()->json([['mensagem' => __('messages.invalid_parameter'), 'class' => 'warning'], 400]);
             }
 
             $registro = OrdemServicoCobranca::where('active', '=', 'yes')
                 ->where('id', '=', $id)->first();
             if (! $registro) {
-                throw new OrdemServicoCobrancaException('Registro não identificado');
-
+                throw new OrdemServicoCobrancaException(__('messages.record_not_identified'));
             }
 
             $response = $registro->update(['active' => 'no']);
 
             if ($response == null) {
-                throw new OrdemServicoCobrancaException('Erro ao exclir cobrança. Tente novamente ou entre em contato com o suporte.');
+                throw new OrdemServicoCobrancaException(__('work_order_charge.delete_error'));
             }
 
             $registro->delete();
 
             \DB::commit();
-            return response()->json(['mensagem' => 'Registro deletado com sucesso', 'class' => 'success'], 200);
-
+            return response()->json(['mensagem' => __('messages.record_deleted'), 'class' => 'success'], 200);
         } catch (OrdemServicoCobrancaException $e) {
             \DB::rollback();
             return response()->json(['mensagem' => $e->getMessage()], 404);
-
         } catch (\Error $e) {
             \DB::rollback();
             return response()->json(['mensagem' => $e->getMessage()], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 500);
         }
     }
 
     public function head(Request $request)
     {
-
-
     }
 
 
@@ -388,7 +354,6 @@ class OrdemServicoCobrancaController extends Controller
     public function json(Request $request)
     {
         try {
-
             //$this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -403,25 +368,20 @@ class OrdemServicoCobrancaController extends Controller
             $registro = \DB::table('operador_financeiros as opf')->join('pessoas as p', function ($join) {
 
                 $join->on('opf.pessoa_id', '=', 'p.id');
-
             })->leftJoin('oper_forma_pgto as opfpgto', function ($join) {
 
                 $join->on('opf.id', '=', 'opfpgto.oper_pagamentos_id');
-
             })->leftJoin('forma_pagamentos as fpto', function ($join) {
 
                 $join->on('opfpgto.forma_pagamentos_id', '=', 'fpto.id');
-
             });
 
             $campos =  null;
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -435,7 +395,6 @@ class OrdemServicoCobrancaController extends Controller
                             break;
                         case 'forma_pagamentos_id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -449,7 +408,6 @@ class OrdemServicoCobrancaController extends Controller
                             break;
                         case 'nome_operador':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -457,19 +415,16 @@ class OrdemServicoCobrancaController extends Controller
                                     $val = substr($val, 0, -1);
                                 }
 
-                                $registro->where('p.name', 'like', '%'.$val.'%');
+                                $registro->where('p.name', 'like', '%' . $val . '%');
                             }
                             break;
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -481,16 +436,12 @@ class OrdemServicoCobrancaController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
-
-
                             }
 
                             break;
@@ -498,19 +449,15 @@ class OrdemServicoCobrancaController extends Controller
                         case 'campos':
                             if (is_array($val) && count($val) > 0) {
                                 $campos = $this->montaCamposConsulta($registro, $val);
-
                             }
                             break;
-
                     }
                 }
             }
             if ($campos) {
                 $registro->select($campos);
-
             } else {
                 $registro->select('opf.*', 'p.name', 'fpto.name as name_forma_pgto');
-
             }
             //$registro = \App\::where('active', '=', 'yes')->get();
             $registro = $registro->where('opf.active', '=', 'yes')->get();
@@ -529,14 +476,12 @@ class OrdemServicoCobrancaController extends Controller
 
 
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 201);
-
         } catch (OrdemServicoCobrancaException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -562,21 +507,21 @@ class OrdemServicoCobrancaController extends Controller
             'plano_pagamento_id' => 'required|min:1',
             'vr_cobranca' => 'required|min:0.01',
         ], [
-            'ordem_servico_id.required' => 'Informe uma ordem de serviço válida.',
-            'ordem_servico_id.min' => 'O código da ordem de serviço devere ser maior ou igual a :min.',
-            'forma_pagamento_id.required' => 'Informe uma forma de pagamento válida.',
-            'forma_pagamento_id.min' => 'O código da forma de pagamento deve ser maior ou igual a :min.',
-            'plano_pagamento_id.required' => 'Informe um plano de pagamento válido.',
-            'plano_pagamento_id.min' => 'O código od plano de pagamento deve ser maior ou igual a :min.',
-            'vr_cobranca.required' => 'Informe um valor de cobrança válido.',
-            'vr_cobranca.min' => 'O valor da cobrança deve ser maior ou igual a :min.',
+            'ordem_servico_id.required' => __('work_order_charge.work_order_required'),
+            'ordem_servico_id.min' => __('work_order_charge.work_order_min'),
+            'forma_pagamento_id.required' => __('work_order_charge.payment_method_required'),
+            'forma_pagamento_id.min' => __('work_order_charge.payment_method_min'),
+            'plano_pagamento_id.required' => __('work_order_charge.payment_plan_required'),
+            'plano_pagamento_id.min' => __('work_order_charge.payment_plan_min'),
+            'vr_cobranca.required' => __('work_order_charge.amount_required'),
+            'vr_cobranca.min' => __('work_order_charge.amount_min'),
         ]);
 
         if ($validator->fails()) {
             $errors = $validator->errors();
             $msg = '';
             foreach ($errors->all() as $mensagem) {
-                $msg .= $mensagem.'<br/>';
+                $msg .= $mensagem . '<br/>';
             }
 
             throw new OrdemServicoCobrancaException($msg);

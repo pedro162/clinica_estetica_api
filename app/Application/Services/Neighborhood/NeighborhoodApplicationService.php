@@ -32,7 +32,7 @@ class NeighborhoodApplicationService implements NeighborhoodApplicationServiceIn
         $neighborhood = $this->repository->findById(new NeighborhoodId((string)$id));
 
         if (!$neighborhood) {
-            abort(404, 'Neighborhood not found');
+            abort(404, __('neighborhood.not_found'));
         }
 
         return $neighborhood;

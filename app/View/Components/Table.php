@@ -76,7 +76,6 @@ class Table extends Component
         $this->setPesquisar($pesquisar);
         $this->setCallbackPesquisa($callbackPesquisa);
         $this->setUrlPesquisa($urlPesquisa);
-
     }
 
 
@@ -206,6 +205,4 @@ class Table extends Component
     {
         return $this->urlPesquisa ?? false;
     }
-
-
 }

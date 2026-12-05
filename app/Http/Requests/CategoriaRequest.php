@@ -35,7 +35,7 @@ class CategoriaRequest extends FormRequest
     public function messages()
     {
         return [
-            'name.required' => 'Informe o nome da categoria'
+            'name.required' => __('category.name_required')
         ];
     }
 }

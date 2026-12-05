@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateAtendimentoAddTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -17,7 +17,7 @@ class CreateAtendimentoAddTable extends Migration
             $table->date('dt_fim')->nullable()->default(null);
             $table->time('hr_fim')->nullable()->default(null);
             $table->string("name_atendido")->nullable(true)->default(null);
-            $table->enum('tipo',['servico', 'avaliacao', 'consulta', 'retorno'])->default('consulta');
+            $table->enum('tipo', ['servico', 'avaliacao', 'consulta', 'retorno'])->default('consulta');
         });
     }
 
@@ -31,7 +31,5 @@ class CreateAtendimentoAddTable extends Migration
         Schema::table('atendimentos', function (Blueprint $table) {
             //
         });
-        
-
     }
-}
+};

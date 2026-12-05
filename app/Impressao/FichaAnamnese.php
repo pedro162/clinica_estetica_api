@@ -460,7 +460,7 @@ class FichaAnamnese extends Common
 
 
         /**/
-    } //fim da função montaDANFE
+    }
 
 
     /**
@@ -814,7 +814,7 @@ class FichaAnamnese extends Common
 
 
         return $y1;
-    } //fim cabecalhoDANFE
+    }
 
 
     protected function pItensDANFE($x, $y, &$nInicio, $hmax, $pag = 0, $totpag = 0, $hCabecItens = 7)
@@ -907,7 +907,6 @@ class FichaAnamnese extends Common
 
                     $hUsado += $h;
                     if ($pag != $totpag) {
-
                         if ($hUsado >= $hmax && $i < $totItens) {
                             //ultrapassa a capacidade para uma única página
                             //o restante dos dados serão usados nas proximas paginas
@@ -1015,7 +1014,6 @@ class FichaAnamnese extends Common
 
         $nInicio = 0;
         if (is_array($agrupadosPedidos)) {
-
             $nInicio = 0;
 
             $dadosLayout = $this->pItensProdutos($x, $y + 15, $nInicio, $hmax, $pag, $totpag, $hCabecItens, $agrupadosPedidos);
@@ -1023,7 +1021,6 @@ class FichaAnamnese extends Common
 
             if ($dadosLayout['incompleto']) {
                 while ($dadosLayout['incompleto']) {
-
                     $this->currentpag++;
 
                     $this->hUsado = 0;

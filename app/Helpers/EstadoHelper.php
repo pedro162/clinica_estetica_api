@@ -16,7 +16,7 @@ class EstadoHelper
         $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
         if ($id <= 0) {
-            throw new EstadoException('Parâmetro ínválido');
+            throw new EstadoException(__('messages.invalid_parameter'));
         }
 
 
@@ -25,7 +25,7 @@ class EstadoHelper
             ->where('id', '=', $id)->first();
 
         if ($registro == null) {
-            throw new EstadoException('Registro não encontrado');
+            throw new EstadoException(__('messages.record_not_found'));
         }
 
         return $registro;
@@ -37,7 +37,7 @@ class EstadoHelper
     {
         $pais = Pais::where('active', '=', 'yes')->where('id', '=', $dados['pais_id'])->first();
         if (! $pais) {
-            throw new EstadoException('País não identificado. Tente novamente ou entre em contato com o suporte.');
+            throw new EstadoException(__('messages.country_not_identified'));
         }
 
         $dadosRequest = [];
@@ -55,7 +55,7 @@ class EstadoHelper
         $registro = Estado::create($dadosRequest);
 
         if (! $registro) {
-            throw new EstadoException('Erro ao cadastrar');
+            throw new EstadoException(__('messages.create_error'));
         }
 
         return $registro;
@@ -91,7 +91,6 @@ class EstadoHelper
 
         $ordem = $consulta['ordem'] ?? 'id-desc';
         if (!(isset($consulta['ordem']) && strlen($consulta['ordem']) > 0)) {
-
             $ordem = $consulta['ordem'] = 'id-desc';
         }
 
@@ -104,11 +103,9 @@ class EstadoHelper
 
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -124,7 +121,6 @@ class EstadoHelper
                     case 'name':
                     case 'name_estado':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -137,7 +133,6 @@ class EstadoHelper
                         break;
                     case 'codEstado':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -150,7 +145,6 @@ class EstadoHelper
                         break;
                     case 'sigla':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -164,13 +158,10 @@ class EstadoHelper
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -182,11 +173,9 @@ class EstadoHelper
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }
@@ -197,7 +186,6 @@ class EstadoHelper
                     case 'campos':
                         if (is_array($val) && count($val) > 0) {
                             //$campos = $this->montaCamposConsulta($registro, $val);
-
                         }
                         break;
                 }

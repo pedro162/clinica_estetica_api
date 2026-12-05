@@ -20,7 +20,6 @@ class ServicoItemController extends Controller
      */
     public function index(Request $request)
     {
-
     }
 
     /**
@@ -30,7 +29,6 @@ class ServicoItemController extends Controller
      */
     public function create(Request $request, $idAssistente)
     {
-
     }
 
     /**
@@ -43,7 +41,6 @@ class ServicoItemController extends Controller
     {
 
         try {
-
             $this->validaAddItemRequest($request);
 
             \DB::beginTransaction();
@@ -64,7 +61,7 @@ class ServicoItemController extends Controller
             $pctAcrecimos   = 0;
 
             if ((!isset($id)) || ($id <= 0)) {
-                throw new OrdemServicoException('Parâmetro para ordem de serviço inválido. Tente novamente ou entre em contato com o suporte');
+                throw new OrdemServicoException(__('work_order.invalid_work_order_parameter'));
             }
 
             $registro = OrdemServico::where('active', '=', 'yes')->where('id', '=', $id)->first();
@@ -78,16 +75,16 @@ class ServicoItemController extends Controller
 
 
             if (! $registro) {
-                throw new OrdemServicoException('Registro não encontrado');
+                throw new OrdemServicoException(__('messages.record_not_found'));
             }
 
             $servico = Servico::where('active', '=', 'yes')->where('id', '=', $idServico)->first();
             if (! $servico) {
-                throw new OrdemServicoException('Serviço não encontrado');
+                throw new OrdemServicoException(__('service.not_found'));
             }
 
             if (! ($servico->vrServico > 0)) {
-                throw new OrdemServicoException('O serviço de código nº '.$servico->id.' está sem preço de venda válido. Entre em contato com o gerente ou administrador.');
+                throw new OrdemServicoException(__('work_order.service_without_price', ['id' => $servico->id]));
             }
 
             //---pegar todas as configurações da tela do usuário
@@ -124,10 +121,8 @@ class ServicoItemController extends Controller
             $pct_desconto   = Utilitarios::removeMaskMoney($pct_desconto);
             if ($pct_desconto > 100) {
                 $pct_desconto = 100;
-
             } elseif ($pct_desconto < 0) {
                 $pct_desconto = 0;
-
             }
 
             $vrDesconto     = $vrItemBruto * ($pct_desconto / 100);
@@ -155,18 +150,15 @@ class ServicoItemController extends Controller
 
             \DB::commit();
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 200);
-
         } catch (OrdemServicoException $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Error $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 500);
         }
     }
 
@@ -180,7 +172,6 @@ class ServicoItemController extends Controller
      */
     public function show(Request $request, $id, $idAssistente)
     {
-
     }
 
 
@@ -188,13 +179,11 @@ class ServicoItemController extends Controller
     {
 
         try {
-
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             if ($id <= 0) {
-                throw new ServicoItemException('Parâmetro ínválido');
+                throw new ServicoItemException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -208,24 +197,21 @@ class ServicoItemController extends Controller
             //$registro->servico = $servico;
 
             if ($registro == null) {
-                throw new ServicoItemException(' não encontrado');
+                throw new ServicoItemException(__('messages.record_not_found'));
             }
 
             \DB::commit();
 
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 200);
-
         } catch (ServicoItemException $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Error $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 500);
         }
     }
 
@@ -240,7 +226,6 @@ class ServicoItemController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -250,19 +235,10 @@ class ServicoItemController extends Controller
             }
 
             if ($id <= 0) {
-
-
-
             }
-
-
-
         } catch (\Exception $e) {
-
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
-
         }
     }
 
@@ -276,7 +252,6 @@ class ServicoItemController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -288,7 +263,7 @@ class ServicoItemController extends Controller
             $idAssistente   =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ((!isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['error' => 'Parâmetro inválido']], 400);
+                return response()->json(['errors' => ['error' => __('messages.invalid_parameter')]], 400);
             }
 
             $registro = ServicoItem::where('active', '=', 'yes')->where('id', '=', $id)->first();
@@ -299,26 +274,22 @@ class ServicoItemController extends Controller
 
 
             if (! $registro) {
-                throw new ServicoItemException('Registro não encontrado');
+                throw new ServicoItemException(__('messages.record_not_found'));
             }
 
 
             \DB::commit();
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 200);
-
         } catch (ServicoItemException $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Error $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 500);
         }
-
     }
 
 
@@ -334,35 +305,37 @@ class ServicoItemController extends Controller
 
 
         if ((!isset($id)) || ($id <= 0)) {
-            throw new ServicoItemException('Parâmetro inválido');
+            throw new ServicoItemException(__('messages.invalid_parameter'));
         }
 
         $registro = OrdemServico::where('active', '=', 'yes')->where('id', '=', $id)->first();
         if (! $registro) {
-            throw new ServicoItemException('Ordem de serviço não identificada. Tente novamente ou entre em contato com o suporte.');
+            throw new ServicoItemException(__('work_order.work_order_not_found'));
         }
 
         $servicosArr = $registro->item()->where('active', '=', 'yes')->get();
         if (! $servicosArr) {
-            throw new ServicoItemException('Servições não identificados. Tente novamente ou entre em contato com o suporte.');
+            throw new ServicoItemException(__('work_order.services_not_found'));
         }
         $vrTotSevicos       = 0;
         $vrTotDesconto      = 0;
         $vrTotServicoFinal  = 0;
 
         foreach ($servicosArr as $item) {
-
             $vrTotSevicos       += $item->vrTotal;
             $vrTotDesconto      += $item->vr_desconto;
             $vrTotServicoFinal  += $item->vr_final;
         }
 
 
+        // vr_desconto do item é unitário: o desconto total da OS é o bruto menos o final.
+        $vrTotDesconto = max(0, $vrTotSevicos - $vrTotServicoFinal);
+
         $dadosRequest = [];
         $dadosRequest['vrTotal']          = $vrTotSevicos;
         $dadosRequest['vr_final']         = $vrTotServicoFinal;
         $dadosRequest['vr_desconto']      = $vrTotDesconto;
-        $dadosRequest['pct_desconto']     = ($vrTotDesconto / $vrTotSevicos) * 100;
+        $dadosRequest['pct_desconto']     = $vrTotSevicos > 0 ? ($vrTotDesconto / $vrTotSevicos) * 100 : 0;
         $dadosRequest['pct_acrescimo']    = 0;
         $dadosRequest['vr_acrescimo']     = 0;
         $dadosRequest['user_update_id']         = \Auth::User()->id;
@@ -370,7 +343,7 @@ class ServicoItemController extends Controller
 
 
         if (! $registro) {
-            throw new ServicoItemException('Registro não encontrado');
+            throw new ServicoItemException(__('messages.record_not_found'));
         }
 
         return $registro;
@@ -385,62 +358,56 @@ class ServicoItemController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             if ($id <= 0) {
-                throw new ServicoItemException('Parâmetro inválido.');
+                throw new ServicoItemException(__('messages.invalid_parameter'));
             }
 
             $registro = ServicoItem::where('active', '=', 'yes')
             ->where('id', '=', $id)->first();
 
             if (! $registro) {
-                throw new ServicoItemException('Item não identificado.');
+                throw new ServicoItemException(__('work_order.item_not_found'));
             }
 
             $ordem = $registro->ordem;
             if (! $ordem) {
-                throw new ServicoItemException('Ordem d serviço não identificada.');
+                throw new ServicoItemException(__('work_order.work_order_not_found'));
             }
 
             if (trim($ordem->is_faturado) == 'yes') {
-                throw new ServicoItemException("A ordem de serviço de código nº {$ordem->id} encontra-se faturada e não poderá ser modificada.");
+                throw new ServicoItemException(__('work_order.work_order_already_invoiced', ['id' => $ordem->id]));
             }
 
             if (! in_array($ordem->status, ['aberto'])) {
-                throw new ServicoItemException("A ordem de serviço de código nº {$ordem->id} encontra-se \"{$ordem->status}\" e não poderá ser modificada.");
+                throw new ServicoItemException(__('work_order.work_order_status_not_modifiable', ['id' => $ordem->id, 'status' => $ordem->status]));
             }
 
             $response = $registro->update(['active' => 'no']);
 
             if (! $response) {
-                throw new ServicoItemException('Erro ao exclir registro.');
+                throw new ServicoItemException(__('messages.delete_error'));
             }
             $registro = $registro->delete();
             $this->recalcularOrdemServico($ordem->id);
 
             \DB::commit();
-            return response()->json(['mensagem' => 'Registro deletado com sucesso', 'class' => 'success'], 200);
-
+            return response()->json(['mensagem' => __('messages.record_deleted'), 'class' => 'success'], 200);
         } catch (ServicoItemException $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Error $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 500);
         }
     }
 
     public function head(Request $request)
     {
-
-
     }
 
 
@@ -453,7 +420,6 @@ class ServicoItemController extends Controller
     public function json(Request $request)
     {
         try {
-
             //$this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -468,21 +434,17 @@ class ServicoItemController extends Controller
             $registro = \DB::table('servico_items as osi')->join('ordem_servicos as os', function ($join) {
 
                 $join->on('osi.ordem_servico_id', '=', 'os.id');
-
             })->join('servicos as sr', function ($join) {
 
                 $join->on('osi.servico_id', '=', 'sr.id');
-
             });
 
             $campos =  null;
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -496,7 +458,6 @@ class ServicoItemController extends Controller
                             break;
                         case 'nome_servico':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -504,19 +465,16 @@ class ServicoItemController extends Controller
                                     $val = substr($val, 0, -1);
                                 }
 
-                                $registro->where('osi.name', 'like', '%'.$val.'%');
+                                $registro->where('osi.name', 'like', '%' . $val . '%');
                             }
                             break;
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -528,16 +486,12 @@ class ServicoItemController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
-
-
                             }
 
                             break;
@@ -545,19 +499,15 @@ class ServicoItemController extends Controller
                         case 'campos':
                             if (is_array($val) && count($val) > 0) {
                                 $campos = $this->montaCamposConsulta($registro, $val);
-
                             }
                             break;
-
                     }
                 }
             }
             if ($campos) {
                 $registro->select($campos);
-
             } else {
                 $registro->select('osi.*', 'os.pessoa_id', 'os.filial_id', 'sr.name as name_servico');
-
             }
             //$registro = \App\::where('active', '=', 'yes')->get();
             $registro = $registro->where('os.active', '=', 'yes')->get();
@@ -566,14 +516,12 @@ class ServicoItemController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 201);
-
         } catch (ServicoItemException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -584,8 +532,8 @@ class ServicoItemController extends Controller
         $validator = Validator::make($request->all(), [
             'servico_id' => 'required|min:1',
         ], [
-            'servico_id.required' => 'O campo "Serviço" é obrigatório.',
-            'servico_id.min' => 'O "Serviço" deve conter pelo menos :min caracteres.',
+            'servico_id.required' => __('messages.service_required'),
+            'servico_id.min' => __('messages.service_min'),
 
         ]);
 
@@ -593,7 +541,7 @@ class ServicoItemController extends Controller
             $errors = $validator->errors();
             $msg = '';
             foreach ($errors->all() as $mensagem) {
-                $msg .= $mensagem.'<br/>';
+                $msg .= $mensagem . '<br/>';
             }
 
             throw new ServicoItemException($msg);
@@ -601,6 +549,4 @@ class ServicoItemController extends Controller
 
         return true;
     }
-
-
 }

@@ -30,7 +30,8 @@ class FormaPagamento extends Model
         'tenant_id'
     ];
 
-    public function tipo_pagamento()
+    // O nome da relação é a chave serializada no JSON consumido pelo frontend.
+    public function tipo_pagamento() // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps
     {
         return $this->belongsTo(TipoPagamento::class, 'tipo_pagamento_id', 'id');
     }

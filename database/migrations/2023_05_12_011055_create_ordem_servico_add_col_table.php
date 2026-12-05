@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateOrdemServicoAddColTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -14,17 +14,17 @@ class CreateOrdemServicoAddColTable extends Migration
     public function up()
     {
         Schema::table('ordem_servicos', function (Blueprint $table) {
-            $table->decimal('vr_final', 60,6)->nullable()->default(null);
-            $table->decimal('vr_desconto', 60,6)->nullable()->default(null);
-            $table->decimal('pct_acrescimo', 60,6)->nullable()->default(null);
-            $table->decimal('vr_acrescimo', 60,6)->nullable()->default(null);
+            $table->decimal('vr_final', 60, 6)->nullable()->default(null);
+            $table->decimal('vr_desconto', 60, 6)->nullable()->default(null);
+            $table->decimal('pct_acrescimo', 60, 6)->nullable()->default(null);
+            $table->decimal('vr_acrescimo', 60, 6)->nullable()->default(null);
         });
 
         Schema::table('servico_items', function (Blueprint $table) {
-            $table->decimal('vr_final', 60,6)->nullable()->default(null);
-            $table->decimal('vr_desconto', 60,6)->nullable()->default(null);
-            $table->decimal('pct_acrescimo', 60,6)->nullable()->default(null);
-            $table->decimal('vr_acrescimo', 60,6)->nullable()->default(null);
+            $table->decimal('vr_final', 60, 6)->nullable()->default(null);
+            $table->decimal('vr_desconto', 60, 6)->nullable()->default(null);
+            $table->decimal('pct_acrescimo', 60, 6)->nullable()->default(null);
+            $table->decimal('vr_acrescimo', 60, 6)->nullable()->default(null);
         });
     }
 
@@ -43,4 +43,4 @@ class CreateOrdemServicoAddColTable extends Migration
             $table->dropColumn(['vr_final', 'vr_desconto', 'vr_acrescimo', 'pct_acrescimo']);
         });
     }
-}
+};

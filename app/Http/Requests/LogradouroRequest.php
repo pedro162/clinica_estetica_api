@@ -28,21 +28,21 @@ class LogradouroRequest extends FormRequest
     public function rules()
     {
         return [
-            'cep.required'          => 'Informe o cep',
-            'cep.max'               => 'O cep deve ter no máximo 9 caracteres',
-            'cep.min'               => 'O cep deve ter no mínimo 9 caracteres',
-            'logradouro.required'   => 'Informe o logradouro',
-            'logradouro.max'        => 'O logradouro deve ter no máximo 255 caracteres',
-            'logradouro.min'        => 'O logradouro deve ter no mínimo 3 caracteres',
-            'bairro.required'       => 'Informe o bairro',
-            'bairro.max'            => 'O bairro deve ter no máximo 255 caracteres',
-            'bairro.min'            => 'O bairro deve ter no mínimo 3 caracteres',
-            'cidade.required'       => 'Informe o cidade',
-            'cidade.max'            => 'O nome da cidade deve ter no máximo 255 caracteres',
-            'cidade.min'            => 'O nome da cidade deve ter no mínimo 3 caracteres',
-            'estado.required'       => 'Informe o estado',
-            'estado.max'            => 'Informe a sigla do estado com 2 caracteres',
-            'estado.min'            => 'Informe a sigla do estado com 2 caracteres',
+            'cep.required'          => __('address.zip_required'),
+            'cep.max'               => __('address.zip_max'),
+            'cep.min'               => __('address.zip_min'),
+            'logradouro.required'   => __('address.street_required'),
+            'logradouro.max'        => __('address.street_max'),
+            'logradouro.min'        => __('address.street_min'),
+            'bairro.required'       => __('address.neighborhood_required'),
+            'bairro.max'            => __('address.neighborhood_max'),
+            'bairro.min'            => __('address.neighborhood_min'),
+            'cidade.required'       => __('address.city_required'),
+            'cidade.max'            => __('address.city_max'),
+            'cidade.min'            => __('address.city_min'),
+            'estado.required'       => __('address.state_required'),
+            'estado.max'            => __('address.state_acronym_size'),
+            'estado.min'            => __('address.state_acronym_size'),
         ];
     }
 
@@ -50,21 +50,21 @@ class LogradouroRequest extends FormRequest
     {
         return [
 
-            'cep.required'          => 'Informe o cep',
-            'cep.max'               => 'O cep deve ter no máximo 9 caracteres',
-            'cep.min'               => 'O cep deve ter no mínimo 9 caracteres',
-            'logradouro.required'   => 'Informe o logradouro',
-            'logradouro.max'        => 'O logradouro deve ter no máximo 255 caracteres',
-            'logradouro.min'        => 'O logradouro deve ter no mínimo 3 caracteres',
-            'bairro.required'       => 'Informe o bairro',
-            'bairro.max'            => 'O bairro deve ter no máximo 255 caracteres',
-            'bairro.min'            => 'O bairro deve ter no mínimo 3 caracteres',
-            'cidade.required'       => 'Informe o cidade',
-            'cidade.max'            => 'O nome da cidade deve ter no máximo 255 caracteres',
-            'cidade.min'            => 'O nome da cidade deve ter no mínimo 3 caracteres',
-            'estado.required'       => 'Informe o estado',
-            'estado.max'            => 'Informe a sigla do estado com 2 caracteres',
-            'estado.min'            => 'Informe a sigla do estado com 2 caracteres',
+            'cep.required'          => __('address.zip_required'),
+            'cep.max'               => __('address.zip_max'),
+            'cep.min'               => __('address.zip_min'),
+            'logradouro.required'   => __('address.street_required'),
+            'logradouro.max'        => __('address.street_max'),
+            'logradouro.min'        => __('address.street_min'),
+            'bairro.required'       => __('address.neighborhood_required'),
+            'bairro.max'            => __('address.neighborhood_max'),
+            'bairro.min'            => __('address.neighborhood_min'),
+            'cidade.required'       => __('address.city_required'),
+            'cidade.max'            => __('address.city_max'),
+            'cidade.min'            => __('address.city_min'),
+            'estado.required'       => __('address.state_required'),
+            'estado.max'            => __('address.state_acronym_size'),
+            'estado.min'            => __('address.state_acronym_size'),
 
         ];
     }

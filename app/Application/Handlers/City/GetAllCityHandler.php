@@ -3,9 +3,6 @@
 namespace App\Application\Handlers\City;
 
 use App\Domain\City\Repositories\CityRepositoryInterface;
-
-;
-
 use Illuminate\Support\Collection;
 
 class GetAllCityHandler

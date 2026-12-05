@@ -11,7 +11,7 @@ class UpdateCategoryControllerTest extends TestCase
 {
     //use RefreshDatabase;
 
-    public function test_update_category_returns_no_content(): void
+    public function testUpdateCategoryReturnsNoContent(): void
     {
         $user = factory(User::class)->create();
         $category = factory(Category::class)->create();

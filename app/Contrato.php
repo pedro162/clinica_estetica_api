@@ -10,6 +10,7 @@ class Contrato extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $fillable = [
 
         'tpVencimento',

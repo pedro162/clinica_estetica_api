@@ -96,5 +96,4 @@ class Link extends Component
 
         return $this->label;
     }
-
 }

@@ -10,6 +10,7 @@ class Especialidade extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $table = 'especialidades';
     protected $primaryKey = 'id';
     protected $fillable = [

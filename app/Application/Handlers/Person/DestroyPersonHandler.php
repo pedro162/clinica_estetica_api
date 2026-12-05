@@ -6,8 +6,6 @@ use App\Application\Commands\Person\CreatePersonCommand;
 use App\Domain\Person\Entities\Person;
 use App\Domain\Person\Repositories\PersonRepositoryInterface;
 
-;
-
 class DestroyPersonHandler
 {
     private PersonRepositoryInterface $repository;

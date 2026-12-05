@@ -38,8 +38,6 @@ class ProfissionalHorarioController extends Controller
     {
 
         try {
-
-
             set_time_limit(9000000);
 
             \DB::beginTransaction();
@@ -84,8 +82,6 @@ class ProfissionalHorarioController extends Controller
     {
 
         try {
-
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
 
@@ -95,7 +91,7 @@ class ProfissionalHorarioController extends Controller
             $registro       = $objOrdemHelper->info($dados, $id);
 
             if ($registro == null) {
-                throw new ProfissionalHorarioExcepton(' não encontrado');
+                throw new ProfissionalHorarioExcepton(__('messages.record_not_found'));
             }
 
             \DB::commit();
@@ -124,7 +120,6 @@ class ProfissionalHorarioController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -136,11 +131,8 @@ class ProfissionalHorarioController extends Controller
             if ($id <= 0) {
             }
         } catch (\Exception $e) {
-
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
-
         }
     }
 
@@ -154,7 +146,6 @@ class ProfissionalHorarioController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             //$this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -165,7 +156,7 @@ class ProfissionalHorarioController extends Controller
             $registro       = $objOrdemHelper->update($dados, $id);
 
             if (!$registro) {
-                throw new ProfissionalHorarioExcepton('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte');
+                throw new ProfissionalHorarioExcepton(__('messages.operation_error'));
             }
 
 
@@ -192,11 +183,10 @@ class ProfissionalHorarioController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             if ($id <= 0) {
-                return response()->json([['mensagem' => 'Parâmetro inválido', 'class' => 'warning'], 400]);
+                return response()->json([['mensagem' => __('messages.invalid_parameter'), 'class' => 'warning'], 400]);
             }
 
 
@@ -204,14 +194,12 @@ class ProfissionalHorarioController extends Controller
             $registro       = $objOrdemHelper->destroy($id);
 
             if (!$registro) {
-                throw new ProfissionalHorarioExcepton('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte');
+                throw new ProfissionalHorarioExcepton(__('messages.operation_error'));
             }
 
             \DB::commit();
 
-            return response()->json(['mensagem' => 'Registro deletado com sucesso', 'class' => 'success'], 200);
-
-
+            return response()->json(['mensagem' => __('messages.record_deleted'), 'class' => 'success'], 200);
         } catch (ProfissionalHorarioExcepton $e) {
             \DB::rollback();
             return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()], 404);
@@ -238,7 +226,6 @@ class ProfissionalHorarioController extends Controller
     public function json(Request $request)
     {
         try {
-
             //$this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -254,10 +241,10 @@ class ProfissionalHorarioController extends Controller
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 201);
         } catch (ProfissionalHorarioExcepton $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 404);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -268,8 +255,8 @@ class ProfissionalHorarioController extends Controller
         $validator = Validator::make($request->all(), [
            'hora' => 'required|min:1',
         ], [
-           'hora.required' => 'O campo "Horário" é obrigatório.',
-           'hora.min' => 'O "Horário" deve conter pelo menos :min caracteres.',
+           'hora.required' => __('messages.time_required'),
+           'hora.min' => __('professional_schedule.time_min'),
         ]);
 
         if ($validator->fails()) {
@@ -284,7 +271,4 @@ class ProfissionalHorarioController extends Controller
 
         return true;
     }
-
-
-
 }

@@ -26,9 +26,9 @@ class UpdateCashierRequest extends FormRequest
         return [
             'name' => 'required|min:1|max:255',
             'type' => 'sometimes|in:convencional,banco',
-            'vrMin' => 'sometimes|min:0',
-            'vrMax' => 'sometimes|min:0',
-            'vrSaldo' => 'sometimes|min:0',
+            'vrMin' => 'sometimes|numeric|min:0',
+            'vrMax' => 'sometimes|numeric|min:0',
+            // O saldo só muda por movimentações financeiras (baixas, estornos, transferências).
             'status_abertura' => 'sometimes|in:open,close',
             'tpSaldo' => 'sometimes|in:positivo,negativo',
             'status_bloqueio' => 'sometimes|in:bloqueado,liberado',

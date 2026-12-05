@@ -7,8 +7,6 @@ use App\Domain\Service\Entities\Service;
 use App\Domain\Service\Repositories\ServiceRepositoryInterface;
 use App\Servico as ServiceModel;
 
-;
-
 class CreateServiceHandler
 {
     private ServiceRepositoryInterface $repository;

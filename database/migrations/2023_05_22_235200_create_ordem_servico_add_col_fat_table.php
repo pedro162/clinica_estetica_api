@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateOrdemServicoAddColFatTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -24,7 +24,6 @@ class CreateOrdemServicoAddColFatTable extends Migration
             $table->foreign('pess_cancel_id')->references('id')->on('pessoas')->onDelete('cascade')->onUpdate('cascade');
             $table->bigInteger('pess_concl_id')->unsigned()->nullable()->default(null)->comment("Código da pessoa que marcou a orde de serviço como finalizada");
             $table->foreign('pess_concl_id')->references('id')->on('pessoas')->onDelete('cascade')->onUpdate('cascade');
-
         });
     }
     /**
@@ -41,4 +40,4 @@ class CreateOrdemServicoAddColFatTable extends Migration
             $table->dropColumn(['is_faturado', 'td_faturamento', 'td_cancelamento', 'td_conclusao', 'pess_fat_id', 'pess_cancel_id', 'pess_concl_id']);
         });
     }
-}
+};

@@ -14,6 +14,7 @@ class User extends Authenticatable
     use Notifiable;
     use SoftDeletes;
     use BelongsToTenant;
+
     /**
      * The attributes that are mass assignable.
      *

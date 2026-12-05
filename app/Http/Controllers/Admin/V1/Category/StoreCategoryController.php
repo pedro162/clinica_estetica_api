@@ -27,7 +27,7 @@ class StoreCategoryController extends Controller
             DB::beginTransaction();
             $data = $this->service->store(CreateCategoryCommand::build($request->validated()));
             DB::commit();
-            return ApiResponseClass::sendRequest(new CategoryResource($data->refresh()), 'Category Created Successful', JsonResponse::HTTP_CREATED);
+            return ApiResponseClass::sendRequest(new CategoryResource($data->refresh()), __('category.created'), JsonResponse::HTTP_CREATED);
         } catch (ServicoException $e) {
             DB::rollback();
             ApiResponseClass::throw($e, $e->getMessage(), JsonResponse::HTTP_BAD_REQUEST);

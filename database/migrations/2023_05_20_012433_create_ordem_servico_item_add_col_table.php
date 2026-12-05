@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateOrdemServicoItemAddColTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -14,8 +14,8 @@ class CreateOrdemServicoItemAddColTable extends Migration
     public function up()
     {
         Schema::table('servico_items', function (Blueprint $table) {
-            $table->decimal('vrItemBruto', 60,6)->nullable()->default(null);
-            $table->decimal('qtd_devolucao', 60,6)->nullable()->default(null);
+            $table->decimal('vrItemBruto', 60, 6)->nullable()->default(null);
+            $table->decimal('qtd_devolucao', 60, 6)->nullable()->default(null);
         });
     }
 
@@ -30,4 +30,4 @@ class CreateOrdemServicoItemAddColTable extends Migration
             $table->dropColumn(['vrItemBruto', 'qtd_devolucao']);
         });
     }
-}
+};

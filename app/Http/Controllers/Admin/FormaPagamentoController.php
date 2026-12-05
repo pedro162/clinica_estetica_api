@@ -30,11 +30,9 @@ class FormaPagamentoController extends Controller
             $registro = \DB::table('forma_pagamentos');
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -48,7 +46,6 @@ class FormaPagamentoController extends Controller
                             break;
                         case 'name':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -61,7 +58,6 @@ class FormaPagamentoController extends Controller
                             break;
                         case 'forma_pagamento_id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -75,13 +71,10 @@ class FormaPagamentoController extends Controller
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -93,11 +86,9 @@ class FormaPagamentoController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
@@ -108,7 +99,6 @@ class FormaPagamentoController extends Controller
                         case 'campos':
                             if (is_array($val) && count($val) > 0) {
                                 //$campos = $this->montaCamposConsulta($registro, $val);
-
                             }
                             break;
                     }
@@ -134,7 +124,6 @@ class FormaPagamentoController extends Controller
             return view('layouts._admin._error', compact('msg'));
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -160,11 +149,9 @@ class FormaPagamentoController extends Controller
             $registro = \DB::table('forma_pagamentos');
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -178,7 +165,6 @@ class FormaPagamentoController extends Controller
                             break;
                         case 'name':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -191,7 +177,6 @@ class FormaPagamentoController extends Controller
                             break;
                         case 'forma_pagamento_id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -205,13 +190,10 @@ class FormaPagamentoController extends Controller
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -223,11 +205,9 @@ class FormaPagamentoController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
@@ -238,7 +218,6 @@ class FormaPagamentoController extends Controller
                         case 'campos':
                             if (is_array($val) && count($val) > 0) {
                                 //$campos = $this->montaCamposConsulta($registro, $val);
-
                             }
                             break;
                     }
@@ -303,7 +282,6 @@ class FormaPagamentoController extends Controller
     public function store(Request $request)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -325,7 +303,7 @@ class FormaPagamentoController extends Controller
 
 
             if (! $registro) {
-                throw new FormaPagamentoException('Erro ao cadastrar');
+                throw new FormaPagamentoException(__('messages.create_error'));
             }
 
             \DB::commit();
@@ -333,10 +311,10 @@ class FormaPagamentoController extends Controller
             return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
         } catch (FormaPagamentoException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 400);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 400);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -355,14 +333,13 @@ class FormaPagamentoController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ($id <= 0) {
-                throw new FormaPagamentoException('Parâmetro ínválido');
+                throw new FormaPagamentoException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -371,7 +348,7 @@ class FormaPagamentoController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new FormaPagamentoException('Registro não encontrado');
+                throw new FormaPagamentoException(__('messages.record_not_found'));
             }
 
             \DB::commit();
@@ -387,7 +364,7 @@ class FormaPagamentoController extends Controller
         } catch (\Exception $e) {
             \DB::rollback();
 
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -400,7 +377,6 @@ class FormaPagamentoController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -410,7 +386,7 @@ class FormaPagamentoController extends Controller
             }
 
             if ($id <= 0) {
-                throw new FormaPagamentoException('Parâmetro ínválido');
+                throw new FormaPagamentoException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -419,14 +395,13 @@ class FormaPagamentoController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new FormaPagamentoException('Registro não encontrado');
+                throw new FormaPagamentoException(__('messages.record_not_found'));
             }
 
             \DB::commit();
 
             return view('admin.forma_pagamento.edit', compact('registro', 'idAssistente', 'callBack'));
         } catch (FormaPagamentoException $e) {
-
             \DB::rollback();
 
             $msg = $e->getMessage();
@@ -434,7 +409,6 @@ class FormaPagamentoController extends Controller
 
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -442,7 +416,6 @@ class FormaPagamentoController extends Controller
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -456,8 +429,6 @@ class FormaPagamentoController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -481,7 +452,6 @@ class FormaPagamentoController extends Controller
 
             return response()->json(['mensagem' => $caixa, 'class' => 'sucess'], 200);
         } catch (FormaPagamentoException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -490,7 +460,7 @@ class FormaPagamentoController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -504,7 +474,6 @@ class FormaPagamentoController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             $dadosRequest = [];
@@ -513,7 +482,7 @@ class FormaPagamentoController extends Controller
             $dadosRequest['active']             = 'no';
             $bairro = FormaPagamento::where('active', '=', 'yes')->where('id', '=', $id)->first();
             if ($bairro->vrSaldo == 0) {
-                throw new FormaPagamentoException('Este caixa ainda possui saldo.');
+                throw new FormaPagamentoException(__('payment_method.has_balance'));
             }
             $bairro->update($dadosRequest);
             $bairro->delete();
@@ -522,7 +491,6 @@ class FormaPagamentoController extends Controller
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
         } catch (FormaPagamentoException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -531,7 +499,7 @@ class FormaPagamentoController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -546,7 +514,6 @@ class FormaPagamentoController extends Controller
         $url_pesquisa       = $dados['url_pesquisa'] ?? null;
 
         if ($isReload) {
-
             return view('admin.forma_pagamento.head_refresh', compact('isReload', 'pesquisar', 'calback_selected', 'url_pesquisa'));
         } else {
             return view('admin.forma_pagamento.head', compact('isReload', 'calback_selected', 'pesquisar', 'url_pesquisa'));
@@ -561,12 +528,12 @@ class FormaPagamentoController extends Controller
             'vrMin' => 'required|min:0',
             'vrMax' => 'required|min:0',
         ], [
-            'name.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'name.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'name.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
-            'type.required' => 'O campo "TIPO" é obrigatório.',
-            'vrMin.min' => 'O "VALOR MÍNIMO" deve conter pelo meno :min caracteres.',
-            'vrMax.min' => 'O "VALOR MÁXIMO" deve conter pelo meno :min caracteres.',
+            'name.required' => __('messages.description_required'),
+            'name.max' => __('messages.description_max'),
+            'name.min' => __('messages.description_min'),
+            'type.required' => __('messages.type_required'),
+            'vrMin.min' => __('messages.min_value_min'),
+            'vrMax.min' => __('messages.max_value_min'),
         ]);
 
         if ($validator->fails()) {

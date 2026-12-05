@@ -15,7 +15,6 @@ class MotivoCancelamentoOrdemServicoController extends Controller
      */
     public function index(Request $request)
     {
-
     }
 
     /**
@@ -25,7 +24,6 @@ class MotivoCancelamentoOrdemServicoController extends Controller
      */
     public function create(Request $request, $idAssistente)
     {
-
     }
 
     /**
@@ -38,8 +36,6 @@ class MotivoCancelamentoOrdemServicoController extends Controller
     {
 
         try {
-
-
             set_time_limit(9000000);
 
             \DB::beginTransaction();
@@ -59,22 +55,19 @@ class MotivoCancelamentoOrdemServicoController extends Controller
             \DB::commit();
 
             if (! $form) {
-                throw new MotivoCancelamentoOrdemServicoException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte.');
+                throw new MotivoCancelamentoOrdemServicoException(__('messages.operation_error'));
             }
 
             return response()->json(['mensagem' => $form, 'class' => 'success'], 200);
-
         } catch (MotivoCancelamentoOrdemServicoException $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Error $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 500);
         }
     }
 
@@ -86,7 +79,6 @@ class MotivoCancelamentoOrdemServicoController extends Controller
      */
     public function show(Request $request, $id, $idAssistente)
     {
-
     }
 
 
@@ -94,13 +86,11 @@ class MotivoCancelamentoOrdemServicoController extends Controller
     {
 
         try {
-
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             if ($id <= 0) {
-                throw new MotivoCancelamentoOrdemServicoException('Parâmetro ínválido');
+                throw new MotivoCancelamentoOrdemServicoException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -109,24 +99,21 @@ class MotivoCancelamentoOrdemServicoController extends Controller
             ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new MotivoCancelamentoOrdemServicoException(' não encontrado');
+                throw new MotivoCancelamentoOrdemServicoException(__('messages.record_not_found'));
             }
 
             \DB::commit();
 
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 200);
-
         } catch (MotivoCancelamentoOrdemServicoException $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Error $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 500);
         }
     }
 
@@ -141,7 +128,6 @@ class MotivoCancelamentoOrdemServicoController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -151,19 +137,10 @@ class MotivoCancelamentoOrdemServicoController extends Controller
             }
 
             if ($id <= 0) {
-
-
-
             }
-
-
-
         } catch (\Exception $e) {
-
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
-
         }
     }
 
@@ -177,7 +154,6 @@ class MotivoCancelamentoOrdemServicoController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -189,7 +165,7 @@ class MotivoCancelamentoOrdemServicoController extends Controller
             $idAssistente   =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ((!isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['error' => 'Parâmetro inválido']], 400);
+                return response()->json(['errors' => ['error' => __('messages.invalid_parameter')]], 400);
             }
 
             $registro = MotivoCancelamentoOrdemServico::where('active', '=', 'yes')->where('id', '=', $id)->first();
@@ -200,26 +176,22 @@ class MotivoCancelamentoOrdemServicoController extends Controller
 
 
             if (! $registro) {
-                throw new MotivoCancelamentoOrdemServicoException('Registro não encontrado');
+                throw new MotivoCancelamentoOrdemServicoException(__('messages.record_not_found'));
             }
 
 
             \DB::commit();
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 200);
-
         } catch (MotivoCancelamentoOrdemServicoException $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Error $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 500);
         }
-
     }
 
 
@@ -232,52 +204,42 @@ class MotivoCancelamentoOrdemServicoController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             if ($id <= 0) {
-                return response()->json([['mensagem' => 'Parâmetro inválido', 'class' => 'warning'], 400]);
-
+                return response()->json([['mensagem' => __('messages.invalid_parameter'), 'class' => 'warning'], 400]);
             }
 
             $registro = MotivoCancelamentoOrdemServico::where('active', '=', 'yes')
                 ->where('id', '=', $id)->first();
             if (! $registro) {
-                return response()->json(['mensagem' => 'Erro ao exclir registro', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.delete_error'), 'class' => 'warning'], 400);
             } else {
-
                 $registro = $registro->update(['active' => 'no']);
-
             }
 
             if ($registro == null) {
-
                 //\Session::flash('mensagem', ['msg'=>' não encontrado', 'class'=>'alert alert-danger']);
                 //return redirect()->back();
-                return response()->json(['mensagem' => 'Erro ao exclir registro', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.delete_error'), 'class' => 'warning'], 400);
             }
 
             \DB::commit();
-            return response()->json(['mensagem' => 'Registro deletado com sucesso', 'class' => 'success'], 200);
-
+            return response()->json(['mensagem' => __('messages.record_deleted'), 'class' => 'success'], 200);
         } catch (MotivoCancelamentoOrdemServicoException $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Error $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 500);
         }
     }
 
     public function head(Request $request)
     {
-
-
     }
 
 
@@ -290,7 +252,6 @@ class MotivoCancelamentoOrdemServicoController extends Controller
     public function json(Request $request)
     {
         try {
-
             //$this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -307,11 +268,9 @@ class MotivoCancelamentoOrdemServicoController extends Controller
             $campos =  null;
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -325,7 +284,6 @@ class MotivoCancelamentoOrdemServicoController extends Controller
                             break;
                         case 'nome_movivo':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -333,19 +291,16 @@ class MotivoCancelamentoOrdemServicoController extends Controller
                                     $val = substr($val, 0, -1);
                                 }
 
-                                $registro->where('mtc.motivo', 'like', '%'.$val.'%');
+                                $registro->where('mtc.motivo', 'like', '%' . $val . '%');
                             }
                             break;
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -357,16 +312,12 @@ class MotivoCancelamentoOrdemServicoController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
-
-
                             }
 
                             break;
@@ -374,19 +325,15 @@ class MotivoCancelamentoOrdemServicoController extends Controller
                         case 'campos':
                             if (is_array($val) && count($val) > 0) {
                                 $campos = $this->montaCamposConsulta($registro, $val);
-
                             }
                             break;
-
                     }
                 }
             }
             if ($campos) {
                 $registro->select($campos);
-
             } else {
                 $registro->select('mtc.*');
-
             }
             //$registro = \App\::where('active', '=', 'yes')->get();
             $registro = $registro->where('mtc.active', '=', 'yes')->get();
@@ -395,14 +342,12 @@ class MotivoCancelamentoOrdemServicoController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 201);
-
         } catch (MotivoCancelamentoOrdemServicoException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -413,15 +358,15 @@ class MotivoCancelamentoOrdemServicoController extends Controller
         $validator = Validator::make($request->all(), [
             'motivo' => 'required|min:1',
         ], [
-            'motivo.required' => 'O campo "Descrição" é obrigatório.',
-            'motivo.min' => 'O "Descrição" deve conter pelo menos :min caracteres.',
+            'motivo.required' => __('messages.description_required'),
+            'motivo.min' => __('messages.description_min'),
         ]);
 
         if ($validator->fails()) {
             $errors = $validator->errors();
             $msg = '';
             foreach ($errors->all() as $mensagem) {
-                $msg .= $mensagem.'<br/>';
+                $msg .= $mensagem . '<br/>';
             }
 
             throw new MotivoCancelamentoOrdemServicoException($msg);

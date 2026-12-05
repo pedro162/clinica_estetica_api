@@ -33,7 +33,7 @@ class CategoryApplicationService implements CategoryApplicationServiceInterface
         $category = $this->repository->findById(new CategoryId((string)$id));
 
         if (!$category) {
-            abort(404, 'Category not found');
+            abort(404, __('category.not_found'));
         }
 
         return $category;

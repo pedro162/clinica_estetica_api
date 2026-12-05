@@ -80,7 +80,13 @@ return [
     |
     */
 
-    'locale' => 'en',
+    'locale' => env('APP_LOCALE', 'pt_BR'),
+
+    /*
+    | Idiomas aceitos no cabeçalho Accept-Language (ver SetLocaleFromRequest).
+    */
+
+    'supported_locales' => ['pt_BR', 'en'],
 
     /*
     |--------------------------------------------------------------------------

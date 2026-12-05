@@ -7,9 +7,6 @@ use App\Cidade;
 use App\Domain\City\Entities\City;
 use App\Domain\City\Repositories\CityRepositoryInterface;
 
-;
-
-
 class CreateCityHandler
 {
     private CityRepositoryInterface $repository;

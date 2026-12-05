@@ -57,9 +57,9 @@ class Handler extends ExceptionHandler
     protected function unauthenticated($request, AuthenticationException $exception)
     {
         if ($request->expectsJson()) {
-            return response()->json(['error' => 'Unauthenticated.'], 401);
+            return response()->json(['error' => __('messages.unauthenticated')], 401);
         }
-        return response()->json(['error' => 'Unauthenticated.'], 401);
+        return response()->json(['error' => __('messages.unauthenticated')], 401);
         // Customize where to redirect or simply abort with a 401 status
         //return abort(401, 'Unauthenticated');
     }

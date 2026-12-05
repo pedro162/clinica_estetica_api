@@ -6,8 +6,6 @@ use App\Application\Commands\PersonAddress\CreatePersonAddressCommand;
 use App\Domain\PersonAddress\Entities\PersonAddress;
 use App\Domain\PersonAddress\Repositories\PersonAddressRepositoryInterface;
 
-;
-
 class UpdatePersonAddressHandler
 {
     private PersonAddressRepositoryInterface $repository;

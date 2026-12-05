@@ -27,7 +27,7 @@ class EspecialidadeController extends Controller
             $objEspecialidadeHelper = new EspecialidadeHelper();
             $registro = $objEspecialidadeHelper->json($consulta);
             if (!$registro) {
-                throw new EspecialidadeException('Registro não identifiado');
+                throw new EspecialidadeException(__('messages.record_not_identified'));
             }
             \DB::commit();
 
@@ -68,7 +68,7 @@ class EspecialidadeController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor: ' . $th->getMessage() . ' ' . $th->getLine() . ' ' . $th->getFile(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_details', ['message' => $th->getMessage(), 'line' => $th->getLine(), 'file' => $th->getFile()]), 'class' => 'warning'], 500);
         }
     }
 
@@ -78,7 +78,6 @@ class EspecialidadeController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             \DB::beginTransaction();
@@ -97,7 +96,7 @@ class EspecialidadeController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor: ' . $th->getMessage() . ' ' . $th->getLine() . ' ' . $th->getFile(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_details', ['message' => $th->getMessage(), 'line' => $th->getLine(), 'file' => $th->getFile()]), 'class' => 'warning'], 500);
         }
     }
 
@@ -112,7 +111,6 @@ class EspecialidadeController extends Controller
     {
 
         try {
-
             \DB::beginTransaction();
 
             $dados = $request->all();
@@ -129,7 +127,7 @@ class EspecialidadeController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor: ' . $th->getMessage() . ' ' . $th->getLine() . ' ' . $th->getFile(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_details', ['message' => $th->getMessage(), 'line' => $th->getLine(), 'file' => $th->getFile()]), 'class' => 'warning'], 500);
         }
     }
 
@@ -143,7 +141,6 @@ class EspecialidadeController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -161,7 +158,7 @@ class EspecialidadeController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor: ' . $th->getMessage() . ' ' . $th->getLine() . ' ' . $th->getFile(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_details', ['message' => $th->getMessage(), 'line' => $th->getLine(), 'file' => $th->getFile()]), 'class' => 'warning'], 500);
         }
     }
 
@@ -174,21 +171,19 @@ class EspecialidadeController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             $objEspecialidadeHelper = new EspecialidadeHelper();
             $registro = $objEspecialidadeHelper->destroy($id);
 
             \DB::commit();
-            return response()->json(['mensagem' => 'Registro atulizado com sucesso', 'class' => 'success']);
+            return response()->json(['mensagem' => __('messages.record_updated'), 'class' => 'success']);
         } catch (EspecialidadeException $e) {
             \DB::rollback();
 
             return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 400);
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -203,9 +198,9 @@ class EspecialidadeController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|max:255|min:2',
         ], [
-            'name.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'name.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'name.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
+            'name.required' => __('messages.description_required'),
+            'name.max' => __('messages.description_max'),
+            'name.min' => __('messages.description_min'),
         ]);
 
         if ($validator->fails()) {

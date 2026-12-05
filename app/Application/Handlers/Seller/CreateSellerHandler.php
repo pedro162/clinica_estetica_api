@@ -7,8 +7,6 @@ use App\Domain\Seller\Entities\Seller;
 use App\Domain\Seller\Repositories\SellerRepositoryInterface;
 use App\Rca;
 
-;
-
 class CreateSellerHandler
 {
     private SellerRepositoryInterface $repository;

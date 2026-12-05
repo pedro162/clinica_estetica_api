@@ -10,6 +10,7 @@ class Estado extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $table = 'estadoss';
     protected $primaryKey = 'id';
     protected $fillable = [

@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateVendasTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -26,18 +26,18 @@ class CreateVendasTable extends Migration
             $table->decimal('vrFrete', 10, 2)->default(0);
             $table->string('nmPessoaContato')->nullable()->default(null);
             $table->string('dsObservacao')->nullable()->default(null);
-            $table->enum('statusVenda',['ativa', 'orcamento', 'cancelada', 'cortada', 'aguardando','prevenda', 'cupom', 'pendente', 'mondatada', 'entrege', 'carregada', 'expedida', 'finalizada'])->default('aguardando');
-            $table->enum('statusFaturamento',['aberto', 'faturado'])->default('aberto');
+            $table->enum('statusVenda', ['ativa', 'orcamento', 'cancelada', 'cortada', 'aguardando','prevenda', 'cupom', 'pendente', 'mondatada', 'entrege', 'carregada', 'expedida', 'finalizada'])->default('aguardando');
+            $table->enum('statusFaturamento', ['aberto', 'faturado'])->default('aberto');
             $table->string('dsCancelamento')->nullable()->default(null);
             $table->date('dtFaturamento')->nullable()->default(null);
             $table->date('dtEntrega')->nullable()->default(null);
-            $table->enum('tpEntrega',['cif', 'fob', 'dap', 'exw', 'ddp'])->default('cif');
-            $table->enum('isEntregue',['yes', 'no'])->default('no');
-            $table->enum('isEntregaProgramada',['yes', 'no'])->default('no');
-            $table->enum('impresso',['yes', 'no'])->default('no');
-            $table->enum('tpContato',['presencial', 'telefone', 'email'])->default('presencial');
-            $table->enum('freteLiberado',['yes', 'no'])->default('no');
-            $table->enum('reservaEstoque',['yes', 'no'])->default('no');
+            $table->enum('tpEntrega', ['cif', 'fob', 'dap', 'exw', 'ddp'])->default('cif');
+            $table->enum('isEntregue', ['yes', 'no'])->default('no');
+            $table->enum('isEntregaProgramada', ['yes', 'no'])->default('no');
+            $table->enum('impresso', ['yes', 'no'])->default('no');
+            $table->enum('tpContato', ['presencial', 'telefone', 'email'])->default('presencial');
+            $table->enum('freteLiberado', ['yes', 'no'])->default('no');
+            $table->enum('reservaEstoque', ['yes', 'no'])->default('no');
             $table->integer('qtdImpressoes')->default(0);
             $table->date('tpTurnoEntrega')->nullable()->default(null);
             $table->date('dtLiberacaoEntrega')->nullable()->default(null);
@@ -46,20 +46,20 @@ class CreateVendasTable extends Migration
             $table->date('dtSolicitacaoCancelamento')->nullable()->default(null);
             $table->date('dtAutorizacaoCancelamento')->nullable()->default(null);
 
-            $table->enum('isSolicitacaoCancelamento',['yes', 'no'])->default('no');
-            $table->enum('autorizadoCancelamento',['yes', 'no'])->default('no');
+            $table->enum('isSolicitacaoCancelamento', ['yes', 'no'])->default('no');
+            $table->enum('autorizadoCancelamento', ['yes', 'no'])->default('no');
             $table->bigInteger('idPessoaSolicitacaoCancelamento')->unsigned()->default(null);
-            $table->bigInteger('idPessoaAutorizacaoCancelamento')->unsigned()->default(null);    
+            $table->bigInteger('idPessoaAutorizacaoCancelamento')->unsigned()->default(null);
             $table->bigInteger('idVendaPai')->unsigned()->default(null);
-            $table->enum('hasCreditoVinculado',['yes', 'no'])->default('no');
-            $table->enum('isDesdobrada',['yes', 'no'])->default('no');
-            $table->enum('hasDispensaFrete',['yes', 'no'])->default('no');
+            $table->enum('hasCreditoVinculado', ['yes', 'no'])->default('no');
+            $table->enum('isDesdobrada', ['yes', 'no'])->default('no');
+            $table->enum('hasDispensaFrete', ['yes', 'no'])->default('no');
             $table->date('dtDispensaFrete')->nullable()->default(null);
             $table->bigInteger('idPessoaDispensaFrete')->unsigned()->default(null);
             $table->date('dtEstornoComissao')->nullable()->default(null);
             $table->string('dsMotivoEstornoComissao')->nullable()->default(null);
-            $table->enum('hasComissaoEstornada',['yes', 'no'])->default('no');
-            $table->enum('hasPreSeparacao',['yes', 'no'])->default('no');
+            $table->enum('hasComissaoEstornada', ['yes', 'no'])->default('no');
+            $table->enum('hasPreSeparacao', ['yes', 'no'])->default('no');
             $table->bigInteger('idPessoaEstornoComissao')->unsigned()->default(null);
             $table->decimal('vrPesoBruto', 10, 2)->default(0);
             $table->bigInteger('idPessoaLiberacaoDesconto')->unsigned()->default(null);
@@ -69,10 +69,10 @@ class CreateVendasTable extends Migration
             $table->foreign('idEnderecoEntrega')->references('id')->on('logradouros')->onDelete('cascade')->onUpdate('cascade');
             $table->bigInteger('user_id')->unsigned();
             $table->foreign('user_id')->references('id')->on('users')->onUpdate('cascade')->onDelete('cascade');
-            $table->bigInteger('user_update_id')->unsigned()->nullable()->default(null);         
-            $table->enum('active',['yes', 'no'])->default('no');
+            $table->bigInteger('user_update_id')->unsigned()->nullable()->default(null);
+            $table->enum('active', ['yes', 'no'])->default('no');
             $table->softDeletes();
-            
+
             $table->timestamps();
         });
     }
@@ -236,4 +236,4 @@ class CreateVendasTable extends Migration
     {
         Schema::dropIfExists('vendas');
     }
-}
+};

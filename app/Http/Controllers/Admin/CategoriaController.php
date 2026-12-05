@@ -33,11 +33,9 @@ class CategoriaController extends Controller
 
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'codigo_conta':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -75,7 +73,6 @@ class CategoriaController extends Controller
             return view('layouts._admin._error', compact('msg'));
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -110,8 +107,6 @@ class CategoriaController extends Controller
     {
 
         try {
-
-
             $this->validaRequest($request);
 
             DB::beginTransaction();
@@ -131,7 +126,7 @@ class CategoriaController extends Controller
             if ($registro) {
                 return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
             } else {
-                throw new CategoriaException('Erro ao cadastrar');
+                throw new CategoriaException(__('messages.create_error'));
             }
         } catch (CategoriaException $e) {
             DB::rollback();
@@ -140,7 +135,6 @@ class CategoriaController extends Controller
             return view('layouts._admin._error', compact('msg'));
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -166,14 +160,13 @@ class CategoriaController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ($id <= 0) {
-                throw new CategoriaException('Parâmetro ínválido');
+                throw new CategoriaException(__('messages.invalid_parameter'));
             }
 
             DB::beginTransaction();
@@ -182,7 +175,7 @@ class CategoriaController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new CategoriaException('Registro não encontrado');
+                throw new CategoriaException(__('messages.record_not_found'));
             }
 
             DB::commit();
@@ -195,14 +188,11 @@ class CategoriaController extends Controller
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
-
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -215,7 +205,6 @@ class CategoriaController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -225,7 +214,7 @@ class CategoriaController extends Controller
             }
 
             if ($id <= 0) {
-                throw new CategoriaException('Parâmetro ínválido');
+                throw new CategoriaException(__('messages.invalid_parameter'));
             }
 
             DB::beginTransaction();
@@ -234,14 +223,13 @@ class CategoriaController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new CategoriaException('Registro não encontrado');
+                throw new CategoriaException(__('messages.record_not_found'));
             }
 
             DB::commit();
 
             return view('admin.conta.edit', compact('registro', 'idAssistente', 'callBack'));
         } catch (CategoriaException $e) {
-
             DB::rollback();
 
             $msg = $e->getMessage();
@@ -249,7 +237,6 @@ class CategoriaController extends Controller
 
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -257,7 +244,6 @@ class CategoriaController extends Controller
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -271,8 +257,6 @@ class CategoriaController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
-
             $this->validaRequest($request);
 
             DB::beginTransaction();
@@ -293,7 +277,6 @@ class CategoriaController extends Controller
 
             return response()->json(['mensagem' => $categoria, 'class' => 'sucess'], 200);
         } catch (CategoriaException $th) {
-
             DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -302,7 +285,7 @@ class CategoriaController extends Controller
         } catch (\Exception $th) {
             DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -316,7 +299,6 @@ class CategoriaController extends Controller
     public function destroy($id)
     {
         try {
-
             DB::beginTransaction();
 
             $dadosRequest = [];
@@ -331,7 +313,6 @@ class CategoriaController extends Controller
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
         } catch (EstadoException $th) {
-
             DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -340,7 +321,7 @@ class CategoriaController extends Controller
         } catch (\Exception $th) {
             DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -351,7 +332,6 @@ class CategoriaController extends Controller
 
         $isReload = isset($dados['isReload']) && $dados['isReload'] == true ? $dados['isReload'] : false;
         if ($isReload) {
-
             return view('admin.conta.head_refresh', compact('isReload'));
         } else {
             return view('admin.conta.head', compact('isReload'));
@@ -364,9 +344,9 @@ class CategoriaController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|max:255|min:2',
         ], [
-            'name.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'name.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'name.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
+            'name.required' => __('messages.description_required'),
+            'name.max' => __('messages.description_max'),
+            'name.min' => __('messages.description_min'),
         ]);
 
         if ($validator->fails()) {

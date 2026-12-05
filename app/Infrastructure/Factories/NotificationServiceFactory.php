@@ -15,7 +15,7 @@ class NotificationServiceFactory
             case 'sms':
                 return null;
             default:
-                throw new \Exception('Tipo de notificação não suportado.');
+                throw new \Exception(__('messages.notification_type_not_supported'));
         }
     }
 }

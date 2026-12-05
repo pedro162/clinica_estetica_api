@@ -10,6 +10,7 @@ class Logradouro extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $fillable =
         [
             'id',
@@ -29,7 +30,8 @@ class Logradouro extends Model
             'tenant_id'
         ];
 
-    public function estado_logradouro()
+    // O nome da relação é a chave serializada no JSON consumido pelo frontend.
+    public function estado_logradouro() // phpcs:ignore PSR1.Methods.CamelCapsMethodName.NotCamelCaps
     {
         return $this->belongsTo(Estado::class, 'estado', 'id');
     }

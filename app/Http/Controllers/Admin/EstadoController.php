@@ -32,7 +32,6 @@ class EstadoController extends Controller
             //dd( $registro);
 
             return view('admin.estado.index', compact('registro', 'consulta'));
-
         } catch (EstadoException $e) {
             \DB::rollback();
 
@@ -40,7 +39,6 @@ class EstadoController extends Controller
             return view('layouts._admin._error', compact('msg'));
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -70,15 +68,13 @@ class EstadoController extends Controller
             //dd( $registro);
 
             return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
-
         } catch (EstadoException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage()]], 404);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_message', ['message' => $e->getMessage()])]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
 
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -107,7 +103,6 @@ class EstadoController extends Controller
     public function store(Request $request)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -122,16 +117,14 @@ class EstadoController extends Controller
             if ($registro) {
                 return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
             } else {
-                throw new EstadoException('Erro ao cadastrar');
+                throw new EstadoException(__('messages.create_error'));
             }
-
         } catch (EstadoException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 400);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 400);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -153,8 +146,6 @@ class EstadoController extends Controller
     {
 
         try {
-
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
 
@@ -164,7 +155,7 @@ class EstadoController extends Controller
             $registro       = $objEstadoHelper->info($dados, $id);
 
             if ($registro == null) {
-                throw new EstadoException(' não encontrado');
+                throw new EstadoException(__('messages.record_not_found'));
             }
 
             \DB::commit();
@@ -192,7 +183,6 @@ class EstadoController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -202,7 +192,7 @@ class EstadoController extends Controller
             }
 
             if ($id <= 0) {
-                throw new EstadoException('Parâmetro ínválido');
+                throw new EstadoException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -211,8 +201,7 @@ class EstadoController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new EstadoException('Registro não encontrado');
-
+                throw new EstadoException(__('messages.record_not_found'));
             }
 
             $paises = Pais::where('active', '=', 'yes')->get();
@@ -220,9 +209,7 @@ class EstadoController extends Controller
             \DB::commit();
 
             return view('admin.estado.edit', compact('registro', 'idAssistente', 'callBack', 'paises'));
-
         } catch (EstadoException $e) {
-
             \DB::rollback();
 
             $msg = $e->getMessage();
@@ -230,7 +217,6 @@ class EstadoController extends Controller
 
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -238,7 +224,6 @@ class EstadoController extends Controller
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -252,8 +237,6 @@ class EstadoController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -263,7 +246,7 @@ class EstadoController extends Controller
             $pais = Pais::where('active', '=', 'yes')->where('id', '=', $dados['pais_id'])->first();
 
             if (! $pais) {
-                throw new EstadoException('País não identificado. Tente novamente ou entre em contato com o suporte.');
+                throw new EstadoException(__('messages.country_not_identified'));
             }
             $dadosRequest = [];
 
@@ -280,10 +263,7 @@ class EstadoController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => $estado, 'class' => 'sucess'], 200);
-
-
         } catch (EstadoException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -292,7 +272,7 @@ class EstadoController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor - '.$th->getMessage(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_message', ['message' => $th->getMessage()]), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -306,7 +286,6 @@ class EstadoController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             $dadosRequest = [];
@@ -320,9 +299,7 @@ class EstadoController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
-
         } catch (EstadoException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -331,7 +308,7 @@ class EstadoController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -342,12 +319,10 @@ class EstadoController extends Controller
 
         $isReload = isset($dados['isReload']) && $dados['isReload'] == true ? $dados['isReload'] : false;
         if ($isReload) {
-
             return view('admin.estado.head_refresh', compact('isReload'));
         } else {
             return view('admin.estado.head', compact('isReload'));
         }
-
     }
 
     protected function validaRequest(Request $request)
@@ -358,21 +333,21 @@ class EstadoController extends Controller
             'sigla' => 'required|max:2|min:2',
             'padrao' => 'required',
         ], [
-            'nmEStado.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'nmEStado.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'nmEStado.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
-            'codEstado.required' => 'O campo "CÓDIGO DO ESTADO" é obrigatório.',
-            'padrao.required' => 'O campo "PADRÃO" é obrigatório.',
-            'sigla.required' => 'O campo "SIGLA" é obrigatório.',
-            'sigla.max' => 'O "SIGLA" suporta até :max caracteres.',
-            'sigla.min' => 'O "SIGLA" deve conter pelo menos :min caracteres.',
+            'nmEStado.required' => __('messages.description_required'),
+            'nmEStado.max' => __('messages.description_max'),
+            'nmEStado.min' => __('messages.description_min'),
+            'codEstado.required' => __('state.code_required'),
+            'padrao.required' => __('state.default_required'),
+            'sigla.required' => __('state.acronym_required'),
+            'sigla.max' => __('state.acronym_max'),
+            'sigla.min' => __('state.acronym_min'),
         ]);
 
         if ($validator->fails()) {
             $errors = $validator->errors();
             $msg = '';
             foreach ($errors->all() as $mensagem) {
-                $msg .= $mensagem.'<br/>';
+                $msg .= $mensagem . '<br/>';
             }
 
             throw new EstadoException($msg);
@@ -380,5 +355,4 @@ class EstadoController extends Controller
 
         return true;
     }
-
 }

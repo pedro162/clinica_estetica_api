@@ -14,7 +14,7 @@ class CancelWorkOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'motivo_cancel_id' => 'required|min:1',
+            'motivo_cancel_id' => 'required|integer|exists:App\MotivoCancelamentoOrdemServico,id',
         ];
     }
 }

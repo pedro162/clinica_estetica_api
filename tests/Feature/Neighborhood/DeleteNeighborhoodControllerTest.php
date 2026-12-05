@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class DeleteNeighborhoodControllerTest extends TestCase
 {
-    public function test_can_delete_neighborhood(): void
+    public function testCanDeleteNeighborhood(): void
     {
         $user = factory(User::class)->create();
         $neighborhood = factory(Neighborhood::class)->create();

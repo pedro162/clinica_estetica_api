@@ -15,17 +15,14 @@ class GrupoHelper extends BaseHelper
 
         $ordem = $consulta['ordem'] ?? 'id-desc';
         if (!(isset($consulta['ordem']) && strlen($consulta['ordem']) > 0)) {
-
             $ordem = $consulta['ordem'] = 'id-desc';
         }
         $registro = \DB::table('grupos');
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -39,7 +36,6 @@ class GrupoHelper extends BaseHelper
                         break;
                     case 'name':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -52,7 +48,6 @@ class GrupoHelper extends BaseHelper
                         break;
                     case 'grupo_id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -66,13 +61,10 @@ class GrupoHelper extends BaseHelper
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -84,11 +76,9 @@ class GrupoHelper extends BaseHelper
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }
@@ -99,7 +89,6 @@ class GrupoHelper extends BaseHelper
                     case 'campos':
                         if (is_array($val) && count($val) > 0) {
                             //$campos = $this->montaCamposConsulta($registro, $val);
-
                         }
                         break;
                 }

@@ -11,7 +11,7 @@ class GetByIdCategoryControllerTest extends TestCase
 {
     //use RefreshDatabase;
 
-    public function test_get_category_by_id_returns_ok(): void
+    public function testGetCategoryByIdReturnsOk(): void
     {
         $user = factory(User::class)->create();
         $category = factory(Category::class)->create();

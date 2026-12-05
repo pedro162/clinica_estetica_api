@@ -2,8 +2,6 @@
 
 namespace Tests\WorkOrder;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class WorkOrderIdempotencyTest extends TestCase
@@ -11,7 +9,7 @@ class WorkOrderIdempotencyTest extends TestCase
     /**
      * A basic feature test example.
      */
-    public function test_example(): void
+    public function testExample(): void
     {
         $response = $this->get('/');
 

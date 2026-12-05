@@ -1,7 +1,5 @@
 <?php
 
-namespace App\Impressao\CTe;
-
 /**
  * Classe para ageração do PDF da CTe, conforme regras e estruturas
  * estabelecidas pela SEFAZ.
@@ -14,6 +12,8 @@ namespace App\Impressao\CTe;
  * @link      http://github.com/nfephp-org/sped-da for the canonical source repository
  * @author    Roberto L. Machado <linux dot rlm at gmail dot com>
  */
+
+namespace App\Impressao\CTe;
 
 use App\Impressao\Common\DaCommon;
 use App\Impressao\Legacy\Dom;
@@ -1124,7 +1124,7 @@ class DacteOS extends DaCommon
             $this->pdf->textBox($auxX, $yIniDados, $w * 0.14, $h, $texto, $aFont, 'T', 'L', 0, '');
             $auxX += $w * 0.14;
         }
-    } //fim da função compValorDACTE
+    }
 
     /**
      * impostos
@@ -1245,7 +1245,7 @@ class DacteOS extends DaCommon
         $texto = '';
         $aFont = $this->formatNegrito;
         $this->pdf->textBox($x, $y, $w * 0.14, $h, $texto, $aFont, 'T', 'L', 0, '');*/
-    } //fim da função compValorDACTE
+    }
 
     /**
      * geraChaveAdicCont
@@ -1286,7 +1286,7 @@ class DacteOS extends DaCommon
         $chave = sprintf($forma, $cUF, $this->tpEmis, $CNPJ, $vCT, $ICMSp, $ICMSs, $dd);
         $chave = $chave . $this->pModulo11($chave);
         return $chave;
-    } //fim geraChaveAdicCont
+    }
 
     /**
      * infPrestacaoServico

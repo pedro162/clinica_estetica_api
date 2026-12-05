@@ -1,7 +1,5 @@
 <?php
 
-namespace App\Impressao\Common;
-
 /**
  * Classe comum para a impressão em PDF do Documento Auxiliar de Bilhete de Passagem eletronico
  *
@@ -12,6 +10,8 @@ namespace App\Impressao\Common;
  * @link      http://github.com/nfephp-org/sped-da for the canonical source repository
  * @author    Roberto L. Machado <linux at rlm dot gmail dot com>
  */
+
+namespace App\Impressao\Common;
 
 use App\Impressao\Legacy\Common;
 

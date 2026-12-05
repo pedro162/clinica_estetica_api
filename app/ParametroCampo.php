@@ -10,6 +10,7 @@ class ParametroCampo extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $primaryKey    = 'id';
     protected $table         = 'parametro_campos';
     protected $fillable     = [

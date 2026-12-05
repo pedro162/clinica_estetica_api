@@ -35,7 +35,7 @@ class MarcaRequest extends FormRequest
     public function messages()
     {
         return [
-            'name.required' => 'Informe o nome da marca'
+            'name.required' => __('brand.name_required')
         ];
     }
 }

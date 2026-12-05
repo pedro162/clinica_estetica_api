@@ -11,13 +11,13 @@ class EspecialidadeHelper extends BaseHelper
     {
         $id = $id ?? $dados['id'];
         if ($id <= 0) {
-            throw new EspecialidadeException('Parâmetro inválido. Entre em contato com o supote.');
+            throw new EspecialidadeException(__('messages.invalid_parameter_contact_support'));
         }
         $registro = Especialidade::where('active', '=', 'yes')
             ->where('id', '=', $id)->first();
 
         if ($registro == null) {
-            throw new EspecialidadeException('Registro não encontrado.');
+            throw new EspecialidadeException(__('messages.record_not_found'));
         }
         return $registro;
     }
@@ -35,7 +35,7 @@ class EspecialidadeHelper extends BaseHelper
         $registro = Especialidade::create($dadosEvento);
 
         if (!$registro) {
-            throw new EspecialidadeException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o supote.');
+            throw new EspecialidadeException(__('messages.operation_error'));
         }
         return $registro;
     }
@@ -46,13 +46,13 @@ class EspecialidadeHelper extends BaseHelper
 
         $dadosRequest = $dados;
         if ($id <= 0) {
-            throw new EspecialidadeException('Parâmetro ínválido');
+            throw new EspecialidadeException(__('messages.invalid_parameter'));
         }
         $registro = Especialidade::where('active', '=', 'yes')
             ->where('id', '=', $id)->first();
 
         if (!$registro) {
-            throw new EspecialidadeException('Registro não encontrado');
+            throw new EspecialidadeException(__('messages.record_not_found'));
         }
 
         return $registro;
@@ -61,7 +61,7 @@ class EspecialidadeHelper extends BaseHelper
     public function update($dados, $id)
     {
         if ($id <= 0) {
-            throw new EspecialidadeException('Parâmetro ínválido');
+            throw new EspecialidadeException(__('messages.invalid_parameter'));
         }
 
         $user_id    = \Auth::User()->id;
@@ -71,7 +71,7 @@ class EspecialidadeHelper extends BaseHelper
         $dadosEvento['name']        = $dados['name'];
         $eventoAgenda = Especialidade::where('id', '=', $id)->where('active', '=', 'yes')->first();
         if (!$eventoAgenda) {
-            throw new EspecialidadeException('Evento não identificado');
+            throw new EspecialidadeException(__('messages.event_not_identified'));
         }
         $eventoAgenda->update($dadosEvento);
 
@@ -87,13 +87,13 @@ class EspecialidadeHelper extends BaseHelper
     public function destroy($id)
     {
         if ($id <= 0) {
-            throw new EspecialidadeException('Erro ao deletar registro');
+            throw new EspecialidadeException(__('messages.delete_error'));
         }
 
         $eventoAgenda = Especialidade::where('active', '=', 'yes')
             ->where('id', '=', $id)->first();
         if (!$eventoAgenda) {
-            throw new EspecialidadeException('Registro não encontrado');
+            throw new EspecialidadeException(__('messages.record_not_found'));
         }
 
         $eventoAgenda->update(['active' => 'no']);
@@ -105,7 +105,6 @@ class EspecialidadeHelper extends BaseHelper
     {
         $ordem = $consulta['ordem'] ?? 'id-desc';
         if (!(isset($consulta['ordem']) && strlen($consulta['ordem']) > 0)) {
-
             $ordem = $consulta['ordem'] = 'id-desc';
         }
 
@@ -122,11 +121,9 @@ class EspecialidadeHelper extends BaseHelper
 
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -155,8 +152,6 @@ class EspecialidadeHelper extends BaseHelper
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -172,7 +167,6 @@ class EspecialidadeHelper extends BaseHelper
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }

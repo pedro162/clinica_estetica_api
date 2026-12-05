@@ -7,8 +7,6 @@ use App\Domain\PaymentMethod\Entities\PaymentMethod;
 use App\Domain\PaymentMethod\Repositories\PaymentMethodRepositoryInterface;
 use App\FormaPagamento;
 
-;
-
 class CreatePaymentMethodHandler
 {
     private PaymentMethodRepositoryInterface $repository;

@@ -1,8 +1,10 @@
 <?php
 
+namespace Database\Seeds;
+
 use Illuminate\Database\Seeder;
-use \App\Grupo;
-use \App\User;
+use App\Grupo;
+use App\User;
 
 class GruposSeeds extends Seeder
 {
@@ -14,10 +16,11 @@ class GruposSeeds extends Seeder
     public function run()
     {
         Grupo::create(
-        	['name'=>'Clientes',
-			'descricao'=>'Clientes da Empresa',
-			'user_id'=>User::first()->id,
-			'active'=>'yes'
-			]);
+            ['name' => 'Clientes',
+            'descricao' => 'Clientes da Empresa',
+            'user_id' => User::first()->id,
+            'active' => 'yes'
+            ]
+        );
     }
 }

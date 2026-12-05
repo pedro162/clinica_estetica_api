@@ -235,7 +235,6 @@ class CreateFinancialOperatorCommand
         foreach ($mapping as $map) {
             foreach ($map['keys'] as $key) {
                 if (isset($data[$key])) {
-
                     $map['callback']($data[$key]);
                     break;
                 }

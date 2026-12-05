@@ -32,11 +32,10 @@ class FormularioController extends Controller
             return view('admin.formulario.index', compact('registro', 'consulta'));
         } catch (FormularioException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -47,7 +46,6 @@ class FormularioController extends Controller
      */
     public function create(Request $request, $idAssistente)
     {
-
     }
 
     /**
@@ -60,8 +58,6 @@ class FormularioController extends Controller
     {
 
         try {
-
-
             set_time_limit(9000000);
 
             \DB::beginTransaction();
@@ -75,7 +71,6 @@ class FormularioController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 200);
-
         } catch (FormularioException $e) {
             \DB::rollback();
             return response()->json(['mensagem' => $e->getMessage()], 404);
@@ -84,7 +79,7 @@ class FormularioController extends Controller
             return response()->json(['mensagem' => $e->getMessage()], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -97,7 +92,6 @@ class FormularioController extends Controller
     public function show(Request $request, $id, $idAssistente)
     {
         try {
-
             \DB::beginTransaction();
 
             $dados = $request->all();
@@ -107,28 +101,26 @@ class FormularioController extends Controller
             $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ((!isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['error' => 'Parâmetro inválido']], 400);
+                return response()->json(['errors' => ['error' => __('messages.invalid_parameter')]], 400);
             }
 
             if ((!isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['error' => 'Parâmetro inválido']], 400);
+                return response()->json(['errors' => ['error' => __('messages.invalid_parameter')]], 400);
             }
 
             $registro = Formulario::where('active', '=', 'yes')->where('id', '=', $id)->first();
             if (! $registro) {
-                throw new FormularioException('Registro não encontrado');
+                throw new FormularioException(__('messages.record_not_found'));
             }
             \DB::commit();
 
             return view('admin.formulario.container', compact('registro', 'idAssistente', 'callBack'));
-
         } catch (FormularioException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -137,13 +129,11 @@ class FormularioController extends Controller
     {
 
         try {
-
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             if ($id <= 0) {
-                throw new FormularioException('Parâmetro ínválido');
+                throw new FormularioException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -152,25 +142,22 @@ class FormularioController extends Controller
             ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new FormularioException(' não encontrado');
+                throw new FormularioException(__('messages.record_not_found'));
             }
             $registro->grupo;
 
             \DB::commit();
 
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 200);
-
         } catch (FormularioException $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Error $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 404);
-
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['mensagem' => $e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ], 500);
+            return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile() ], 500);
         }
     }
 
@@ -185,7 +172,6 @@ class FormularioController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -195,19 +181,10 @@ class FormularioController extends Controller
             }
 
             if ($id <= 0) {
-
-
-
             }
-
-
-
         } catch (\Exception $e) {
-
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
-
         }
     }
 
@@ -221,7 +198,6 @@ class FormularioController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -234,7 +210,7 @@ class FormularioController extends Controller
             $dataGrupos     = $dados['grupos'] ?? [];
 
             if ((!isset($id)) || ($id <= 0)) {
-                return response()->json(['errors' => ['error' => 'Parâmetro inválido']], 400);
+                return response()->json(['errors' => ['error' => __('messages.invalid_parameter')]], 400);
             }
 
             $registro = Formulario::where('active', '=', 'yes')->where('id', '=', $id)->first();
@@ -246,7 +222,7 @@ class FormularioController extends Controller
 
 
             if (! $registro) {
-                throw new FormularioException('Registro não encontrado');
+                throw new FormularioException(__('messages.record_not_found'));
             }
             $gruposForm = $registro->grupo;
 
@@ -264,7 +240,6 @@ class FormularioController extends Controller
                         $grupo->update($dadosRequest);
                     }
                 } else {
-
                     $dadosRequest = [];
                     $dadosRequest['name']               = $val['name'];
                     $dadosRequest['nr_ordem']           = $val['nr_ordem'];
@@ -275,11 +250,9 @@ class FormularioController extends Controller
 
                     $formGroup                          = FormularioGrupo::create($dadosRequest);
                     if (! $formGroup) {
-                        throw new FormularioException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte.');
+                        throw new FormularioException(__('messages.operation_error'));
                     }
-
                 }
-
             }
 
             if ($gruposForm) {
@@ -292,16 +265,13 @@ class FormularioController extends Controller
 
             \DB::commit();
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 200);
-
         } catch (FormularioException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
-
     }
 
     /**
@@ -313,34 +283,28 @@ class FormularioController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             if ($id <= 0) {
-                return response()->json([['mensagem' => 'Parâmetro inválido', 'class' => 'warning'], 400]);
-
+                return response()->json([['mensagem' => __('messages.invalid_parameter'), 'class' => 'warning'], 400]);
             }
 
             $registro = Formulario::where('active', '=', 'yes')
                 ->where('id', '=', $id)->first();
             if (! $registro) {
-                return response()->json(['mensagem' => 'Erro ao exclir registro', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.delete_error'), 'class' => 'warning'], 400);
             } else {
-
                 $registro = $registro->update(['active' => 'no']);
-
             }
 
             if ($registro == null) {
-
                 //\Session::flash('mensagem', ['msg'=>' não encontrado', 'class'=>'alert alert-danger']);
                 //return redirect()->back();
-                return response()->json(['mensagem' => 'Erro ao exclir registro', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.delete_error'), 'class' => 'warning'], 400);
             }
 
             \DB::commit();
-            return response()->json(['mensagem' => 'Registro deletado com sucesso', 'class' => 'success'], 200);
-
+            return response()->json(['mensagem' => __('messages.record_deleted'), 'class' => 'success'], 200);
         } catch (FormularioException $e) {
             \DB::rollback();
             return response()->json(['mensagem' => $e->getMessage()], 404);
@@ -349,13 +313,12 @@ class FormularioController extends Controller
             return response()->json(['mensagem' => $e->getMessage()], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
     public function head(Request $request)
     {
-
     }
 
 
@@ -368,7 +331,6 @@ class FormularioController extends Controller
     public function json(Request $request)
     {
         try {
-
             //$this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -379,14 +341,12 @@ class FormularioController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 201);
-
         } catch (FormularioException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -396,16 +356,16 @@ class FormularioController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|max:255|min:2',
         ], [
-            'name.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'name.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'name.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
+            'name.required' => __('messages.description_required'),
+            'name.max' => __('messages.description_max'),
+            'name.min' => __('messages.description_min'),
         ]);
 
         if ($validator->fails()) {
             $errors = $validator->errors();
             $msg = '';
             foreach ($errors->all() as $mensagem) {
-                $msg .= $mensagem.'<br/>';
+                $msg .= $mensagem . '<br/>';
             }
 
             throw new FormularioException($msg);
