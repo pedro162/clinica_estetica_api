@@ -133,7 +133,7 @@ class PersonController extends Controller
         $enderecoData['id']  = $address ? $address->id : null;
         $enderecoData['active']   =  $enderecoData['active'] ?? 'yes';
         $enderecoData['importancia']  = $enderecoData['importancia'] ?? 'principal';
-        $enderecoData['estado']   = $enderecoData['estado'] ?? $addressData['estado_id'] ?? null;
+        $enderecoData['estado']   = $enderecoData['estado'] ?? $enderecoData['estado_id'] ?? null;
 
         if ($enderecoData['id'] > 0) {
             $this->addressRepository->update(PersonAddress::buildEntity($enderecoData));
