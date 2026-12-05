@@ -18,7 +18,9 @@ class PaymentMethodRepository implements PaymentMethodRepositoryInterface
 
     public function findById(PaymentMethodId $id): ?FormaPagamento
     {
-        return FormaPagamento::where('active', '=', 'yes')
+        // Planos e operadores vinculados: usados na edição da forma e nos lançamentos financeiros.
+        return FormaPagamento::with(['planoPagamento', 'operadorFinanceiro'])
+            ->where('active', '=', 'yes')
             ->where('id', '=', (string)$id)->first();
     }
 
