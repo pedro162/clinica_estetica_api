@@ -133,7 +133,7 @@ class City
         $userUpdateId = $data['user_update_id'] ?? $data['userUpdateId'] ?? 0;
         $userUpdateId = (string) (!empty($userUpdateId) ? $userUpdateId : 0);
 
-        $stateId = $data['state_id'] ?? $data['stateId'] ?? 0;
+        $stateId = $data['estado_id'] ?? $data['state_id'] ?? $data['stateId'] ?? 0;
         $stateId = (string) (!empty($stateId) ? $stateId : 0);
 
         $id = $data['city_id'] ?? $data['id'] ?? 0;

@@ -38,8 +38,8 @@ class EloquentNotificationRepository implements NotificationRepositoryInterface
 
         if ($notificationId > 0) {
             //update
-            $notificationMomel = NotificationModel::where('id', '=', $notificationId)->first();
-            $notificationMomel->updated([
+            $notificationMomel = NotificationModel::where('tenant_id', '=', $tenantId)->where('id', '=', $notificationId)->firstOrFail();
+            $notificationMomel->update([
                 'title' => (string) $notification->getTitle(),
                 'message' => (string) $notification->getMessage(),
                 'origin_contact_address' => (string) $notification->getOriginContactAddress(),
@@ -47,10 +47,7 @@ class EloquentNotificationRepository implements NotificationRepositoryInterface
                 'target_contact_name' => (string) $notification->getTargetContactName(),
                 'template_id' => $templateId,
                 'shipping_state' => (string) $notification->getShippingState(),
-                'tenant_id' => $tenantId ?? null,
-                'sent_date' => (string) $tenantId,
-                'user_id' => (string) $userId,
-                'user_update_id' => null,
+                'user_update_id' => (string) $userId,
                 'active' => 'yes',
             ]);
         } else {
@@ -84,8 +81,9 @@ class EloquentNotificationRepository implements NotificationRepositoryInterface
         $notificationMomel = NotificationModel::where('tenant_id', '=', $tenantId)->where('id', '=', $notificationId)->first();
 
         if ($notificationMomel) {
-            $notificationMomel->updated([
+            $notificationMomel->update([
                 'active' => 'no',
+                'user_update_id' => $userId,
             ]);
 
             $notificationMomel->delete();

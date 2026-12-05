@@ -45,7 +45,7 @@ class CreateServiceCommand
         return $this;
     }
 
-    public function value(string $value): CreateServiceCommand
+    public function value(float $value): CreateServiceCommand
     {
         $this->value = $value;
         return $this;
@@ -100,7 +100,7 @@ class CreateServiceCommand
         return $this->type ?? null;
     }
 
-    public function getValue(): ?string
+    public function getValue(): ?float
     {
         return $this->value ?? null;
     }

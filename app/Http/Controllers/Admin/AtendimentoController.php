@@ -317,6 +317,99 @@ class AtendimentoController extends Controller
         }
     }
 
+    /**
+     * Conclui (finaliza) o atendimento, registrando os valores cobrados,
+     * e marca o compromisso do profissional na agenda como concluído.
+     * A cobrança (contas a receber) é lançada à parte, com referencia = "atendimentos".
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function finalizar(Request $request, $id)
+    {
+        try {
+            $validator = Validator::make($request->all(), [
+                'vr_atendimento' => 'nullable|numeric|min:0',
+                'vr_desconto' => 'nullable|numeric|min:0',
+                'vr_acrescimo' => 'nullable|numeric|min:0',
+                'ds_conclusao' => 'nullable|max:255',
+            ], [
+                'vr_atendimento.numeric' => __('appointment.value_invalid'),
+                'vr_atendimento.min' => __('appointment.value_invalid'),
+                'vr_desconto.numeric' => __('appointment.value_invalid'),
+                'vr_desconto.min' => __('appointment.value_invalid'),
+                'vr_acrescimo.numeric' => __('appointment.value_invalid'),
+                'vr_acrescimo.min' => __('appointment.value_invalid'),
+                'ds_conclusao.max' => __('appointment.finish_note_max'),
+            ]);
+
+            if ($validator->fails()) {
+                throw new AtendimentoException(implode('<br/>', $validator->errors()->all()));
+            }
+
+            DB::beginTransaction();
+
+            $atendimento = Atendimento::where('active', '=', 'yes')->where('id', '=', $id)->lockForUpdate()->first();
+
+            if (!$atendimento) {
+                throw new AtendimentoException(__('appointment.not_identified'));
+            }
+
+            if (in_array($atendimento->status, ['cancelado', 'finalizado'])) {
+                throw new AtendimentoException(__('appointment.status_not_finishable', ['status' => $atendimento->status]));
+            }
+
+            $vrAtendimento = (float) ($request->input('vr_atendimento') ?? 0);
+            $vrDesconto = (float) ($request->input('vr_desconto') ?? 0);
+            $vrAcrescimo = (float) ($request->input('vr_acrescimo') ?? 0);
+
+            if (($vrAtendimento + $vrAcrescimo - $vrDesconto) < 0) {
+                throw new AtendimentoException(__('appointment.discount_greater_than_value'));
+            }
+
+            $dadosRequest = [
+                'status' => 'finalizado',
+                'vr_atendimento' => $vrAtendimento,
+                'vr_desconto' => $vrDesconto,
+                'vr_acrescimo' => $vrAcrescimo,
+                'user_update_id' => Auth::User()->id,
+            ];
+
+            // Registra o fim do atendimento quando não informado no agendamento.
+            if (empty($atendimento->dt_fim)) {
+                $dadosRequest['dt_fim'] = now()->toDateString();
+                $dadosRequest['hr_fim'] = now()->format('H:i');
+            }
+
+            $conclusao = trim((string) $request->input('ds_conclusao', ''));
+            if ($conclusao !== '') {
+                $dadosRequest['historico'] = mb_substr(trim($atendimento->historico . ' | ' . __('appointment.finish_note_prefix') . ': ' . $conclusao), 0, 255);
+            }
+
+            $atendimento->update($dadosRequest);
+
+            Agenda::where('referencia', '=', 'atendimentos')
+                ->where('referencia_id', '=', $atendimento->id)
+                ->where('active', '=', 'yes')
+                ->where('status', '=', 'pendente')
+                ->update([
+                    'status' => 'concluida',
+                    'user_update_id' => Auth::User()->id,
+                ]);
+
+            DB::commit();
+
+            return response()->json(['mensagem' => $atendimento->fresh(), 'class' => 'sucess'], 200);
+        } catch (AtendimentoException $e) {
+            DB::rollback();
+            return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 400);
+        } catch (\Exception $e) {
+            DB::rollback();
+            return response()->json(['mensagem' => __('messages.server_error_message', ['message' => $e->getMessage()])], 500);
+        }
+    }
+
     protected function validaRequest(Request $request)
     {
 

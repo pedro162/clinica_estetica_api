@@ -16,4 +16,9 @@ return [
     'cancel_reason_max' => 'O motivo do cancelamento suporta até :max caracteres.',
     'time_unavailable' => 'O profissional escolhido não está mais com esse horário disponível. Tente escolher outro horário, por favor.',
     'notification_error' => 'Não foi possível criar a notificação do atendimento.',
+    'status_not_finishable' => 'O atendimento encontra-se ":status" e não pode ser concluído.',
+    'value_invalid' => 'Os valores do atendimento devem ser números maiores ou iguais a zero.',
+    'discount_greater_than_value' => 'O desconto não pode ser maior que o valor do atendimento.',
+    'finish_note_max' => 'A observação da conclusão suporta até :max caracteres.',
+    'finish_note_prefix' => 'Conclusão',
 ];

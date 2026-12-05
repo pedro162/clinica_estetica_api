@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'groups_required' => 'Informe ao menos um grupo do formulário, por favor.',
     'items_without_order' => 'Alguns itens dos grupos não possuem "Ordem" definida.',
     'items_without_name' => 'Alguns itens dos grupos não possuem "Nome" definido.',
     'fields_required' => 'Informe os campos do formulário, por favor.',

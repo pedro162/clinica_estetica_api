@@ -481,7 +481,7 @@ class OrdemServicoController extends Controller
             \DB::beginTransaction();
 
             if ($id <= 0) {
-                return response()->json([['mensagem' => __('messages.invalid_parameter'), 'class' => 'warning'], 400]);
+                return response()->json(['mensagem' => __('messages.invalid_parameter'), 'class' => 'warning'], 400);
             }
 
 
@@ -607,7 +607,7 @@ class OrdemServicoController extends Controller
     {
 
         $validator = Validator::make($request->all(), [
-            'motivo_cancel_id' => 'required|min:',
+            'motivo_cancel_id' => 'required|integer|min:1',
         ], [
             'motivo_cancel_id.required' => __('messages.cancel_reason_required'),
             'motivo_cancel_id.min' => __('messages.cancel_reason_min_value'),

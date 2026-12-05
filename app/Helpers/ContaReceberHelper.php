@@ -752,6 +752,7 @@ class ContaReceberHelper extends BaseHelper
         $sqlDsReferencia = '(
                     CASE 
                         WHEN cr.referencia = "ordem_servicos" THEN "Ordem de serviço"
+                        WHEN cr.referencia = "atendimentos" THEN "Atendimento"
                         ELSE "Referência não mapeada"
                     END
                 )

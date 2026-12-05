@@ -17,7 +17,7 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
 
     public function findById(AccountReceivableId $id): ?ContaReceber
     {
-        return ContaReceber::with(['pessoa.logradouro', 'filial', 'formaPagamento', 'planoPagamento', 'operadorFinanceiro'])->where('active', '=', 'yes')
+        return ContaReceber::with(['pessoa.logradouro.estado_logradouro', 'pessoa.telefone', 'filial.pessoa.logradouro.estado_logradouro', 'filial.pessoa.telefone', 'formaPagamento', 'planoPagamento', 'operadorFinanceiro'])->where('active', '=', 'yes')
             ->where('id', '=', (string)$id)->first();
     }
 
@@ -353,6 +353,7 @@ class AccountReceivableRepository implements AccountReceivableRepositoryInterfac
         $sqlDsReferencia = '(
                     CASE 
                         WHEN cr.referencia = "ordem_servicos" THEN "Ordem de serviço"
+                        WHEN cr.referencia = "atendimentos" THEN "Atendimento"
                         ELSE "Referência não mapeada"
                     END
                 )

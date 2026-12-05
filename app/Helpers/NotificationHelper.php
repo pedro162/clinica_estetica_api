@@ -4,6 +4,8 @@ namespace App\Helpers;
 
 use App\Application\Commands\CreateNotificationCommand;
 use App\Application\Handlers\CreateNotificationHandler;
+use App\Application\Handlers\DeleteNotificationHandler;
+use App\Application\Handlers\FindNotificationByIdHandler;
 use App\Application\Services\NotificationApplicationService;
 use App\Exceptions\NotificationException;
 use App\Filial;
@@ -36,7 +38,7 @@ class NotificationHelper extends BaseHelper
 
         $pessoas = Pessoa::where('active', '=', 'yes')->where('id', '=', $dados['pessoa_id'])->first();
         if (!$pessoas) {
-            throw new NotificationException(__('messages.country_not_identified'));
+            throw new NotificationException(__('messages.person_not_identified'));
         }
 
         $filial = Filial::where('id', '=', \Auth::User()->filial_id)->where('active', '=', 'yes')->first();
@@ -59,12 +61,16 @@ class NotificationHelper extends BaseHelper
 
         $objRepo = new EloquentNotificationRepository();
         $objCreateHandler = new CreateNotificationHandler($objRepo);
-        $objServiceNotification = new NotificationApplicationService($objCreateHandler);
+        $objServiceNotification = (new NotificationApplicationService($objCreateHandler))
+            ->findNotificationByIdHandler(new FindNotificationByIdHandler($objRepo));
 
         if ($id) {
             $command = new CreateNotificationCommand();
             $command->notificationId($id);
             $notificationEntity = $objServiceNotification->findById($command);
+            if (!$notificationEntity || (string) $notificationEntity->getTenantId() !== (string) self::$TENANT_ID) {
+                throw new NotificationException(__('messages.record_not_identified'));
+            }
             $entityId = $notificationEntity->getId();
             $entityId = (string) $entityId;
             $entityId = (int) $entityId;
@@ -136,8 +142,15 @@ class NotificationHelper extends BaseHelper
     {
         $objRepo = new EloquentNotificationRepository();
         $objCreateHandler = new CreateNotificationHandler($objRepo);
-        $objServiceNotification = new NotificationApplicationService($objCreateHandler);
-        $objServiceNotification->delete($id);
+        $objServiceNotification = (new NotificationApplicationService($objCreateHandler))
+            ->deleteNotificationHandler(new DeleteNotificationHandler($objRepo));
+
+        $notification = AppNotification::where('tenant_id', '=', self::$TENANT_ID)->where('active', '=', 'yes')->where('id', '=', $id)->first();
+        if (!$notification) {
+            throw new NotificationException(__('messages.record_not_found'));
+        }
+
+        $objServiceNotification->delete((new CreateNotificationCommand())->notificationId((string) $id));
     }
 
     public function json(array $dados)
@@ -318,12 +331,10 @@ class NotificationHelper extends BaseHelper
         $nrItensPerPage = isset($consulta['nr_itens_per_page']) && $consulta['nr_itens_per_page'] > 0 ? $consulta['nr_itens_per_page'] : self::PAGINACAO_ITENS_POR_PAGINA_PADRAO;
         if ($usePaginate > 0) {
             $registro   = $registro->where('notifications.active', '=', 'yes')
-                ->whereNull('notifications.deleted_at')
-                ->where('pessoas.active', '=', 'yes')->orderBy($oremCampo, $oremTipo)->paginate($nrItensPerPage);
+                ->whereNull('notifications.deleted_at')->orderBy($oremCampo, $oremTipo)->paginate($nrItensPerPage);
         } else {
             $registro = $registro->where('notifications.active', '=', 'yes')
-                ->whereNull('notifications.deleted_at')
-                ->where('pessoas.active', '=', 'yes')->orderBy($oremCampo, $oremTipo)->get();
+                ->whereNull('notifications.deleted_at')->orderBy($oremCampo, $oremTipo)->get();
         }
 
         if (isset($consulta['to_require']) && $consulta['to_require'] == true) {
@@ -341,6 +352,9 @@ class NotificationHelper extends BaseHelper
     public function getParamEmail()
     {
         $parameter = Parametro::where('key', '=', 'email')->where('type', '=', 'default')->where('active', '=', 'yes')->first();
+        if (!$parameter) {
+            throw new NotificationException(__('notification.email_not_configured'));
+        }
         $fileds = $parameter->parametroCampo;
         $configParameters = [
             'transport' => null,
@@ -353,13 +367,13 @@ class NotificationHelper extends BaseHelper
             $currentValue = $field->parametroUser()->where('active', '=', 'yes')->first();
             switch (trim($currentKey)) {
                 case 'transport':
-                    $configParameters['transport'] = $currentValue->p_value;
+                    $configParameters['transport'] = $currentValue?->p_value;
                     break;
                 case 'domain':
-                    $configParameters['domain'] = $currentValue->p_value;
+                    $configParameters['domain'] = $currentValue?->p_value;
                     break;
                 case 'secret':
-                    $configParameters['secret'] = $currentValue->p_value;
+                    $configParameters['secret'] = $currentValue?->p_value;
                     break;
                 default:
             }
@@ -371,6 +385,9 @@ class NotificationHelper extends BaseHelper
     public function getParamWhatsApp()
     {
         $parameter = Parametro::where('key', '=', 'whatsapp')->where('type', '=', 'default')->where('active', '=', 'yes')->first();
+        if (!$parameter) {
+            throw new NotificationException(__('notification.whatsapp_not_configured'));
+        }
         $fileds = $parameter->parametroCampo;
         $configParameters = [
             'whatsapp_number' => null,
@@ -380,7 +397,7 @@ class NotificationHelper extends BaseHelper
             $currentValue = $field->parametroUser()->where('active', '=', 'yes')->first();
             switch (trim($currentKey)) {
                 case 'whatsapp_number':
-                    $configParameters['whatsapp_number'] = $currentValue->p_value;
+                    $configParameters['whatsapp_number'] = $currentValue?->p_value;
                     break;
                 default:
             }

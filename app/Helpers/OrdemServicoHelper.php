@@ -650,8 +650,8 @@ class OrdemServicoHelper extends BaseHelper
                 ['active' => 'no', 'id' => $id]
             )->getDataProperties()));
 
-        return app(WorkOrderRepositoryInterface::class)
-            ->findById(new WorkOrderId((string)$id));
+        // findById só devolve OS ativas; após desativar, devolve o registro encontrado antes.
+        return $registro;
     }
 
     public function json(array $data, $usePaginate = false)
