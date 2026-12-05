@@ -42,7 +42,7 @@ class UpdatePersonRequest extends FormRequest
             'endereco.complemento' => 'sometimes|nullable|string|min:0|max:255',
             'endereco.bairro' => 'sometimes|string|min:1|max:255',
             'endereco.cidade' => 'sometimes|string|min:1|max:255',
-            'endereco.estado_id' => 'sometimes|exists:App\Estado,id',
+            'endereco.estado_id' => 'required_with:endereco|exists:App\Estado,id',
             'endereco.cep' => 'sometimes|string|min:8|max:9',
             'endereco.pais_id' => 'sometimes|exists:App\Pais,id',
             'endereco.importancia' => 'sometimes|in:principal,secundario',
