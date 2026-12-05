@@ -46,8 +46,10 @@ class AccountPayableRepository implements AccountPayableRepositoryInterface
     public function findById(AccountPayableId $id): ?ContaPagar
     {
         return ContaPagar::with([
-            'pessoa',
-            'filial.pessoa',
+            'pessoa.logradouro.estado_logradouro',
+            'pessoa.telefone',
+            'filial.pessoa.logradouro.estado_logradouro',
+            'filial.pessoa.telefone',
             'formaPagamento',
             'planoPagamento',
             'operadorFinanceiro',

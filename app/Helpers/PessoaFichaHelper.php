@@ -171,25 +171,25 @@ class PessoaFichaHelper extends BaseHelper
 
         $registro = PessoaFormulario::where('active', '=', 'yes')
             ->where('id', '=', $id)->first();
-        $registro->pessoa;
-        $logradouros = $registro->pessoa->logradouro;
-        if ($logradouros) {
-            foreach ($logradouros as $logradouro) {
-                $logradouro->estado_logradouro;
-            }
-        }
-        $registro->resposta = $registro->resposta()->where('active', '=', 'yes')->get();
-        $registro->profissional;
-        $registro->formulario;
-        if ($registro->resposta) {
-            foreach ($registro->resposta as $resposta) {
-                $resposta->formitem;
-            }
-        }
 
         if ($registro == null) {
             throw new PessoaFichaExcepton(__('messages.record_not_found'));
         }
+
+        // Dados usados na visualização/impressão da ficha.
+        $registro->load([
+            'pessoa.logradouro.estado_logradouro',
+            'pessoa.telefone',
+            'profissional.pessoa',
+            'filial.pessoa.logradouro.estado_logradouro',
+            'filial.pessoa.telefone',
+            'formulario',
+        ]);
+
+        $registro->resposta = $registro->resposta()
+            ->where('active', '=', 'yes')
+            ->with('formitem.grupo')
+            ->get();
 
         return $registro;
     }

@@ -132,7 +132,7 @@ class FormularioHelper extends BaseHelper
         $dataGrupos = $dados['grupos'] ?? [];
 
         if (! (is_array($dataGrupos) && count($dataGrupos) > 0)) {
-            throw new FormularioException(__('messages.country_not_identified'));
+            throw new FormularioException(__('form.groups_required'));
         }
         foreach ($dataGrupos as $key => $val) {
             if (! (isset($val['name']) && strlen(trim($val['name'])) > 0)) {

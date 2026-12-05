@@ -215,15 +215,14 @@ class FormularioController extends Controller
 
             $registro = Formulario::where('active', '=', 'yes')->where('id', '=', $id)->first();
 
+            if (! $registro) {
+                throw new FormularioException(__('messages.record_not_found'));
+            }
+
             $dadosRequest = [];
             $dadosRequest['name']               = $dados['name'];
             $dadosRequest['user_update_id']     = \Auth::User()->id;
             $registro->update($dadosRequest);
-
-
-            if (! $registro) {
-                throw new FormularioException(__('messages.record_not_found'));
-            }
             $gruposForm = $registro->grupo;
 
             $idGruposUpdated = [];

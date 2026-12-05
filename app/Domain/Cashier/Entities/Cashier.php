@@ -126,7 +126,7 @@ class Cashier extends BaseEntity
         return $this;
     }
 
-    public function getOpenStatus(): ?CashierBlockStatus
+    public function getOpenStatus(): ?CashierOpenStatus
     {
         return $this->openStatus ?? null;
     }
@@ -207,6 +207,7 @@ class Cashier extends BaseEntity
             'id' => isset($this->id) ? (string)$this->id : null,
             'filial_id' => isset($this->branchId) ? (string)$this->branchId : null,
             'name' => isset($this->name) ? (string)$this->name : null,
+            'type' => isset($this->type) && (string)$this->type !== '' ? (string)$this->type : null,
             'vrMin' => isset($this->minValue) ? (string)$this->minValue : null,
             'vrMax' => isset($this->maxValue) ? (string)$this->maxValue : null,
             'vrSaldo' => isset($this->balance) ? (string)$this->balance : null,

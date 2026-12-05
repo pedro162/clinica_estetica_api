@@ -16,4 +16,9 @@ return [
     'cancel_reason_max' => 'The cancellation reason supports up to :max characters.',
     'time_unavailable' => 'The chosen professional no longer has this time slot available. Please choose another time.',
     'notification_error' => 'Could not create the appointment notification.',
+    'status_not_finishable' => 'The appointment is ":status" and cannot be finished.',
+    'value_invalid' => 'Appointment values must be numbers greater than or equal to zero.',
+    'discount_greater_than_value' => 'The discount cannot be greater than the appointment value.',
+    'finish_note_max' => 'The finishing note supports up to :max characters.',
+    'finish_note_prefix' => 'Finished',
 ];

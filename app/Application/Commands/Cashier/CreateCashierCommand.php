@@ -62,7 +62,7 @@ class CreateCashierCommand
         return $this;
     }
 
-    public function getBalance(): ?string
+    public function getBalance(): ?float
     {
         return $this->balance ?? null;
     }

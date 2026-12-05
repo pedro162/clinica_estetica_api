@@ -296,7 +296,7 @@ class NotificationApplicationService
     public function delete(
         CreateNotificationCommand $command
     ): ?Notification {
-        return $this->createNotificationHandler->handler($command);
+        return $this->deleteNotificationHandler->handler($command);
     }
 
     public function findById(
