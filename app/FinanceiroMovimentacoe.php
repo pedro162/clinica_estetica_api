@@ -28,6 +28,8 @@ class FinanceiroMovimentacoe extends Model
         'conciliado',
         'estornado',
         'hash_operacao',
+        'tp_movimentacao',
+        'pess_autor_id',
         'user_id',
         'user_update_id',
         'active',

@@ -3,6 +3,8 @@
 namespace App\Helpers;
 
 use App\Caixa;
+use App\ContaPagar;
+use App\ContaPagarItem;
 use App\ContaReceber as CobrancaReceber;
 use App\ContaReceberItem;
 use App\Exceptions\FinanceiroMovimentacoeException;
@@ -98,6 +100,14 @@ class FinanceiroMovimentacoeHelper extends BaseHelper
                 $registro->data_referencia->pessoa;
                 $registro->data_referencia->contaReceberItem;
             }
+        }
+
+        if (
+            $registro->referencia_id > 0
+            && $registro->referencia == 'conta_pagars'
+        ) {
+            $registro->data_referencia = ContaPagar::with(['pessoa', 'contaPagarItem'])
+                ->find($registro->referencia_id);
         }
 
         $registro->caixa;
@@ -469,5 +479,65 @@ class FinanceiroMovimentacoeHelper extends BaseHelper
         );
 
         return FinanceiroMovimentacoe::insert($novasMovimentacoes);
+    }
+
+    /**
+     * Estorna as movimentações (saídas) de um pagamento do contas a pagar:
+     * marca as originais como estornadas e lança entradas devolvendo o valor ao caixa.
+     */
+    public function estornarMovimentacaoContaPagar(ContaPagarItem $contaPagarItem, Caixa $caixa): bool
+    {
+        $hashOperacao = $contaPagarItem->rashBaixa ?? null;
+
+        if (empty($hashOperacao)) {
+            return false;
+        }
+
+        $movimentacoes = FinanceiroMovimentacoe::where('hash_operacao', $hashOperacao)
+            ->where('estornado', 'no')
+            ->where('active', 'yes')
+            ->orderBy('id', 'asc')
+            ->get();
+
+        if ($movimentacoes->isEmpty()) {
+            return false;
+        }
+
+        FinanceiroMovimentacoe::whereIn('id', $movimentacoes->pluck('id')->all())->update(['estornado' => 'yes']);
+
+        $objCaixaHelper = app(CaixaHelper::class);
+        $saldoAtual = (float) $objCaixaHelper->getSaldoCaixa($caixa->id);
+        $userId = Auth::user()->id;
+        $pessoaId = Auth::user()->pessoa->id ?? null;
+
+        foreach ($movimentacoes as $movimentacao) {
+            $valorEntrada = abs((float) $movimentacao->vr_movimentacao);
+            $saldoAnterior = $saldoAtual;
+            $saldoAtual = round($saldoAtual + $valorEntrada, 2);
+
+            FinanceiroMovimentacoe::create([
+                'referencia_id' => $movimentacao->referencia_id,
+                'referencia' => $movimentacao->referencia,
+                'sub_referencia_id' => $movimentacao->sub_referencia_id,
+                'sub_referencia' => $movimentacao->sub_referencia,
+                'historico' => __('account_payable_item.reversal_history', ['history' => $movimentacao->historico]),
+                'caixa_id' => $caixa->id,
+                'vr_saldo_anterior' => $saldoAnterior,
+                'vr_movimentacao' => $valorEntrada,
+                'vr_saldo' => $saldoAtual,
+                'tp_movimentacao' => 'positiva',
+                'pess_autor_id' => $pessoaId,
+                'conciliado' => 'no',
+                'estornado' => 'yes',
+                'hash_operacao' => $hashOperacao,
+                'user_id' => $userId,
+                'active' => 'yes',
+                'tenant_id' => $movimentacao->tenant_id,
+            ]);
+        }
+
+        $objCaixaHelper->atualizar(['id' => $caixa->id, 'vrSaldo' => $saldoAtual], $caixa->id);
+
+        return true;
     }
 }

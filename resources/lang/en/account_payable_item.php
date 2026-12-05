@@ -1,0 +1,38 @@
+<?php
+
+return [
+    'created' => 'Payment scheduled successfully.',
+    'paid_off' => 'Payment settled successfully.',
+    'not_found' => 'Payment not found.',
+    'not_open_cannot_delete' => 'The payment is not open and cannot be deleted. Reverse it first.',
+    'status_not_payable' => 'Payment #:id is ":status" and cannot be settled.',
+    'status_not_reversible' => 'Payment #:id is ":status" and cannot be reversed.',
+    'paid_locked_fields' => 'The scheduled date can only be changed while the payment is open.',
+    'cashier_blocked' => 'The selected cash register is blocked and cannot register payments.',
+    'cashier_insufficient_balance' => 'Insufficient cash register balance (current balance: :balance). Choose another cash register or allow a negative balance on it.',
+    'cash_movement_error' => 'Unable to create the cash movement. Please try again or contact support.',
+    'movement_not_found' => 'The cash movement of this payment was not found; it cannot be reversed.',
+    'header_not_identified' => 'The account payable of this payment was not found.',
+    'reversal_history' => 'Reversal: :history',
+    'status' => [
+        'aberto' => 'Open',
+        'pago' => 'Paid',
+        'estornado' => 'Reversed',
+        'devolvido' => 'Returned',
+    ],
+    'attributes' => [
+        'conta_pagar_id' => 'account payable',
+        'vrBruto' => 'amount',
+        'vrJuros' => 'interest',
+        'vrTaxa' => 'fine',
+        'vrDesconto' => 'discount',
+        'dtPagamento' => 'scheduled date',
+        'documento' => 'document',
+        'descricao' => 'description',
+        'forma_pagamentos_id' => 'payment method',
+        'caixa_id' => 'cash register',
+        'ds_observacao' => 'note',
+        'dt_exercicio' => 'period',
+        'tp_exercicio' => 'period type',
+    ],
+];
