@@ -27,30 +27,11 @@ class PessoaFichaRespostaHelper
         $dadosRequest['alerta_resposta']    = $formularioItem->alerta_resposta  ?? 'no';
         $dadosRequest['valor_alerta']       = $formularioItem->valor_alerta     ?? null;
         $dadosRequest['active']             = 'yes';
-        $dadosRequest['td_faturamento']     = date('Y-m-d H:i:s');
-        $dadosRequest['pess_fat_id']        = \Auth::User()->pessoa->id;
         $dadosRequest['user_update_id']     = \Auth::User()->id;
-        $dadosRequest['user_id']            = \Auth::User()->id; //trocar pelo id do usuario logado
+        $dadosRequest['user_id']            = \Auth::User()->id;
 
-        $ordemServico = new PessoaFormularioResposta();
-        $ordemServico->create($dadosRequest);
-
-        return $ordemServico;
-        //
-    }
-
-    public function atualizar(PessoaFormularioResposta $ordemServico, $data)
-    {
-
-        $dadosRequest = [];
-        $dadosRequest['is_faturado']        = 'yes';
-        $dadosRequest['type']               = 'pedido';
-        $dadosRequest['td_faturamento']     = date('Y-m-d H:i:s');
-        $dadosRequest['pess_fat_id']        = \Auth::User()->pessoa->id;
-        $dadosRequest['user_update_id']     = \Auth::User()->id;
-        $ordemServico->create($dadosRequest);
-
-        return $ordemServico;
-        //
+        // Somente colunas de pessoa_formulario_respostas: o projeto usa Model::unguard(),
+        // então qualquer chave extra iria para o INSERT.
+        return PessoaFormularioResposta::create($dadosRequest);
     }
 }

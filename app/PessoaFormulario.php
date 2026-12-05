@@ -31,6 +31,7 @@ class PessoaFormulario extends Model
         'pess_cancel_id',
         'pess_finali_id',
         'filial_id',
+        'name_pessoa_contato',
         'tenant_id'
     ];
 
