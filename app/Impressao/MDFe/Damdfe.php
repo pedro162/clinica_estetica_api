@@ -1,7 +1,5 @@
 <?php
 
-namespace App\Impressao\MDFe;
-
 /**
  * Esta classe gera do PDF do MDFDe, conforme regras e estruturas
  * estabelecidas pela SEFAZ.
@@ -14,6 +12,8 @@ namespace App\Impressao\MDFe;
  * @link      http://github.com/nfephp-org/sped-da for the canonical source repository
  * @author    Leandro C. Lopez <leandro dot castoldi at gmail dot com>
  */
+
+namespace App\Impressao\MDFe;
 
 use App\Impressao\Common\DaCommon;
 use App\Impressao\Legacy\Dom;
@@ -202,7 +202,7 @@ class Damdfe extends DaCommon
                 $maxH = 210;
                 $maxW = 297;
             }
-        } //orientação
+        }
         //largura imprimivel em mm
         $this->wPrint = $maxW - ($margEsq + $xInic);
         //comprimento imprimivel em mm
@@ -415,7 +415,8 @@ class Damdfe extends DaCommon
                 $resp['status'] = false;
                 $resp['valida'] = false;
                 $resp['message'][] = 'MDFe CANCELADA';
-            } elseif (($cStat == '103'
+            } elseif (
+                ($cStat == '103'
                     || $cStat == '136'
                     || $cStat == '135'
                     || $cStat == '155'

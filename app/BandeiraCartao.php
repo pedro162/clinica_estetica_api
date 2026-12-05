@@ -10,6 +10,7 @@ class BandeiraCartao extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $primaryKey = 'id';
     protected $table = 'bandeira_cartaos';
     protected $fillable =

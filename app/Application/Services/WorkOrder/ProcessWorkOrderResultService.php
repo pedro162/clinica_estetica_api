@@ -31,13 +31,13 @@ final class ProcessWorkOrderResultService
 
             if ($request->request_id !== $payload['request_id']) {
                 throw new RuntimeException(
-                    'Work order request identity mismatch.'
+                    __('work_order.request_identity_mismatch')
                 );
             }
 
             if ($request->status !== 'PENDING') {
                 throw new RuntimeException(
-                    'Conflicting terminal work order result.'
+                    __('work_order.conflicting_terminal_result')
                 );
             }
 
@@ -56,7 +56,7 @@ final class ProcessWorkOrderResultService
 
                 default:
                     throw new RuntimeException(
-                        "Unsupported work order event: {$type}"
+                        __('work_order.unsupported_event', ['type' => $type])
                     );
             }
 

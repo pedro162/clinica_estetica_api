@@ -97,7 +97,6 @@ class SellerRepository implements SellerRepositoryInterface
                         break;
 
                     case 'name':
-
                         if (is_string($val)) {
                             $val = trim($val, ',');
                         }

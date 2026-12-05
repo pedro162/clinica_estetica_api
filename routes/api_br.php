@@ -125,7 +125,7 @@ Route::group(['middleware' => ['auth:api']], function () {
     Route::post('/pessoa/show/{id}/{id_assistente?}', ['as' => 'pessoa.show', 'uses' => 'Admin\V1\Person\PersonController@show']);
     Route::get('/pessoa/info/{id}', ['as' => 'pessoa.info', 'uses' => 'Admin\V1\Person\PersonController@show']);
     Route::post('/pessoa/info/{id}', ['as' => 'pessoa.info', 'uses' => 'Admin\V1\Person\PersonController@show']);
-    Route::get('/pessoa/destroy/{id}/{id_assistente?}', ['as' => 'pessoa.destroy', 'uses' => 'Admin\PessoaController@destroy']);
+    Route::get('/pessoa/destroy/{id}/{id_assistente?}', ['as' => 'pessoa.destroy', 'uses' => 'Admin\V1\Person\PersonController@destroy']);
     Route::get('/pessoa/valida/cpf/{cpf}/{id_assistente?}', ['as' => 'pessoa.valida.cpf', 'uses' => 'Admin\PessoaController@validarCpf']);
     Route::get('/pessoa/plano/adicionar/{id}/{id_assistente?}', ['as' => 'pessoa.plano.adicionar', 'uses' => 'Admin\PessoaController@adicionarPlano']);
     Route::get('/pessoa/ultima/ficha/info/{id}', ['as' => 'pessoa.ultima.ficha.info', 'uses' => 'Admin\PessoaController@lastFichaInfo']);
@@ -482,7 +482,7 @@ Route::group(['middleware' => ['auth:api']], function () {
     Route::get('/caixa/show/{id}/{id_assistente?}', ['as' => 'caixa.show', 'uses' => 'Admin\V1\Cashier\CashierController@show']);
     Route::post('/caixa/show/{id}/{id_assistente?}', ['as' => 'caixa.show', 'uses' => 'Admin\V1\Cashier\CashierController@show']);
     Route::get('/caixa/info/{id}/{id_assistente?}', ['as' => 'caixa.info', 'uses' => 'Admin\V1\Cashier\CashierController@show']);
-    Route::post('/caixa/show/{id}/{id_assistente?}', ['as' => 'caixa.info', 'uses' => 'Admin\V1\Cashier\CashierController@show']);
+    Route::post('/caixa/info/{id}/{id_assistente?}', ['as' => 'caixa.info', 'uses' => 'Admin\V1\Cashier\CashierController@show']);
     Route::get('/caixa/destroy/{id}/{id_assistente?}', ['as' => 'caixa.destroy', 'uses' => 'Admin\V1\Cashier\CashierController@destroy']);
     Route::post('/caixa/destroy/{id}/{id_assistente?}', ['as' => 'caixa.destroy', 'uses' => 'Admin\V1\Cashier\CashierController@destroy']);
 

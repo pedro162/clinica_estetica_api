@@ -10,6 +10,7 @@ class Bairro extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $fillable = [
         'user_id',
         'user_update_id',

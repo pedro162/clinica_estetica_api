@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateIcmsTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -36,12 +36,12 @@ class CreateIcmsTable extends Migration
             $table->string('csosn')->default(null);
             $table->string('cest')->default(null);
             $table->enum('modBcIcms', ['mva', 'vr_pauta', 'vr_prec_tab_max_suger', 'vr_operacao', 'list_positiva', 'list_negativa','list_neutra',])->default('vr_operacao');
-            
+
             $table->bigInteger('user_id')->unsigned();
             $table->foreign('user_id')->references('id')->on('users')->onUpdate('cascade')->onDelete('cascade');
-            
-            $table->bigInteger('user_update_id')->unsigned()->nullable()->default(null);  
-            $table->enum('active',['yes', 'no'])->default('no');
+
+            $table->bigInteger('user_update_id')->unsigned()->nullable()->default(null);
+            $table->enum('active', ['yes', 'no'])->default('no');
             $table->softDeletes();
             $table->timestamps();
         });
@@ -56,4 +56,4 @@ class CreateIcmsTable extends Migration
     {
         Schema::dropIfExists('icms');
     }
-}
+};

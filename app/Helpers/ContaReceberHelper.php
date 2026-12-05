@@ -60,25 +60,25 @@ class ContaReceberHelper extends BaseHelper
         $paidValue   = Utilitarios::removeMaskMoney($paidValue);
 
         if (!$personObject) {
-            $erros[] = 'A pessoa de código nº ' . $idPessoa . ' não foi identificada.';
+            $erros[] = __('messages.person_code_not_found', ['id' => $idPessoa]);
         }
 
         if (!$paymentMethodObject) {
-            $erros[] = 'A forma de pagamento de código nº ' . $idFormaPagamento . ' não foi identificada.';
+            $erros[] = __('messages.payment_method_not_found', ['id' => $idFormaPagamento]);
         }
 
         if (!$paymentPlanObject) {
-            $erros[] = 'O plano de pagamento de código nº ' . $idPlanoPagamento . ' não foi identificado.';
+            $erros[] = __('messages.payment_plan_not_found', ['id' => $idPlanoPagamento]);
         }
 
         if (!$operatorFainantialObject) {
             if ($paymentMethodObject && $paymentMethodObject->hasOperadorFinanceiro == 'yes') {
-                $erros[] = 'O operador financeiro de código nº ' . $idOperadorFinanceiro . ' não foi identificado.';
+                $erros[] = __('messages.financial_operator_not_found', ['id' => $idOperadorFinanceiro]);
             }
         }
 
         if (!$paidValue) {
-            $erros[] = 'O valor da cobrança informado é inválido.';
+            $erros[] = __('account_receivable.invalid_charge_amount');
         }
 
         return $erros;
@@ -88,8 +88,9 @@ class ContaReceberHelper extends BaseHelper
     {
         return [
             'pessoa_id' => $data['pessoa_id'] ?? null,
-            'descricao' => $data['descricao'] ?? 'Recita financeira',
-            'documento' => $data['documento'] ?? null,
+            'descricao' => $data['descricao'] ?? __('account_receivable.default_description'),
+            // Documento é opcional: string vazia vira null (o value object não aceita vazio).
+            'documento' => isset($data['documento']) && trim((string) $data['documento']) !== '' ? $data['documento'] : null,
             'dtVencimentoOriginal' => $data['dtVencimentoOriginal'],
             'dtVencimento' => $data['dtVencimento'] ?? null,
             'vrPago' => $data['vrPago'] ?? 0,
@@ -145,17 +146,21 @@ class ContaReceberHelper extends BaseHelper
             throw new CobrancaReceberException(implode('<br/>', $erros));
         }
 
-        $installMentsQuantity = $paymentPlanObject->installMentsQuantitys ?? 1;
+        $installMentsQuantity = max(1, (int) ($paymentPlanObject->qtdParcelas ?? 1));
         $installMents       = [];
-        $qtdDiasIntervalo   = $paymentPlanObject->qtdDiasIntervaloParcelas ?? 0;
-        $qtdDiasPriParcela  = $paymentPlanObject->qtd_dias_pri_parcela ?? 0;
-        $vrParcelaBase      = $paidValue / $installMentsQuantity;
-        $vrParcelaBase      = (float) $vrParcelaBase;
+        $qtdDiasIntervalo   = (int) ($paymentPlanObject->qtdDiasIntervaloParcelas ?? 0);
+        $qtdDiasPriParcela  = (int) ($paymentPlanObject->qtd_dias_pri_parcela ?? 0);
+        $informedDueDate    = $dados['dueDate'] ?? $dados['dtVencimento'] ?? null;
 
-        $objDtVencimento = new \DateTime();
+        if (!empty($informedDueDate)) {
+            // Vencimento informado pelo usuário é o vencimento da primeira parcela.
+            $objDtVencimento = new \DateTime($informedDueDate);
+        } else {
+            $objDtVencimento = new \DateTime();
 
-        if ($qtdDiasPriParcela > 0) {
-            $objDtVencimento->add(new \DateInterval('P' . $qtdDiasPriParcela . 'D'));
+            if ($qtdDiasPriParcela > 0) {
+                $objDtVencimento->add(new \DateInterval('P' . $qtdDiasPriParcela . 'D'));
+            }
         }
 
         $vrTotalParelasGeradas = 0;
@@ -170,8 +175,9 @@ class ContaReceberHelper extends BaseHelper
 
         if ($isCardPayment) {
             $installMentsQuantity = 1;
+            $document = $dados['documento'] ?? $dados['document'] ?? null;
 
-            if (isset($dados['document']) && strlen(trim($dados['document'])) >= 3) {
+            if ($document !== null && strlen(trim($document)) >= 3) {
                 $status    = 'pago';
             }
         }
@@ -181,11 +187,14 @@ class ContaReceberHelper extends BaseHelper
             $status = 'aberto';
         }
 
+        // Parcelas arredondadas em centavos; o resíduo vai para a primeira parcela.
+        $vrParcelaBase = round($paidValue / $installMentsQuantity, 2);
+
         for ($i = 0; !($i == $installMentsQuantity); $i++) {
             $dtVencimento = $objDtVencimento->format('Y-m-d H:i:s');
             $installMents[] = $this->accountReceivableParseData([
                 'pessoa_id' => $personObject->id,
-                'descricao' => $dados['descricao'] ?? $dados['description'] ?? 'Recita financeira',
+                'descricao' => $dados['descricao'] ?? $dados['description'] ?? __('account_receivable.default_description'),
                 'documento' => $dados['documento'] ?? $dados['document'] ?? null,
                 'dtVencimentoOriginal' => $dtVencimento,
                 'dtVencimento' => $dtVencimento,
@@ -210,13 +219,11 @@ class ContaReceberHelper extends BaseHelper
             $vrTotalParelasGeradas += $vrParcelaBase;
         }
 
-        $installMentsDiff    = $vrParcelaBase - $vrTotalParelasGeradas;
-        $installMentsDiffAbs = abs($installMentsDiff);
+        $installMentsDiff = round($paidValue - $vrTotalParelasGeradas, 2);
 
-        if ($installMentsDiffAbs > 0.02 && is_array($installMents) && count($installMents) > 0) {
-            $installMents[0]['vrPago']      += 0;
-            $installMents[0]['vrBruto']     += $installMentsDiff;
-            $installMents[0]['vrLiquido']   += $installMentsDiff;
+        if (abs($installMentsDiff) > 0 && is_array($installMents) && count($installMents) > 0) {
+            $installMents[0]['vrBruto']     = round($installMents[0]['vrBruto'] + $installMentsDiff, 2);
+            $installMents[0]['vrLiquido']   = round($installMents[0]['vrLiquido'] + $installMentsDiff, 2);
         }
 
         $datacobReceberObjArr = [
@@ -229,14 +236,12 @@ class ContaReceberHelper extends BaseHelper
 
         if (is_array($installMents) && count($installMents) > 0) {
             foreach ($installMents as $key => $val) {
-
                 $accountReceivable = $this->createAccountReceivableHandler->handler(
                     CreateAccountReceivableCommand::build($val)
                 );
 
                 if (!$accountReceivable) {
-                    throw new CobrancaReceberException('Não foi possível gerar os contas a receber.'
-                        . 'Tente novamente ou entre em contato com o suporte.');
+                    throw new CobrancaReceberException(__('account_receivable.generate_error'));
                 }
 
                 if ($accountReceivable->status == 'pago' || $shouldSettleCashPayment) {
@@ -271,8 +276,7 @@ class ContaReceberHelper extends BaseHelper
                     );
 
                     if (!$responseHelper) {
-                        throw new CobrancaReceberException('Não foi possível realizar a baixa do contas '
-                            . 'a receber vinculado ao cartão informado. Tente novamente ou entre em contato com o suporte.');
+                        throw new CobrancaReceberException(__('account_receivable.card_payoff_error'));
                     }
 
                     $dataCartoes = $responseHelper['data_cob_receber_cartoes'] ??  [];
@@ -283,8 +287,7 @@ class ContaReceberHelper extends BaseHelper
                 $datacobReceberObjArr['data_cob_receber'][] = $accountReceivable;
             }
         } else {
-            throw new CobrancaReceberException('Não foi possível identificar quantas parcelas deveriam ser geradas.'
-                . ' Tente novamente ou entre em contato com o suporte.');
+            throw new CobrancaReceberException(__('account_receivable.installments_not_identified'));
         }
 
         if ($shouldSettleCashPayment && $itens) {
@@ -294,7 +297,7 @@ class ContaReceberHelper extends BaseHelper
                         $this->accountReceivableItemHelp->baixar([
                             'caixa_id' => $dados['caixa_id'],
                             'vr_pago' => $valItem->vrLiquido,
-                            'ds_observacao' => $valItem->descricao ?? 'Baixa automática gerada na criação da cobrança.',
+                            'ds_observacao' => $valItem->descricao ?? __('account_receivable.automatic_payoff_note'),
                         ], $valItem->id);
                     }
                 }
@@ -311,7 +314,7 @@ class ContaReceberHelper extends BaseHelper
         $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
         if ($id <= 0) {
-            throw new CobrancaReceberException('Parâmetro ínválido');
+            throw new CobrancaReceberException(__('messages.invalid_parameter'));
         }
 
         $paidValue = $dados['vr_final'] ?? 0;
@@ -320,37 +323,48 @@ class ContaReceberHelper extends BaseHelper
         $interestValue = $dados['vr_juros'] ?? 0;
         $interestValue   = (float)Utilitarios::removeMaskMoney($interestValue);
 
-        $feeValue = $dados['vr_multa'] ?? 0;
-        $feeValue   = (float)Utilitarios::removeMaskMoney($feeValue);
+        // Multa e acréscimo são encargos (vrTaxa) somados ao valor final da baixa.
+        $feeValue = (float)Utilitarios::removeMaskMoney($dados['vr_multa'] ?? 0);
+        $additionValue = (float)Utilitarios::removeMaskMoney($dados['vr_acrescimo'] ?? 0);
 
         $discountValue = $dados['vr_desconto'] ?? 0;
         $discountValue   = (float)Utilitarios::removeMaskMoney($discountValue);
 
         if (!($paidValue > 0)) {
-            throw new CobrancaReceberException('O valor para baixa é inválido');
+            throw new CobrancaReceberException(__('account_receivable.invalid_payoff_amount'));
         }
 
         if ($interestValue < 0) {
-            throw new CobrancaReceberException('O valor para juros é inválido');
+            throw new CobrancaReceberException(__('account_receivable.invalid_interest'));
         }
 
         if ($feeValue < 0) {
-            throw new CobrancaReceberException('O valor para multa é inválido');
+            throw new CobrancaReceberException(__('account_receivable.invalid_fine'));
         }
 
+        if ($additionValue < 0) {
+            throw new CobrancaReceberException(__('account_receivable.invalid_addition'));
+        }
+
+        $feeValue += $additionValue;
+
         if ($discountValue < 0) {
-            throw new CobrancaReceberException('O valor para desconto é inválido');
+            throw new CobrancaReceberException(__('account_receivable.invalid_discount'));
         }
 
         $registro = $this->getAccountReceivableByIdHandler->handler(CreateAccountReceivableCommand::build(['id' => $id]));
 
         if (!$registro) {
-            throw new CobrancaReceberException('Registro não identificado. Tentenovamente ou entre em contato com o suporte');
+            throw new CobrancaReceberException(__('messages.record_not_identified_support'));
+        }
+
+        if ($registro->status != 'aberto') {
+            throw new CobrancaReceberException(__('account_receivable.status_not_payable', ['id' => $registro->id, 'status' => $registro->status]));
         }
 
         $dataParcela = [
             'pessoa_id' => $registro->pessoa->id,
-            'descricao' => $dados['descricao'] ?? 'Recita financeira',
+            'descricao' => $dados['descricao'] ?? __('account_receivable.default_description'),
             'documento' => $dados['documento'] ?? null,
             'dtVencimentoOriginal' => $registro->dtVencimentoOriginal,
             'dtVencimento' => $registro->dtVencimento,
@@ -367,7 +381,8 @@ class ContaReceberHelper extends BaseHelper
             'referencia' => $registro->referencia ?? 'sem_referencia',
             'filial_id' => $registro->filial_id ?? null,
             'responsavel_id' => $registro->responsavel_id ?? null,
-            'qtd_parcelas' => 1,
+            // Uma baixa é um único recebimento: gera uma só parcela, independentemente do plano.
+            'qtdParcelas' => 1,
             'nr_parcela' => 1,
             'forma_pagamento_id' => $registro->formaPagamento->id,
             'plano_pagamento_id' => $registro->planoPagamento->id,
@@ -385,18 +400,18 @@ class ContaReceberHelper extends BaseHelper
         );
 
         if (!(is_array($dataResponse) && count($dataResponse) > 0)) {
-            throw new CobrancaReceberException('Não foi possível concluir a operação. Tentenovamente ou entre em contato com o suporte');
+            throw new CobrancaReceberException(__('messages.operation_error'));
         }
 
         $dataItens = $dataResponse['data_cob_receber_item'] ?? [];
 
         if (!(is_array($dataItens) && count($dataItens) > 0)) {
-            throw new CobrancaReceberException('Não foi possível concluir a operação. Tentenovamente ou entre em contato com o suporte');
+            throw new CobrancaReceberException(__('messages.operation_error'));
         }
 
         foreach ($dataItens as $key => $contaRecebrItem) {
             if (!($contaRecebrItem)) {
-                throw new CobrancaReceberException('Não foi possível concluir a operação. Tentenovamente ou entre em contato com o suporte');
+                throw new CobrancaReceberException(__('messages.operation_error'));
             }
 
             $this->accountReceivableItemHelp->baixar($dados, $contaRecebrItem->id);
@@ -415,7 +430,7 @@ class ContaReceberHelper extends BaseHelper
         $registro = CobrancaReceber::where('active', '=', 'yes')->where('id', '=', $id)->first();
 
         if (!$registro) {
-            throw new CobrancaReceberException('Registro não identificado');
+            throw new CobrancaReceberException(__('messages.record_not_identified'));
         }
 
         $registro->update($dadosRequest);
@@ -432,14 +447,14 @@ class ContaReceberHelper extends BaseHelper
         $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
         if ($id <= 0) {
-            throw new CobrancaReceberException('Parâmetro ínválido');
+            throw new CobrancaReceberException(__('messages.invalid_parameter'));
         }
 
         $registro = CobrancaReceber::where('active', '=', 'yes')
             ->where('id', '=', $id)->first();
 
         if ($registro == null) {
-            throw new CobrancaReceberException('Registro não encontrado');
+            throw new CobrancaReceberException(__('messages.record_not_found'));
         }
 
         if ($registro->pessoa) {
@@ -548,9 +563,9 @@ class ContaReceberHelper extends BaseHelper
         if (isset($data['com_ordem_servico'])) {
             $registro->leftJoin('ordem_servicos as os', function ($join) {
                 $join->on('os.id', '=', 'cr.referencia_id')->on('cr.referencia', '=', \DB::raw('"ordem_servicos"'));
-            })->join('profissionals as prof', function ($join) {
+            })->leftJoin('profissionals as prof', function ($join) {
                 $join->on('prof.id', '=', 'os.profissional_id');
-            })->join('pessoas as pprof', function ($join) {
+            })->leftJoin('pessoas as pprof', function ($join) {
                 $join->on('pprof.id', '=', 'prof.pessoa_id');
             });
             //echo $registro->toSql();
@@ -558,11 +573,9 @@ class ContaReceberHelper extends BaseHelper
 
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -578,7 +591,6 @@ class ContaReceberHelper extends BaseHelper
                     case 'pessoa_name':
                     case 'name_pessoa':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -590,7 +602,6 @@ class ContaReceberHelper extends BaseHelper
                         }
                         break; //
                     case 'vencido':
-
                         if (is_string($val)) {
                             $registro->whereIn('cr.status', ['aberto']);
 
@@ -619,7 +630,6 @@ class ContaReceberHelper extends BaseHelper
                                     $tpExercicio = 'dtVencimento';
                                     break;
                             }
-                            $tpExercicio = 'dtVencimento';
                         }
                         if (is_string($val) && strpos($val, ',') > -1) {
                             $val = explode(',', $val);
@@ -631,7 +641,6 @@ class ContaReceberHelper extends BaseHelper
 
                     case 'pessoa_id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -645,7 +654,6 @@ class ContaReceberHelper extends BaseHelper
                         break;
                     case 'filial_id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -660,7 +668,6 @@ class ContaReceberHelper extends BaseHelper
                         break;
                     case 'referencia_id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -676,7 +683,6 @@ class ContaReceberHelper extends BaseHelper
 
                     case 'referencia':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -690,7 +696,6 @@ class ContaReceberHelper extends BaseHelper
                         break;
                     case 'status':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -705,13 +710,10 @@ class ContaReceberHelper extends BaseHelper
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -723,11 +725,9 @@ class ContaReceberHelper extends BaseHelper
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }
@@ -738,7 +738,6 @@ class ContaReceberHelper extends BaseHelper
                     case 'campos':
                         if (is_array($val) && count($val) > 0) {
                             //$campos = $this->montaCamposConsulta($registro, $val);
-
                         }
                         break;
                     case 'grop_by':
@@ -761,7 +760,7 @@ class ContaReceberHelper extends BaseHelper
         if ($campos) {
             $registro->select($campos);
         } else {
-            $registro->select('cr.*', \DB::raw('(IFNULL(cr.vrLiquido, 0) - (IFNULL(cr.vrPago, 0) + IFNULL(cr.vrDevolvido, 0)))  vrAberto'), \DB::raw($sqlDsReferencia), 'fp.cdCobrancaTipo', 'fp.name as name_cob_tp', 'pessoas.name', 'pesfl.name as name_filial');
+            $registro->select('cr.*', \DB::raw('(IFNULL(cr.vrLiquido, 0) - (IFNULL(cr.vrPago, 0) + IFNULL(cr.vrDevolvido, 0) - IFNULL(cr.vrTaxa, 0) - IFNULL(cr.vrJuros, 0) + IFNULL(cr.vrDesconto, 0)))  vrAberto'), \DB::raw($sqlDsReferencia), 'fp.cdCobrancaTipo', 'fp.name as name_cob_tp', 'pessoas.name', 'pesfl.name as name_filial');
         }
 
 

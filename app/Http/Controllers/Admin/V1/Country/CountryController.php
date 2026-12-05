@@ -50,7 +50,7 @@ class CountryController extends Controller
     public function store(StoreCountryRequest $request): JsonResponse
     {
         $data = $this->service->store(CreateCountryCommand::build($request->validated()));
-        return ApiResponseClass::sendRequest(new CountryResource($data), 'Country Created Successful', 201);
+        return ApiResponseClass::sendRequest(new CountryResource($data), __('country.created'), 201);
     }
 
     /**

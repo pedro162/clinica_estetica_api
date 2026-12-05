@@ -36,7 +36,7 @@ class StoreServiceController extends Controller
             DB::beginTransaction();
             $data = $this->service->store(CreateServiceCommand::build($request->validated()));
             DB::commit();
-            return ApiResponseClass::sendRequest(new ServiceResource($data->refresh()), 'Service Created Successful', JsonResponse::HTTP_CREATED);
+            return ApiResponseClass::sendRequest(new ServiceResource($data->refresh()), __('service.created'), JsonResponse::HTTP_CREATED);
         } catch (ServicoException $e) {
             DB::rollback();
 

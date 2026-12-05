@@ -1,7 +1,5 @@
 <?php
 
-namespace App\Impressao\BPe;
-
 /**
  * Classe para a impressão em PDF do Documento Auxiliar de Bilhete de Passagem eletronico
  * NOTA: Esta classe não é a indicada para quem faz uso de impressoras térmicas ESCPOS
@@ -13,6 +11,8 @@ namespace App\Impressao\BPe;
  * @link      http://github.com/nfephp-org/sped-da for the canonical source repository
  * @author    Roberto L. Machado <linux at rlm dot gmail dot com>
  */
+
+namespace App\Impressao\BPe;
 
 use App\Impressao\Com\Tecnick\Barcode\Barcode;
 use App\Impressao\Common\DaCommon;

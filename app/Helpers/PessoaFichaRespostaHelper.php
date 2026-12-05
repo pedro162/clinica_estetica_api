@@ -13,7 +13,7 @@ class PessoaFichaRespostaHelper
     {
         $formularioItem = FormularioItem::where('id', '=', $idItem)->where('active', '=', 'yes')->first();
         if (!$formularioItem) {
-            throw new PessoaFichaExcepton('Item de formuláiro não identificado: ' . $idItem);
+            throw new PessoaFichaExcepton(__('person_record.form_item_not_identified', ['id' => $idItem]));
         }
 
         $dadosRequest = [];

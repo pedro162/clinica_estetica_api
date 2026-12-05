@@ -31,29 +31,28 @@ class AtendimentoHelper extends BaseHelper
     {
         $pessoas = Pessoa::where('active', '=', 'yes')->where('id', '=', $dados['pessoa_id'])->first();
         if (!$pessoas) {
-            throw new AtendimentoException('País não identificado. Tente novamente ou entre em contato com o suporte.');
+            throw new AtendimentoException(__('messages.person_not_identified_support'));
         }
 
         $profissional = Profissional::where('id', '=', $dados['profissional_id'])->where('active', '=', 'yes')->first();
         if (!$profissional) {
-            throw new AtendimentoException('Profissional não identificado');
+            throw new AtendimentoException(__('messages.professional_not_identified'));
         }
 
         $filial = Filial::where('id', '=', $dados['filial_id'])->where('active', '=', 'yes')->first();
         if (!$filial) {
-            throw new AtendimentoException('Filial não identificada');
+            throw new AtendimentoException(__('messages.branch_not_identified'));
         }
 
         $horario = null;
         if (isset($dados['horario_id']) && $dados['horario_id'] > 0) {
-
             $horario = HoraProfExpediente::where('id', '=', $dados['horario_id'])->where('active', '=', 'yes')->first();
             if (!$horario) {
-                throw new AtendimentoException('Horário não identificado');
+                throw new AtendimentoException(__('appointment.time_not_identified'));
             }
         }
 
-        $hrInico = $dados['hr_inicio'] ? $dados['hr_inicio'] : ($horario ? $horario->hora : null);
+        $hrInico = !empty($dados['hr_inicio']) ? $dados['hr_inicio'] : ($horario ? $horario->hora : null);
 
         $dtInico = $dados['dt_inicio'] ?? $dados['dt_inicio'];
 
@@ -62,7 +61,7 @@ class AtendimentoHelper extends BaseHelper
             ->where('hora', '=', $hrInico)->whereIn('status', ['pendente'])->first();
 
         if ($agenda) {
-            throw new AtendimentoException('O profissional ecolhido não está mais com esse horário disponível. Tente ecolher um outro horário, por favor.');
+            throw new AtendimentoException(__('appointment.time_unavailable'));
         }
 
         $dadosRequest = [];
@@ -115,15 +114,15 @@ class AtendimentoHelper extends BaseHelper
         $registro = Atendimento::find((string)$newAppointment->getId());
         //$registro = Atendimento::create($dadosRequest);
         if (!$registro) {
-            throw new AtendimentoException('Erro ao registrar atendimento');
+            throw new AtendimentoException(__('appointment.create_error'));
         }
 
         $dadosRequest = [];
 
         $dadosRequest['user_id']            = \Auth::User()->id;
         $dadosRequest['descricao']          = ucfirst($dados['tipo'] ?? 'consulta');
-        $dadosRequest['data']               = $dados['dt_inicio'];
-        $dadosRequest['hora']               = $dados['hr_inicio'];
+        $dadosRequest['data']               = $dtInico;
+        $dadosRequest['hora']               = $hrInico;
         $dadosRequest['status']             = 'pendente';
         $dadosRequest['pessoa_id']          = $profissional->pessoa_id;
         $dadosRequest['referencia']         = 'atendimentos';
@@ -132,7 +131,7 @@ class AtendimentoHelper extends BaseHelper
 
         $registroAgenda = Agenda::create($dadosRequest);
         if (!$registroAgenda) {
-            throw new AtendimentoException('Erro ao registrar agenda');
+            throw new AtendimentoException(__('appointment.schedule_error'));
         }
 
         //-------------------------------------------
@@ -140,7 +139,7 @@ class AtendimentoHelper extends BaseHelper
             $notificationResponse = $this->createNotificationAppointment($newAppointment);
 
             if (!$notificationResponse) {
-                throw new AtendimentoException('Was not possible to create the appointment notification.');
+                throw new AtendimentoException(__('appointment.notification_error'));
             }
         }
         return $registro;
@@ -173,7 +172,7 @@ class AtendimentoHelper extends BaseHelper
         $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
         if ($id <= 0) {
-            throw new AtendimentoException('Parâmetro ínválido');
+            throw new AtendimentoException(__('messages.invalid_parameter'));
         }
 
         \DB::beginTransaction();
@@ -182,7 +181,7 @@ class AtendimentoHelper extends BaseHelper
             ->where('id', '=', $id)->first();
 
         if ($registro == null) {
-            throw new AtendimentoException('Registro não encontrado');
+            throw new AtendimentoException(__('messages.record_not_found'));
         }
 
         $registro->profissional;
@@ -253,11 +252,9 @@ class AtendimentoHelper extends BaseHelper
 
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -273,7 +270,6 @@ class AtendimentoHelper extends BaseHelper
                         break;
                     case 'status':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -288,7 +284,6 @@ class AtendimentoHelper extends BaseHelper
 
                     case 'prioridade':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -304,7 +299,6 @@ class AtendimentoHelper extends BaseHelper
 
                     case 'tipo':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -319,7 +313,6 @@ class AtendimentoHelper extends BaseHelper
 
                     case 'historico':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -332,7 +325,6 @@ class AtendimentoHelper extends BaseHelper
                         break;
                     case 'name_atendido':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -346,7 +338,6 @@ class AtendimentoHelper extends BaseHelper
 
                     case 'name_profissional':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -359,7 +350,6 @@ class AtendimentoHelper extends BaseHelper
                         break;
                     case 'profissional_id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -377,7 +367,6 @@ class AtendimentoHelper extends BaseHelper
 
                     case 'filial_id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -394,7 +383,6 @@ class AtendimentoHelper extends BaseHelper
                         break;
                     case 'name':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -407,7 +395,6 @@ class AtendimentoHelper extends BaseHelper
                         // no break
                     case 'name_pessoa':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -420,7 +407,6 @@ class AtendimentoHelper extends BaseHelper
                         break;
                     case 'pessoa_id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -436,7 +422,6 @@ class AtendimentoHelper extends BaseHelper
                         break;
                     case 'dt_periodo':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -452,7 +437,6 @@ class AtendimentoHelper extends BaseHelper
                         break;
                     case 'atendimento_id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -466,13 +450,10 @@ class AtendimentoHelper extends BaseHelper
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -484,11 +465,9 @@ class AtendimentoHelper extends BaseHelper
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }

@@ -55,7 +55,7 @@
       "@php artisan key:generate --ansi"
     ],
     "fix": "vendor/bin/php-cs-fixer fix --diff --verbose",
-    "lint": "vendor/bin/phpcs --standard=PSR12 app"
+    "lint": "vendor/bin/phpcs"
   },
   "config": {
     "optimize-autoloader": true,

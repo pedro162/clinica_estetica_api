@@ -14,9 +14,9 @@ class ConcludeWorkOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'filial_id' => 'required|min:1',
-            'pessoa_id' => 'required|min:1',
-            'rca_id' => 'required|min:1',
+            'filial_id' => 'required|integer|exists:App\Filial,id',
+            'pessoa_id' => 'required|integer|exists:App\Pessoa,id',
+            'rca_id' => 'required|integer|min:1',
         ];
     }
 }

@@ -10,6 +10,7 @@ class Convenio extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $table = 'convenios';
     protected $primaryKey = 'id';
     protected $fillable = [

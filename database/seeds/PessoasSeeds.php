@@ -1,5 +1,7 @@
 <?php
 
+namespace Database\Seeds;
+
 use App\SimpleTenantDatabase;
 use Illuminate\Database\Seeder;
 

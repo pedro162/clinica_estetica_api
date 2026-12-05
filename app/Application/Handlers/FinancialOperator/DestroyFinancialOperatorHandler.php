@@ -6,8 +6,6 @@ use App\Application\Commands\FinancialOperator\CreateFinancialOperatorCommand;
 use App\Domain\FinancialOperator\Entities\FinancialOperator;
 use App\Domain\FinancialOperator\Repositories\FinancialOperatorRepositoryInterface;
 
-;
-
 class DestroyFinancialOperatorHandler
 {
     private FinancialOperatorRepositoryInterface $repository;

@@ -10,8 +10,6 @@ use App\Domain\FinancialMovements\ValueObjects\FinancialMovementsId;
 use App\FinanceiroMovimentacoe;
 use Illuminate\Support\Facades\Auth;
 
-;
-
 class FinancialMovementsRepository implements FinancialMovementsRepositoryInterface
 {
     protected const ITENS_PER_PAGE = 10;
@@ -46,7 +44,9 @@ class FinancialMovementsRepository implements FinancialMovementsRepositoryInterf
         $userId   = Auth::user()->id;
         $tenantId   = Auth::user()->tenant_id;
         $entity = $parameter->build();
-        $entity->user_id = $userId;
+        // user_id é o criador do registro e não deve mudar na atualização.
+        unset($entity->user_id);
+        $entity->user_update_id = $userId;
         $data = $entity->toArray();
 
         FinanceiroMovimentacoe::find($entity->id)->update($data);
@@ -83,7 +83,6 @@ class FinancialMovementsRepository implements FinancialMovementsRepositoryInterf
                 case 'sub_referencia':
                     $query->where($key, 'like', "%$value%");
                     break;
-
 
                 case 'dt_exercicio':
                 case 'dt_periodo':

@@ -99,7 +99,6 @@ class ServiceRepository implements ServiceRepositoryInterface
                     case 'nome_item':
                     case 'name':
                     case 'name_servico':
-
                         if (is_string($val)) {
                             $val = trim($val, ',');
                         }

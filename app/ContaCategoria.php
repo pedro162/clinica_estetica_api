@@ -10,6 +10,7 @@ class ContaCategoria extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $table = 'conta_categorias';
     protected $primaryKey = 'id';
     protected $fillable = [

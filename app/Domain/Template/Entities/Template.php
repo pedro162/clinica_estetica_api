@@ -8,8 +8,6 @@ use App\Domain\Template\ValueObjects\TemplateLanguage;
 use App\Domain\Template\ValueObjects\TemplateTitle;
 use App\Domain\TemplateVariable\Entities\TemplateVariable;
 
-;
-
 class Template
 {
     protected TemplateId $id;

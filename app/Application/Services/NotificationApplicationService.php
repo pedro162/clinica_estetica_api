@@ -108,7 +108,7 @@ class NotificationApplicationService
         $notification = $notificationRepository->findById(new NotificationId($notification_id));
 
         if (!$notification) {
-            throw new Exception('The notification was not found.');
+            throw new Exception(__('notification.not_found'));
         }
 
         $notificationVariablesObj = new EloquentNotificationVariableRepository();
@@ -174,7 +174,7 @@ class NotificationApplicationService
             ->notificationShippingState('waiting');
         $newNotification = $this->createNotification($command);
         if (!$newNotification) {
-            throw new Exception('Was no possible to create the notification.');
+            throw new Exception(__('notification.create_failed'));
         }
         $variablesOptions = [
             '{{1}}' => (string)$appointment->getName(),
@@ -191,7 +191,6 @@ class NotificationApplicationService
             foreach ($templateVariables as $key => $variable) {
                 $syntax = (string) $variable->getVariable();
                 if (array_key_exists($syntax, $variablesOptions)) {
-
                     $value = $variablesOptions[$syntax];
                     $command = new CreateNotificationVariableCommand();
                     $command->notificationId((string)$newNotification->getId())
@@ -201,7 +200,7 @@ class NotificationApplicationService
                         ->notificationVariableTemplateId((string)$variable->getId());
                     $newNotificationVariable = $this->createNotificationVariableHandler->handler($command);
                     if (!$newNotificationVariable) {
-                        throw new Exception('Was no possible to create the massage variable.');
+                        throw new Exception(__('notification.variable_create_error'));
                     }
 
                     $newNotification->addVariable($newNotificationVariable);

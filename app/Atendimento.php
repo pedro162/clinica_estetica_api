@@ -10,6 +10,7 @@ class Atendimento extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $table = 'atendimentos';
     protected $primaryKey = 'id';
     protected $fillable = [

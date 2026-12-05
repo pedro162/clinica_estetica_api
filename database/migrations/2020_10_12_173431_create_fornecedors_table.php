@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateFornecedorsTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -15,7 +15,7 @@ class CreateFornecedorsTable extends Migration
     {
         Schema::create('fornecedors', function (Blueprint $table) {
             $table->id();
-            $table->enum('active',['yes', 'no'])->default('no');
+            $table->enum('active', ['yes', 'no'])->default('no');
             $table->timestamps();
         });
     }
@@ -29,4 +29,4 @@ class CreateFornecedorsTable extends Migration
     {
         Schema::dropIfExists('fornecedors');
     }
-}
+};

@@ -36,12 +36,12 @@ class NotificationHelper extends BaseHelper
 
         $pessoas = Pessoa::where('active', '=', 'yes')->where('id', '=', $dados['pessoa_id'])->first();
         if (!$pessoas) {
-            throw new NotificationException('País não identificado. Tente novamente ou entre em contato com o suporte.');
+            throw new NotificationException(__('messages.country_not_identified'));
         }
 
         $filial = Filial::where('id', '=', \Auth::User()->filial_id)->where('active', '=', 'yes')->first();
         if (!$filial) {
-            throw new NotificationException('Filial não identificada');
+            throw new NotificationException(__('messages.branch_not_identified'));
         }
 
         $notificationType = $dados['type'] ?? self::NOTIFICATION_TYPE_EMAIL;
@@ -69,7 +69,7 @@ class NotificationHelper extends BaseHelper
             $entityId = (string) $entityId;
             $entityId = (int) $entityId;
             if (!$entityId > 0) {
-                throw new NotificationException('Registro não identificado.');
+                throw new NotificationException(__('messages.record_not_identified'));
             }
         }
 
@@ -89,7 +89,7 @@ class NotificationHelper extends BaseHelper
         $registro = AppNotification::where('tenant_id', '=', self::$TENANT_ID)->find((string)$newNotification->getId());
         //$registro = AppNotification::create($dadosRequest);
         if (!$registro) {
-            throw new NotificationException('Erro ao registrar notificação');
+            throw new NotificationException(__('notification.create_error'));
         }
 
         return $registro;
@@ -119,14 +119,14 @@ class NotificationHelper extends BaseHelper
         $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
         if ($id <= 0) {
-            throw new NotificationException('Parâmetro ínválido');
+            throw new NotificationException(__('messages.invalid_parameter'));
         }
 
         $registro = AppNotification::where('tenant_id', '=', self::$TENANT_ID)->where('active', '=', 'yes')
             ->where('id', '=', $id)->first();
 
         if ($registro == null) {
-            throw new NotificationException('Registro não encontrado');
+            throw new NotificationException(__('messages.record_not_found'));
         }
 
         return $registro;
@@ -166,11 +166,9 @@ class NotificationHelper extends BaseHelper
 
         if (is_array($consulta) && count($consulta) > 0) {
             foreach ($consulta as $key => $val) {
-
                 switch (trim($key)) {
                     case 'id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -186,7 +184,6 @@ class NotificationHelper extends BaseHelper
                         break;
                     case 'status':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -201,7 +198,6 @@ class NotificationHelper extends BaseHelper
 
                     case 'prioridade':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -215,7 +211,6 @@ class NotificationHelper extends BaseHelper
                         break;
                     case 'title':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -228,7 +223,6 @@ class NotificationHelper extends BaseHelper
                         break;
                     case 'message':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -240,7 +234,6 @@ class NotificationHelper extends BaseHelper
                         break;
                     case 'dt_periodo':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -256,7 +249,6 @@ class NotificationHelper extends BaseHelper
                         break;
                     case 'notification_id':
                         if (is_string($val)) {
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -270,13 +262,10 @@ class NotificationHelper extends BaseHelper
                     case 'limite':
                         $val = (int) $val;
                         if (is_integer($val) && $val > 0) {
-
                             $registro->limit($val);
                         }
                         break;
                     case 'ordem':
-
-
                         if ($val[0] == ',') {
                             $val = substr($val, 1);
                         }
@@ -288,11 +277,9 @@ class NotificationHelper extends BaseHelper
                         for ($i = 0; !($i == count($val)); $i++) {
                             $atual = explode('-', $val[$i]);
                             if (array_key_exists(trim($atual[0]), $parse)) {
-
                                 $parsed = $parse[trim($atual[0])];
 
                                 if ($parsed) {
-
                                     $registro->orderBy($parsed, $atual[1]);
                                 }
                             }

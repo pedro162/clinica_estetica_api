@@ -10,8 +10,6 @@ use App\Domain\Cashier\Repositories\CashierRepositoryInterface;
 use App\Domain\Cashier\ValueObjects\CashierId;
 use Illuminate\Support\Facades\Auth;
 
-;
-
 class CashierRepository implements CashierRepositoryInterface
 {
     protected const ITENS_PER_PAGE = 10;

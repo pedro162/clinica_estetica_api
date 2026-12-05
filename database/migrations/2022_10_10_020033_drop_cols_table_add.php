@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class DropColsTableAdd extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -25,7 +25,7 @@ class DropColsTableAdd extends Migration
         });
 
         Schema::table('evento_agendas', function (Blueprint $table) {
-            
+
             //$table->dropColumn('profissional_id');
         });
     }
@@ -41,4 +41,4 @@ class DropColsTableAdd extends Migration
             //
         });
     }
-}
+};

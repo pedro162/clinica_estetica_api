@@ -226,7 +226,7 @@ class WhatsAppOfficialApi implements NotificationInterface, WhatsAppInterface
         $resp = $objHttpService->createHttp($httpCommand);
 
         if ($err) {
-            throw new \Exception('cURL Error #:' . $err);
+            throw new \Exception(__('messages.curl_error', ['error' => $err]));
         }
 
         if ($httpCode >= 400) {
@@ -381,7 +381,7 @@ class WhatsAppOfficialApi implements NotificationInterface, WhatsAppInterface
         $resp = $objHttpService->createHttp($httpCommand);
 
         if ($err) {
-            throw new \Exception('cURL Error #:' . $err);
+            throw new \Exception(__('messages.curl_error', ['error' => $err]));
         }
 
         if ($httpCode >= 400) {

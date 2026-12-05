@@ -5,9 +5,6 @@ namespace App\Application\Handlers\PaymentMethod;
 use App\Application\Commands\PaymentMethod\CreatePaymentMethodCommand;
 use App\Domain\PaymentMethod\Repositories\PaymentMethodRepositoryInterface;
 use App\FormaPagamento;
-
-;
-
 use App\Domain\PaymentMethod\ValueObjects\PaymentMethodId;
 
 class GetPaymentMethodByIdHandler

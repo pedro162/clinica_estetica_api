@@ -63,7 +63,7 @@ Route::group(['middleware' => ['auth:api']], function () {
     Route::delete('/v1/neighborhoods/{id}', ['as' => 'neighborhoods.destroy', 'uses' => DeleteNeighborhoodController::class]);
 
     Route::get('/v1/work-orders', ['as' => 'work-orders.index', 'uses' => GetAllWorkOrderController::class]);
-    Route::post('/v1/work-orders', ['as' => 'work-orders.search', 'uses' => GetAllWorkOrderController::class]);
+    Route::post('/v1/work-orders-search', ['as' => 'work-orders.search', 'uses' => GetAllWorkOrderController::class]);
     Route::get('/v1/work-orders/{id}', ['as' => 'work-orders.show', 'uses' => GetByIdWorkOrderController::class]);
     Route::post('/v1/work-orders', ['as' => 'work-orders.store', 'uses' => StoreWorkOrderController::class]);
     Route::put('/v1/work-orders/{id}', ['as' => 'work-orders.update', 'uses' => UpdateWorkOrderController::class]);

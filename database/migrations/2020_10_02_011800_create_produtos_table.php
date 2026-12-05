@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateProdutosTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -25,8 +25,8 @@ class CreateProdutosTable extends Migration
             $table->string('name');
             $table->string('description');
             $table->decimal('price', 10, 2);
-            $table->enum('active',['yes', 'no'])->default('no');
-            $table->enum('spotlight',['yes', 'no'])->default('no');
+            $table->enum('active', ['yes', 'no'])->default('no');
+            $table->enum('spotlight', ['yes', 'no'])->default('no');
             $table->string('image');
             $table->bigInteger('sold_amout')->unsigned()->default(0);
             $table->string('cdEAN')->nullable()->default(null);
@@ -67,21 +67,21 @@ class CreateProdutosTable extends Migration
             `Produtos_Embalagens_id`, `Produtos_Subcategorias_Unidades_id`, `Produtos_idProduto`, `Produtos_Embalagens_descricao`, `idUnidade`, `idPessoaFornecedor`, `Produtos_Embalagens_qtdProduto`, `Produtos_Embalagens_isPadrao`, `Produtos_Embalagens_multiplo`, `Produtos_Embalagens_tipo`, `Produtos_Embalagens_Operacao`, `Produtos_Embalagens_EAN`, `isAtivo`, `idPessoaAutor`, `dtCriacao`, `dtAlteracao`
         */
 
-        Schema::create('categoria_produto', function(Blueprint $table){
+        Schema::create('categoria_produto', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('produto_id')->unsigned();
             $table->bigInteger('categoria_id')->unsigned();
             $table->enum('active', ['yes', 'no'])->default('yes');
             $table->enum('tipo', ['principal', 'secundaria'])->default('principal');
 
-            
+
             $table->foreign('produto_id')->references('id')->on('produtos')->onDelete('cascade')->onUpdate('cascade');
             $table->foreign('categoria_id')->references('id')->on('categorias')->onDelete('cascade')->onUpdate('cascade');
 
             $table->timestamps();
         });
 
-        Schema::create('ingrediente_produto', function(Blueprint $table){
+        Schema::create('ingrediente_produto', function (Blueprint $table) {
             $table->id();
             $table->bigInteger('produto_id')->unsigned();
             $table->bigInteger('ingrediente_id')->unsigned();
@@ -89,18 +89,15 @@ class CreateProdutosTable extends Migration
             $table->foreign('produto_id')->references('id')->on('produtos')->onDelete('cascade')->onUpdate('cascade');
             $table->foreign('ingrediente_id')->references('id')->on('ingredientes')->onDelete('cascade')->onUpdate('cascade');
 
-            
+
             $table->bigInteger('user_id')->unsigned();
             $table->foreign('user_id')->references('id')->on('users')->onUpdate('cascade')->onDelete('cascade');
 
             $table->bigInteger('user_update_id')->unsigned()->nullable()->default(null);
             $table->foreign('user_update_id')->references('id')->on('users')->onUpdate('cascade')->onDelete('cascade');
-            $table->enum('active',['yes', 'no'])->default('no');
+            $table->enum('active', ['yes', 'no'])->default('no');
             $table->timestamps();
-
         });
-
-        
     }
 
     /**
@@ -112,4 +109,4 @@ class CreateProdutosTable extends Migration
     {
         Schema::dropIfExists('produtos');
     }
-}
+};

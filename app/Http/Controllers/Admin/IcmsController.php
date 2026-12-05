@@ -31,11 +31,9 @@ class IcmsController extends Controller
 
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -49,7 +47,6 @@ class IcmsController extends Controller
                             break;
                         case 'tipo':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -63,7 +60,6 @@ class IcmsController extends Controller
                             break;
                         case 'name_ipi':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -71,19 +67,16 @@ class IcmsController extends Controller
                                     $val = substr($val, 0, -1);
                                 }
 
-                                $registro->where('icms.dsIpi', 'like', '%'.$val.'%');
+                                $registro->where('icms.dsIpi', 'like', '%' . $val . '%');
                             }
                             break;
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -95,16 +88,12 @@ class IcmsController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
-
-
                             }
 
                             break;
@@ -112,10 +101,8 @@ class IcmsController extends Controller
                         case 'campos':
                             if (is_array($val) && count($val) > 0) {
                                 //$campos = $this->montaCamposConsulta($registro, $val);
-
                             }
                             break;
-
                     }
                 }
             }
@@ -123,7 +110,6 @@ class IcmsController extends Controller
                 $registro->select($campos);
             } else {
                 $registro->select('icms.*');
-
             }
 
             $registro = $registro->where('icms.active', '=', 'yes')->get();
@@ -131,7 +117,6 @@ class IcmsController extends Controller
             \DB::commit();
 
             return view('admin.icms.index', compact('registro', 'consulta'));
-
         } catch (IcmsException $e) {
             \DB::rollback();
 
@@ -139,7 +124,6 @@ class IcmsController extends Controller
             return view('layouts._admin._error', compact('msg'));
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -175,7 +159,6 @@ class IcmsController extends Controller
     public function store(Request $request)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -205,16 +188,14 @@ class IcmsController extends Controller
             if ($registro) {
                 return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
             } else {
-                throw new IcmsException('Erro ao cadastrar');
+                throw new IcmsException(__('messages.create_error'));
             }
-
         } catch (IcmsException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 400);
-
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 400);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()]) ]], 500);
         }
     }
 
@@ -233,14 +214,13 @@ class IcmsController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
             $idAssistente =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ($id <= 0) {
-                throw new IcmsException('Parâmetro ínválido');
+                throw new IcmsException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -249,28 +229,24 @@ class IcmsController extends Controller
             ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new IcmsException('Registro não encontrado');
+                throw new IcmsException(__('messages.record_not_found'));
             }
 
             \DB::commit();
 
             //return view('admin.produto.info', compact('registro'));
             return view('admin.icms.info', compact('registro', 'idAssistente', 'callBack'));
-
         } catch (IcmsException $e) {
             \DB::rollback();
 
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
-
             $msg = $e->getMessage();
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -283,7 +259,6 @@ class IcmsController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -293,7 +268,7 @@ class IcmsController extends Controller
             }
 
             if ($id <= 0) {
-                throw new IcmsException('Parâmetro ínválido');
+                throw new IcmsException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -302,8 +277,7 @@ class IcmsController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-                throw new IcmsException('Registro não encontrado');
-
+                throw new IcmsException(__('messages.record_not_found'));
             }
 
             $formCofins = false;
@@ -319,9 +293,7 @@ class IcmsController extends Controller
             \DB::commit();
 
             return view('admin.icms.edit', compact('registro', 'idAssistente', 'callBack', 'formCofins', 'sufixo'));
-
         } catch (IcmsException $e) {
-
             \DB::rollback();
 
             $msg = $e->getMessage();
@@ -329,7 +301,6 @@ class IcmsController extends Controller
 
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -337,7 +308,6 @@ class IcmsController extends Controller
             return view('layouts._admin._error', compact('msg'));
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
         }
     }
 
@@ -351,8 +321,6 @@ class IcmsController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -382,10 +350,7 @@ class IcmsController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => $pisCofins, 'class' => 'sucess'], 200);
-
-
         } catch (IcmsException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -394,7 +359,7 @@ class IcmsController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -408,7 +373,6 @@ class IcmsController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             $dadosRequest = [];
@@ -422,9 +386,7 @@ class IcmsController extends Controller
             \DB::commit();
 
             return response()->json(['mensagem' => [], 'class' => 'sucess'], 200);
-
         } catch (IcmsException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -433,7 +395,7 @@ class IcmsController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor', 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error'), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -444,12 +406,10 @@ class IcmsController extends Controller
 
         $isReload = isset($dados['isReload']) && $dados['isReload'] == true ? $dados['isReload'] : false;
         if ($isReload) {
-
             return view('admin.icms.head_refresh', compact('isReload'));
         } else {
             return view('admin.icms.head', compact('isReload'));
         }
-
     }
 
     protected function validaRequest(Request $request)
@@ -461,13 +421,13 @@ class IcmsController extends Controller
             'somaBcIcms' => 'required',
             'somaBcIcmsSt' => 'required',
         ], [
-            'dsIpi.required' => 'O campo "DESCRIÇÃO" é obrigatório.',
-            'dsIpi.max' => 'O "DESCRIÇÃO" suporta até :max caracteres.',
-            'dsIpi.min' => 'O "DESCRIÇÃO" deve conter pelo menos :min caracteres.',
-            'tpCalculo.required' => 'O campo "TIP. CALCULO IPI" é obrigatório.',
-            'cst.required' => 'O campo "CST" é obrigatório.',
-            'somaBcIcms.required' => 'O campo "SOMA IPI BC DO ICMS" é obrigatório.',
-            'somaBcIcmsSt.required' => 'O campo "SOMA IPI BC DO ICMS" é obrigatório.',
+            'dsIpi.required' => __('messages.description_required'),
+            'dsIpi.max' => __('messages.description_max'),
+            'dsIpi.min' => __('messages.description_min'),
+            'tpCalculo.required' => __('messages.ipi_calculation_type_required'),
+            'cst.required' => __('messages.cst_required'),
+            'somaBcIcms.required' => __('messages.ipi_icms_base_required'),
+            'somaBcIcmsSt.required' => __('messages.ipi_icms_base_required'),
         ]);
 
 
@@ -475,7 +435,7 @@ class IcmsController extends Controller
             $errors = $validator->errors();
             $msg = '';
             foreach ($errors->all() as $mensagem) {
-                $msg .= $mensagem.'<br/>';
+                $msg .= $mensagem . '<br/>';
             }
 
             throw new IcmsException($msg);

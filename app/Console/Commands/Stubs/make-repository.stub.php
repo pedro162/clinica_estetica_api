@@ -6,12 +6,9 @@ class GenericRepository
 {
     public function insertOrChangeData()
     {
-
     }
 
     public function removeData()
     {
-
     }
-
 }

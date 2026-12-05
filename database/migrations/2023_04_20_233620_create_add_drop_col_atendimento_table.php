@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateAddDropColAtendimentoTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -31,4 +31,4 @@ class CreateAddDropColAtendimentoTable extends Migration
             $table->foreign('convenio_id')->references('id')->on('convenios')->onUpdate('cascade')->onDelete('cascade');
         });
     }
-}
+};

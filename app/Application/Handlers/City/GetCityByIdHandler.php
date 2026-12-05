@@ -5,9 +5,6 @@ namespace App\Application\Handlers\City;
 use App\Application\Commands\City\CreateCityCommand;
 use App\Cidade;
 use App\Domain\City\Repositories\CityRepositoryInterface;
-
-;
-
 use App\Domain\City\ValueObjects\CityId;
 
 class GetCityByIdHandler

@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateCaixaControllesTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -28,8 +28,8 @@ class CreateCaixaControllesTable extends Migration
             $table->foreign('caixa_id')->references('id')->on('caixas')->onDelete('cascade')->onUpdate('cascade');
             $table->bigInteger('user_id')->unsigned();
             $table->foreign('user_id')->references('id')->on('users')->onUpdate('cascade')->onDelete('cascade');
-            $table->bigInteger('user_update_id')->unsigned()->nullable()->default(null);  
-            $table->enum('active',['yes', 'no'])->default('no');
+            $table->bigInteger('user_update_id')->unsigned()->nullable()->default(null);
+            $table->enum('active', ['yes', 'no'])->default('no');
             $table->softDeletes();
             $table->timestamps();
         });
@@ -44,4 +44,4 @@ class CreateCaixaControllesTable extends Migration
     {
         Schema::dropIfExists('caixa_controlles');
     }
-}
+};

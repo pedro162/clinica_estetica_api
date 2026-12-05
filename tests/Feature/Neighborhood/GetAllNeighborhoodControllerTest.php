@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 class GetAllNeighborhoodControllerTest extends TestCase
 {
-    public function test_can_get_all_neighborhoods(): void
+    public function testCanGetAllNeighborhoods(): void
     {
         $user = factory(User::class)->create();
 

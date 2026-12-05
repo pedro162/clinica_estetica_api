@@ -22,25 +22,25 @@ class AccountReceivableValidator
         $vrCobranca   = Utilitarios::removeMaskMoney($vrCobranca);
 
         if (!$objPessoa) {
-            $erros[] = 'A pessoa de código nº ' . $idPessoa . ' não foi identificada.';
+            $erros[] = __('messages.person_code_not_found', ['id' => $idPessoa]);
         }
 
         if (!$objFormaPagamento) {
-            $erros[] = 'A forma de pagamento de código nº ' . $idFormaPagamento . ' não foi identificada.';
+            $erros[] = __('messages.payment_method_not_found', ['id' => $idFormaPagamento]);
         }
 
         if (!$objPlanoPagamento) {
-            $erros[] = 'O plano de pagamento de código nº ' . $idPlanoPagamento . ' não foi identificado.';
+            $erros[] = __('messages.payment_plan_not_found', ['id' => $idPlanoPagamento]);
         }
 
         if (!$objOperadorFinanceiro) {
             if ($objFormaPagamento->hasOperadorFinanceiro == 'yes') {
-                $erros[] = 'O operador financeiro de código nº ' . $idOperadorFinanceiro . ' não foi identificado.';
+                $erros[] = __('messages.financial_operator_not_found', ['id' => $idOperadorFinanceiro]);
             }
         }
 
         if (!$vrCobranca) {
-            $erros[] = 'O valor da cobrança informado é inválido.';
+            $erros[] = __('account_receivable.invalid_charge_amount');
         }
 
         return $erros;

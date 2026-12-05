@@ -6,8 +6,6 @@ use App\Application\Commands\AccountReceivable\CreateAccountReceivableCommand;
 use App\Domain\AccountReceivable\Entities\AccountReceivable;
 use App\Domain\AccountReceivable\Repositories\AccountReceivableRepositoryInterface;
 
-;
-
 class UpdateAccountReceivableHandler
 {
     private AccountReceivableRepositoryInterface $repository;

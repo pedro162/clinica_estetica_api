@@ -39,8 +39,6 @@ class PessoaFichaController extends Controller
     {
 
         try {
-
-
             set_time_limit(9000000);
 
             \DB::beginTransaction();
@@ -54,7 +52,7 @@ class PessoaFichaController extends Controller
             \DB::commit();
 
             if (!$form) {
-                throw new PessoaFichaExcepton('Não foi possível concluir a operação. Tente novamente ou entre em contato com o suporte.');
+                throw new PessoaFichaExcepton(__('messages.operation_error'));
             }
 
             return response()->json(['mensagem' => $form, 'class' => 'success'], 200);
@@ -82,8 +80,6 @@ class PessoaFichaController extends Controller
     {
 
         try {
-
-
             $this->validaCancelarRequest($request);
 
             \DB::beginTransaction();
@@ -95,12 +91,12 @@ class PessoaFichaController extends Controller
             $idAssistente   =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ((!isset($id)) || ($id <= 0)) {
-                throw new PessoaFichaExcepton('Parâmetro inválido');
+                throw new PessoaFichaExcepton(__('messages.invalid_parameter'));
             }
 
             $registro = PessoaFormulario::where('active', '=', 'yes')->where('id', '=', $id)->first();
             if (!$registro) {
-                throw new PessoaFichaExcepton('Ordem de serviço não identificada. Tente novamente ou entre em contato com o suporte.');
+                throw new PessoaFichaExcepton(__('work_order.work_order_not_found'));
             }
 
             $idMotivoCancel = $dados['motivo_cancel_id'] ?? 0;
@@ -138,8 +134,6 @@ class PessoaFichaController extends Controller
     {
 
         try {
-
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             $callBack = $dados['callBack'] ?? '';
@@ -175,7 +169,6 @@ class PessoaFichaController extends Controller
     public function edit(Request $request, $id, $idAssistente)
     {
         try {
-
             $dadosRequest = $request->all();
 
             $callBack = $dadosRequest['callBack'] ?? '';
@@ -187,11 +180,8 @@ class PessoaFichaController extends Controller
             if ($id <= 0) {
             }
         } catch (\Exception $e) {
-
             //\Session::flash('mensagem', ['msg'=>'Ocorreum um erro no servidor: '.$e->getMessage(), 'class'=>'alert alert-warning']);
             //return redirect()->back();
-
-
         }
     }
 
@@ -205,7 +195,6 @@ class PessoaFichaController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             //$this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -217,7 +206,7 @@ class PessoaFichaController extends Controller
             $idAssistente   =  $idAssistente ?? $dados['idAssistente'] ?? '';
 
             if ((!isset($id)) || ($id <= 0)) {
-                throw new PessoaFichaExcepton('Parâmetro inválido');
+                throw new PessoaFichaExcepton(__('messages.invalid_parameter'));
             }
 
             $dados = $request->all();
@@ -225,7 +214,7 @@ class PessoaFichaController extends Controller
             $pessoaFichaHelper = new PessoaFichaHelper();
             $registro = $pessoaFichaHelper->create($dados, $id);
             if (!$registro) {
-                throw new PessoaFichaExcepton('Registro não encontrado');
+                throw new PessoaFichaExcepton(__('messages.record_not_found'));
             }
 
 
@@ -253,31 +242,28 @@ class PessoaFichaController extends Controller
     public function destroy($id)
     {
         try {
-
             \DB::beginTransaction();
 
             if ($id <= 0) {
-                throw new PessoaFichaExcepton('Parâmetro inválido');
+                throw new PessoaFichaExcepton(__('messages.invalid_parameter'));
             }
 
             $registro = PessoaFormulario::where('active', '=', 'yes')
                 ->where('id', '=', $id)->first();
             if (!$registro) {
-                throw new PessoaFichaExcepton('Erro ao exclir registro');
+                throw new PessoaFichaExcepton(__('messages.delete_error'));
             } else {
-
                 $registro = $registro->update(['active' => 'no']);
             }
 
             if ($registro == null) {
-
                 //\Session::flash('mensagem', ['msg'=>' não encontrado', 'class'=>'alert alert-danger']);
                 //return redirect()->back();
-                return response()->json(['mensagem' => 'Erro ao exclir registro', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.delete_error'), 'class' => 'warning'], 400);
             }
 
             \DB::commit();
-            return response()->json(['mensagem' => 'Registro deletado com sucesso', 'class' => 'success'], 200);
+            return response()->json(['mensagem' => __('messages.record_deleted'), 'class' => 'success'], 200);
         } catch (PessoaFichaExcepton $e) {
             \DB::rollback();
             return response()->json(['mensagem' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()], 404);
@@ -304,7 +290,6 @@ class PessoaFichaController extends Controller
     public function json(Request $request)
     {
         try {
-
             //$this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -320,10 +305,10 @@ class PessoaFichaController extends Controller
             return response()->json(['mensagem' => $registro, 'class' => 'success'], 201);
         } catch (PessoaFichaExcepton $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 404);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -335,10 +320,10 @@ class PessoaFichaController extends Controller
             'filial_id' => 'required|min:1',
             'pessoa_id' => 'required|min:1',
         ], [
-            'filial_id.required' => 'O campo "Filial" é obrigatório.',
-            'filial_id.min' => 'O "Filial" deve conter pelo menos :min caracteres.',
-            'pessoa_id.required' => 'O campo "Pessoa" é obrigatório.',
-            'pessoa_id.min' => 'O "Pessoa" deve conter pelo menos :min caracteres.',
+            'filial_id.required' => __('messages.branch_required'),
+            'filial_id.min' => __('messages.branch_min'),
+            'pessoa_id.required' => __('messages.person_required'),
+            'pessoa_id.min' => __('messages.person_min'),
         ]);
 
         if ($validator->fails()) {
@@ -362,8 +347,8 @@ class PessoaFichaController extends Controller
         $validator = Validator::make($request->all(), [
             'motivo_cancel_id' => 'required|min:',
         ], [
-            'motivo_cancel_id.required' => 'O campo "Motivo de cancelamento" é obrigatório.',
-            'motivo_cancel_id.min' => 'O "Motivo de cancelamento" deve ser maior ou igual a :min.',
+            'motivo_cancel_id.required' => __('messages.cancel_reason_required'),
+            'motivo_cancel_id.min' => __('messages.cancel_reason_min_value'),
         ]);
 
         if ($validator->fails()) {

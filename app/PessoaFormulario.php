@@ -10,6 +10,7 @@ class PessoaFormulario extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $table = 'pessoa_formularios';
     protected $primaryKey = 'id';
     protected $fillable = [

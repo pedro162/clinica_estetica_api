@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin\V1\WorkOrder\Actions;
 
 use App\Application\Services\WorkOrder\WorkOrderApplicationServiceInterface;
 use App\Classes\ApiResponseClass;
+use App\Exceptions\CobrancaReceberException;
+use App\Exceptions\OrdemServicoException;
 use App\Exceptions\ServicoException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\V1\WorkOrder\Actions\AddItemWorkOrderRequest;
@@ -29,8 +31,8 @@ class AddItemWorkOrderController extends Controller
 
             DB::commit();
 
-            return ApiResponseClass::sendRequest($result, 'Item added to WorkOrder successfully', JsonResponse::HTTP_OK);
-        } catch (ServicoException $e) {
+            return ApiResponseClass::sendRequest($result, __('work_order.item_added'), JsonResponse::HTTP_OK);
+        } catch (ServicoException | OrdemServicoException | CobrancaReceberException $e) {
             DB::rollback();
             ApiResponseClass::throw($e, $e->getMessage(), JsonResponse::HTTP_BAD_REQUEST);
         } catch (\Exception $e) {

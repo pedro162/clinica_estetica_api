@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateOrdemServicoAddColProfTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -16,11 +16,11 @@ class CreateOrdemServicoAddColProfTable extends Migration
         Schema::table('ordem_servicos', function (Blueprint $table) {
             $table->bigInteger('profissional_id')->unsigned()->nullable()->default(null);
             $table->foreign('profissional_id')->references('id')->on('profissionals')->onDelete('cascade')->onUpdate('cascade');
-            $table->decimal('pct_desconto', 60,6)->nullable()->default(null);
+            $table->decimal('pct_desconto', 60, 6)->nullable()->default(null);
         });
 
         Schema::table('servico_items', function (Blueprint $table) {
-            $table->decimal('pct_desconto', 60,6)->nullable()->default(null);
+            $table->decimal('pct_desconto', 60, 6)->nullable()->default(null);
         });
     }
 
@@ -40,4 +40,4 @@ class CreateOrdemServicoAddColProfTable extends Migration
             $table->dropColumn(['pct_desconto']);
         });
     }
-}
+};

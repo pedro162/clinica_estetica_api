@@ -10,7 +10,7 @@ class UpdateWorkOrderControllerTest extends TestCase
 {
     //use RefreshDatabase;
 
-    public function test_update_work_order_returns_no_content(): void
+    public function testUpdateWorkOrderReturnsNoContent(): void
     {
         $user = factory(User::class)->create();
         $workOrder = factory(OrdemServico::class)->create();

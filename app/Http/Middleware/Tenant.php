@@ -23,11 +23,9 @@ class Tenant
         }
 
         if ($request->session()->has('tenant')) {
-
             $sessionTenent = $request->session()->get('tenant');
 
             if (\Auth::check()) {
-
                 if (trim($sessionTenent->domain) !== trim($tenent->domain)) {
                     \Auth::logout();
                     //$request->session()->forget('tenant');
@@ -44,7 +42,6 @@ class Tenant
             *   Falta aldicionar mais regras para um tenant não acessar o domíno de outro
             */
             //dd(\Auth::User());
-
         } else {
             $request->session()->put('tenant', $tenent);
         }

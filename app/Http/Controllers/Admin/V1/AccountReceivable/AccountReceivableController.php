@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin\V1\AccountReceivable;
 use App\Application\Commands\AccountReceivable\CreateAccountReceivableCommand;
 use App\Application\Services\AccountReceivable\AccountReceivableApplicationServiceInterface;
 use App\Classes\ApiResponseClass;
+use App\ContaReceber;
 use App\Exceptions\CobrancaReceberException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\V1\AccountReceivable\GetAllAccountReceivableRequest;
@@ -62,7 +63,7 @@ class AccountReceivableController extends Controller
 
             return ApiResponseClass::sendRequest(
                 new GetAllAccountReceivableResource($data),
-                'Account receivable created successful',
+                __('account_receivable.created'),
                 JsonResponse::HTTP_CREATED
             );
         } catch (CobrancaReceberException $e) {
@@ -145,7 +146,7 @@ class AccountReceivableController extends Controller
             $data = $this->service->payOff(CreateAccountReceivableCommand::build($data), $data);
 
             \DB::commit();
-            return ApiResponseClass::sendRequest(new AccountReceivableResource($data), 'Accounts receivable successfully cleared', JsonResponse::HTTP_OK);
+            return ApiResponseClass::sendRequest(new AccountReceivableResource($data), __('account_receivable.paid_off'), JsonResponse::HTTP_OK);
         } catch (CobrancaReceberException $e) {
             \DB::rollback();
             ApiResponseClass::throw($e, $e->getMessage(), JsonResponse::HTTP_BAD_REQUEST);
@@ -163,6 +164,32 @@ class AccountReceivableController extends Controller
      */
     public function destroy($id)
     {
-        //
+        $registro = ContaReceber::where('active', '=', 'yes')->where('id', '=', $id)->first();
+
+        if (! $registro) {
+            return response()->json(['message' => __('account_receivable.not_found'), 'errors' => [__('account_receivable.not_found')]], 404);
+        }
+
+        // Só é possível excluir um contas a receber sem nenhum recebimento.
+        $possuiRecebimento = (float) $registro->vrPago > 0
+            || $registro->contaReceberItem()->where('active', '=', 'yes')->where('status', '!=', 'aberto')->exists();
+
+        if ($registro->status != 'aberto' || $possuiRecebimento) {
+            return response()->json(['message' => __('account_receivable.has_receipts'), 'errors' => [__('account_receivable.has_receipts')]], 400);
+        }
+
+        \DB::transaction(function () use ($registro) {
+            $userId = \Auth::User()->id;
+
+            foreach ($registro->contaReceberItem()->where('active', '=', 'yes')->get() as $item) {
+                $item->update(['active' => 'no', 'user_update_id' => $userId]);
+                $item->delete();
+            }
+
+            $registro->update(['active' => 'no', 'user_update_id' => $userId]);
+            $registro->delete();
+        });
+
+        return response()->noContent();
     }
 }

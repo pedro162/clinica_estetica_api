@@ -13,7 +13,7 @@ class RemoveItemWorkOrderControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_remove_item_from_work_order_returns_ok(): void
+    public function testRemoveItemFromWorkOrderReturnsOk(): void
     {
         $user = factory(User::class)->create();
         $person = factory(Pessoa::class)->create();

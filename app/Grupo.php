@@ -10,6 +10,7 @@ class Grupo extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $fillable =
         [
             'name',

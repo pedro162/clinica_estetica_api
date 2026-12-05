@@ -27,7 +27,7 @@ class StoreWorkOrderController extends Controller
             DB::beginTransaction();
             $data = $this->service->store(CreateWorkOrderCommand::build($request->validated()));
             DB::commit();
-            return ApiResponseClass::sendRequest(new WorkOrderResource($data), 'WorkOrder Created Successful', JsonResponse::HTTP_CREATED);
+            return ApiResponseClass::sendRequest(new WorkOrderResource($data), __('work_order.created'), JsonResponse::HTTP_CREATED);
         } catch (ServicoException $e) {
             DB::rollback();
             ApiResponseClass::throw($e, $e->getMessage(), JsonResponse::HTTP_BAD_REQUEST);

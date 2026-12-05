@@ -52,11 +52,9 @@ class ProfissionalController extends Controller
             $campos =  null;
             if (is_array($consulta) && count($consulta) > 0) {
                 foreach ($consulta as $key => $val) {
-
                     switch (trim($key)) {
                         case 'id':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -70,7 +68,6 @@ class ProfissionalController extends Controller
                             break;
                         case 'status':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -85,7 +82,6 @@ class ProfissionalController extends Controller
                         case 'name':
                         case 'name_pessoa':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -111,7 +107,6 @@ class ProfissionalController extends Controller
                             break;
                         case 'codigo_to_search':
                             if (is_string($val)) {
-
                                 if ($val[0] == ',') {
                                     $val = substr($val, 1);
                                 }
@@ -127,13 +122,10 @@ class ProfissionalController extends Controller
                         case 'limite':
                             $val = (int) $val;
                             if (is_integer($val) && $val > 0) {
-
                                 $registro->limit($val);
                             }
                             break;
                         case 'ordem':
-
-
                             if ($val[0] == ',') {
                                 $val = substr($val, 1);
                             }
@@ -145,11 +137,9 @@ class ProfissionalController extends Controller
                             for ($i = 0; !($i == count($val)); $i++) {
                                 $atual = explode('-', $val[$i]);
                                 if (array_key_exists(trim($atual[0]), $parse)) {
-
                                     $parsed = $parse[trim($atual[0])];
 
                                     if ($parsed) {
-
                                         $registro->orderBy($parsed, $atual[1]);
                                     }
                                 }
@@ -199,10 +189,10 @@ class ProfissionalController extends Controller
             return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
         } catch (ProfissionalException $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'teste: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 404);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 404);
         } catch (\Exception $e) {
             \DB::rollback();
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -216,8 +206,6 @@ class ProfissionalController extends Controller
     {
 
         try {
-
-
             $validator = $this->validaRequest($request);
 
             $registro = null;
@@ -234,15 +222,14 @@ class ProfissionalController extends Controller
             $result = Profissional::create($dadosEvento);
 
             if (!$result) {
-
-                throw new ProfissionalException('Não foi possível concluir a operação. Tente novamente ou entre em contato com o supote.');
+                throw new ProfissionalException(__('messages.operation_error'));
             }
 
             if (isset($dados['especialidade_id']) && $dados['especialidade_id'] > 0) {
                 $especialidade   = Especialidade::where('active', '=', 'yes')->where('id', '=', $dados['especialidade_id'])->first();
 
                 if (!$especialidade) {
-                    throw new ProfissionalException('Não foi possível identificar a especialidade informada. Tente novamente ou entre em contato com o supote.');
+                    throw new ProfissionalException(__('messages.specialty_not_identified'));
                 }
 
                 $dadosEvento                        = [];
@@ -260,7 +247,6 @@ class ProfissionalController extends Controller
 
             return response()->json(['mensagem' => $result, 'class' => 'sucess'], 200);
         } catch (ProfissionalException $th) {
-
             \DB::rollback();
 
             return response()->json(['mensagem' => $th->getMessage(), 'class' => 'warning'], 400);
@@ -269,7 +255,7 @@ class ProfissionalController extends Controller
         } catch (\Exception $th) {
             \DB::rollback();
 
-            return response()->json(['mensagem' => 'Algo errado aconteceu no servidor: ' . $th->getMessage(), 'class' => 'warning'], 500);
+            return response()->json(['mensagem' => __('messages.server_error_message', ['message' => $th->getMessage()]), 'class' => 'warning'], 500);
             //throw $th;
         }
     }
@@ -280,14 +266,12 @@ class ProfissionalController extends Controller
     {
 
         try {
-
             $dados = $request->all();
             $id = $id ?? $dados['id'];
             \DB::beginTransaction();
 
             if ($id <= 0) {
-
-                throw new ProfissionalException('Parâmetro inválido. Entre em contato com o supote.');
+                throw new ProfissionalException(__('messages.invalid_parameter_contact_support'));
             }
 
             $registro = null;
@@ -296,8 +280,7 @@ class ProfissionalController extends Controller
                 ->where('id', '=', $id)->first();
 
             if ($registro == null) {
-
-                throw new ProfissionalException('Registro não encontrado.');
+                throw new ProfissionalException(__('messages.record_not_found'));
             }
 
             \DB::commit();
@@ -313,7 +296,7 @@ class ProfissionalController extends Controller
         } catch (\Exception $e) {
             \DB::rollback();
 
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -331,7 +314,7 @@ class ProfissionalController extends Controller
             $dadosRequest = $request->all();
 
             if ($id <= 0) {
-                throw new ProfissionalException('Parâmetro ínválido');
+                throw new ProfissionalException(__('messages.invalid_parameter'));
             }
 
             \DB::beginTransaction();
@@ -340,21 +323,20 @@ class ProfissionalController extends Controller
                 ->where('id', '=', $id)->first();
 
             if (!$registro) {
-                throw new ProfissionalException('Registro não encontrado');
+                throw new ProfissionalException(__('messages.record_not_found'));
             }
 
             \DB::commit();
 
             return response()->json(['mensagem' => $registro, 'class' => 'sucess'], 200);
         } catch (ProfissionalException $e) {
-
             \DB::rollback();
 
             return response()->json(['errors' => ['error' => $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 400);
         } catch (\Exception $e) {
             \DB::rollback();
 
-            return response()->json(['errors' => ['error' => 'Algo errado aconteceu no servidor: ' . $e->getMessage() . ' ' . $e->getLine() . ' ' . $e->getFile()]], 500);
+            return response()->json(['errors' => ['error' => __('messages.server_error_details', ['message' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()])]], 500);
         }
     }
 
@@ -368,7 +350,6 @@ class ProfissionalController extends Controller
     public function update(Request $request, $id)
     {
         try {
-
             $this->validaRequest($request);
 
             \DB::beginTransaction();
@@ -385,7 +366,7 @@ class ProfissionalController extends Controller
 
             $profissional = Profissional::where('id', '=', $id)->where('active', '=', 'yes')->first();
             if (!$profissional) {
-                throw new ProfissionalException('Evento não identificado');
+                throw new ProfissionalException(__('messages.event_not_identified'));
             }
 
             $profissional->update($dadosEvento);
@@ -394,7 +375,7 @@ class ProfissionalController extends Controller
                 $especialidade   = Especialidade::where('active', '=', 'yes')->where('id', '=', $dados['especialidade_id'])->first();
 
                 if (!$especialidade) {
-                    throw new ProfissionalException('Não foi possível identificar a especialidade informada. Tente novamente ou entre em contato com o supote.');
+                    throw new ProfissionalException(__('messages.specialty_not_identified'));
                 }
 
                 $profissional->removeEspecialidade($especialidade);
@@ -418,7 +399,6 @@ class ProfissionalController extends Controller
             return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 400);
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -437,13 +417,11 @@ class ProfissionalController extends Controller
     public function destroy($id)
     {
         try {
-
             if ($id <= 0) {
-
                 // \Session::flash('mensagem', ['msg'=>'Parâmetro ínválido', 'class'=>'alert alert-danger']);
 
                 //return redirect()->route('pessoa.index');
-                return response()->json(['mensagem' => 'Erro ao deletar registro', 'class' => 'warning'], 400);
+                return response()->json(['mensagem' => __('messages.delete_error'), 'class' => 'warning'], 400);
             }
 
             \DB::beginTransaction();
@@ -451,21 +429,20 @@ class ProfissionalController extends Controller
             $eventoAgenda = Profissional::where('active', '=', 'yes')
                 ->where('id', '=', $id)->first();
             if (!$eventoAgenda) {
-                throw new ProfissionalException('Registro não encontrado');
+                throw new ProfissionalException(__('messages.record_not_found'));
             }
 
             $eventoAgenda->update(['active' => 'no']);
             $eventoAgenda->delete();
 
             \DB::commit();
-            return response()->json(['mensagem' => 'Registro atulizado com sucesso', 'class' => 'success']);
+            return response()->json(['mensagem' => __('messages.record_updated'), 'class' => 'success']);
         } catch (ProfissionalException $e) {
             \DB::rollback();
 
             return response()->json(['mensagem' => $e->getMessage(), 'class' => 'warning'], 400);
 
             // return response()->json(['errors'=>['error'=>'teste: '.$e->getMessage(). ' '.$e->getLine(). ' '.$e->getFile() ]], 404);
-
         } catch (\Exception $e) {
             \DB::rollback();
 
@@ -480,8 +457,8 @@ class ProfissionalController extends Controller
         $validator = Validator::make($request->all(), [
             'pessoa_id' => 'required|min:1',
         ], [
-            'pessoa_id.required' => 'O campo "PROFISSIONAL" é obrigatório.',
-            'pessoa_id.min' => 'O "PROFISSIONAL" deve ser maior ou igual a :min.',
+            'pessoa_id.required' => __('messages.professional_required'),
+            'pessoa_id.min' => __('messages.professional_min_value'),
         ]);
 
         if ($validator->fails()) {

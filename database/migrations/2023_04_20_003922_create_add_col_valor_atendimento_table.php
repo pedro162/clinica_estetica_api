@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateAddColValorAtendimentoTable extends Migration
+return new class extends Migration
 {
     /**
      * Run the migrations.
@@ -14,9 +14,9 @@ class CreateAddColValorAtendimentoTable extends Migration
     public function up()
     {
         Schema::table('atendimentos', function (Blueprint $table) {
-            $table->decimal('vr_atendimento', 60,6)->nullable()->default(null);
-            $table->decimal('vr_desconto', 60,6)->nullable()->default(null);
-            $table->decimal('vr_acrescimo', 60,6)->nullable()->default(null);
+            $table->decimal('vr_atendimento', 60, 6)->nullable()->default(null);
+            $table->decimal('vr_desconto', 60, 6)->nullable()->default(null);
+            $table->decimal('vr_acrescimo', 60, 6)->nullable()->default(null);
         });
     }
 
@@ -31,4 +31,4 @@ class CreateAddColValorAtendimentoTable extends Migration
             $table->dropColumn(['vr_atendimento','vr_desconto', 'vr_acrescimo']);
         });
     }
-}
+};

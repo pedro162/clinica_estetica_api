@@ -10,6 +10,7 @@ class Notification extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $primaryKey    = 'id';
     protected $table         = 'notifications';
     protected $fillable     = [

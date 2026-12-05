@@ -80,7 +80,7 @@ class StoreWorkOrderRequest extends FormRequest
 
             // relacionamentos obrigatorios para criacao
             'pessoa_id'      => 'required|exists:App\\Pessoa,id',
-            'pessoa_rca_id'  => 'required|exists:App\\Rca,id',
+            'pessoa_rca_id'  => 'required|exists:App\\Rca,pessoa_id',
             'filial_id'      => 'required|exists:App\\Filial,id',
 
             // relacionamentos opcionais

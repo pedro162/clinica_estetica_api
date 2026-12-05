@@ -12,7 +12,7 @@ class CancelWorkOrderControllerTest extends TestCase
 {
     //use RefreshDatabase;
 
-    public function test_cancel_work_order_returns_ok(): void
+    public function testCancelWorkOrderReturnsOk(): void
     {
         $user = factory(User::class)->create();
         $person = factory(Pessoa::class)->create();
@@ -22,8 +22,11 @@ class CancelWorkOrderControllerTest extends TestCase
         $user->refresh();
 
         $workOrder = factory(OrdemServico::class)->create([
-            'tenant_id' => $user->tenant_id,
-            'user_id'   => $user->id,
+            'tenant_id'   => $user->tenant_id,
+            'user_id'     => $user->id,
+            // Somente OS aberta e não faturada pode ser cancelada.
+            'status'      => 'aberto',
+            'is_faturado' => 'no',
         ]);
 
         $reason = factory(MotivoCancelamentoOrdemServico::class)->create([

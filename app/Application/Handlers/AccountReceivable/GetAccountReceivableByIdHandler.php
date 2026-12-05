@@ -5,9 +5,6 @@ namespace App\Application\Handlers\AccountReceivable;
 use App\Application\Commands\AccountReceivable\CreateAccountReceivableCommand;
 use App\ContaReceber;
 use App\Domain\AccountReceivable\Repositories\AccountReceivableRepositoryInterface;
-
-;
-
 use App\Domain\AccountReceivable\ValueObjects\AccountReceivableId;
 
 class GetAccountReceivableByIdHandler

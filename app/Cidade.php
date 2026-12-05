@@ -10,6 +10,7 @@ class Cidade extends Model
 {
     use SoftDeletes;
     use BelongsToTenant;
+
     protected $table = 'cidades';
     protected $primaryKey = 'id';
     protected $fillable = [

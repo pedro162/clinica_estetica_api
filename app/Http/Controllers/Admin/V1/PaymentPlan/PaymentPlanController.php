@@ -43,7 +43,7 @@ class PaymentPlanController extends Controller
     public function store(StorePaymentPlanRequest $request)
     {
         $data = $this->service->store(CreatePaymentPlanCommand::build($request->validated()));
-        return ApiResponseClass::sendRequest(new PaymentPlanResource($data), 'PaymentPlan Created Successful', 201);
+        return ApiResponseClass::sendRequest(new PaymentPlanResource($data), __('payment_plan.created'), 201);
     }
 
     /**
