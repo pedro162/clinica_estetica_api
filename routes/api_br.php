@@ -454,6 +454,22 @@ Route::group(['middleware' => ['auth:api']], function () {
     Route::put('/receber/item/baixar/{id}/{id_assistente?}', ['as' => 'receber.item.baixar', 'uses' => 'Admin\V1\AccountReceivableItem\AccountReceivableItemController@baixar']);
     Route::put('/receber/item/{id}/estornar', ['as' => 'receber.item.estornar', 'uses' => 'Admin\V1\AccountReceivableItem\ReverseAccountReceivableItemController@__invoke']);
 
+    // Contas a pagar (mesmo padrão de rotas do contas a receber)
+    Route::match(['get', 'post'], '/pagar/json', ['as' => 'pagar.index', 'uses' => 'Admin\V1\AccountPayable\AccountPayableController@index']);
+    Route::post('/pagar/store', ['as' => 'pagar.store', 'uses' => 'Admin\V1\AccountPayable\AccountPayableController@store']);
+    Route::put('/pagar/update/{id}', ['as' => 'pagar.update', 'uses' => 'Admin\V1\AccountPayable\AccountPayableController@update'])->whereNumber('id');
+    Route::get('/pagar/info/{id}', ['as' => 'pagar.show', 'uses' => 'Admin\V1\AccountPayable\AccountPayableController@show'])->whereNumber('id');
+    Route::delete('/pagar/destroy/{id}', ['as' => 'pagar.destroy', 'uses' => 'Admin\V1\AccountPayable\AccountPayableController@destroy'])->whereNumber('id');
+    Route::post('/pagar/baixar/{id}', ['as' => 'pagar.baixar', 'uses' => 'Admin\V1\AccountPayable\AccountPayableController@payOff'])->whereNumber('id');
+
+    Route::match(['get', 'post'], '/pagar/item/json', ['as' => 'pagar.item.index', 'uses' => 'Admin\V1\AccountPayableItem\AccountPayableItemController@index']);
+    Route::post('/pagar/item/store', ['as' => 'pagar.item.store', 'uses' => 'Admin\V1\AccountPayableItem\AccountPayableItemController@store']);
+    Route::put('/pagar/item/update/{id}', ['as' => 'pagar.item.update', 'uses' => 'Admin\V1\AccountPayableItem\AccountPayableItemController@update'])->whereNumber('id');
+    Route::get('/pagar/item/info/{id}', ['as' => 'pagar.item.show', 'uses' => 'Admin\V1\AccountPayableItem\AccountPayableItemController@show'])->whereNumber('id');
+    Route::delete('/pagar/item/destroy/{id}', ['as' => 'pagar.item.destroy', 'uses' => 'Admin\V1\AccountPayableItem\AccountPayableItemController@destroy'])->whereNumber('id');
+    Route::put('/pagar/item/baixar/{id}', ['as' => 'pagar.item.baixar', 'uses' => 'Admin\V1\AccountPayableItem\AccountPayableItemController@baixar'])->whereNumber('id');
+    Route::put('/pagar/item/{id}/estornar', ['as' => 'pagar.item.estornar', 'uses' => 'Admin\V1\AccountPayableItem\ReverseAccountPayableItemController'])->whereNumber('id');
+
     Route::get('/financeiro/movimentacoes/index/{id_assistente?}', ['as' => 'financeiro.movimentacoes.index', 'uses' => 'Admin\MovimentacoesFinanceirasController@index']);
     Route::post('/financeiro/movimentacoes/index/{id_assistente?}', ['as' => 'financeiro.movimentacoes.index', 'uses' => 'Admin\MovimentacoesFinanceirasController@index']);
     Route::get('/financeiro/movimentacoes/json/{id_assistente?}', ['as' => 'financeiro.movimentacoes.json', 'uses' => 'Admin\MovimentacoesFinanceirasController@json']);
@@ -666,6 +682,8 @@ Route::group(['middleware' => ['auth:api']], function () {
     Route::get('/notification/destroy/{id}', ['as' => 'notification.destroy', 'uses' => 'Admin\NotificationController@destroy']);
     Route::post('/notification/email/store', ['as' => 'notification.email.store', 'uses' => 'Admin\NotificationController@emailStore']);
     Route::post('/notification/whatsapp/store', ['as' => 'notification.whatsapp.store', 'uses' => 'Admin\NotificationController@whatsAppStore']);
+
+    Route::match(['get', 'post'], '/dashboard/indicadores', ['as' => 'dashboard.indicadores', 'uses' => 'Admin\V1\Dashboard\DashboardController']);
 
     Route::get('/widget/faturamento/liquidez/mes_ano/json/{widget?}', ['as' => 'widget.faturamento.liquidez.mes_ano.json', 'uses' => 'Admin\WidgetController@faturamentoLiquidezAgrupadoMesAnoWidgetJson']);
     Route::post('/widget/faturamento/liquidez/mes_ano/json/{widget?}', ['as' => 'widget.faturamento.liquidez.mes_ano.json', 'uses' => 'Admin\WidgetController@faturamentoLiquidezAgrupadoMesAnoWidgetJson']);
