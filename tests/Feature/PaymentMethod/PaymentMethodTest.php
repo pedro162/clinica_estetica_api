@@ -3,6 +3,7 @@
 namespace Tests\Feature\PaymentMethod;
 
 use App\FormaPagamento;
+use App\PlanoPagamento;
 use App\User;
 use Illuminate\Http\JsonResponse;
 use Laravel\Passport\Passport;
@@ -73,5 +74,20 @@ class PaymentMethodTest extends TestCase
         $this->assertDatabaseHas($this->paymentMethod->getTable(), [
             'id' => $this->paymentMethod->id
         ]);
+    }
+
+    public function testShowIncludesLinkedPaymentPlans()
+    {
+        $paymentPlan = factory(PlanoPagamento::class)->create(['qtdParcelas' => 3]);
+        $this->paymentMethod->update(['active' => 'yes']);
+        $this->paymentMethod->planoPagamento()->attach($paymentPlan->id, ['user_id' => User::first()->id, 'active' => 'yes']);
+
+        $plans = $this->getJson(route('forma_pagamento.show', ['id' => $this->paymentMethod->id]))
+            ->assertStatus(JsonResponse::HTTP_OK)
+            ->assertJsonStructure(['data' => ['plano_pagamento', 'operador_financeiro']])
+            ->json('data.plano_pagamento');
+
+        $this->assertSame([$paymentPlan->id], array_column($plans, 'id'));
+        $this->assertSame(3, (int) $plans[0]['qtdParcelas']);
     }
 }
